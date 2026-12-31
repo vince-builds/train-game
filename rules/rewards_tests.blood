@@ -1,0 +1,30 @@
+namespace yard
+
+test "rewards: jobs go up with stars, and never down" {
+    let last: u64 = 0
+    for stars in 0..900u64 {
+        let job = job_at(stars)
+        assert job >= last && job <= last + 1
+        last = job
+    }
+    assert last == 11 && job_at(0) == 0 && job_at(9) == 0 && job_at(10) == 1
+}
+
+test "rewards: each star is paid for once" {
+    let paid: u64 = 0
+    for stars in 0..500u64 { paid = paid + star_gears(stars, paid) }
+    assert paid == 99
+    assert star_gears(0, 99) == 0
+}
+
+test "rewards: stickers come in order" {
+    assert sticker_at(2, 3, 15, 45) == 0 && sticker_at(3, 3, 15, 45) == 1 && sticker_at(15, 3, 15, 45) == 2 && sticker_at(60, 3, 15, 45) == 3
+}
+
+test "mechanic: nobody goes home without a star, and there is always another job open" {
+    for level in 1..4u64 {
+        assert mend_stars(0, level) == 3
+        for slips in 0..60u64 { assert mend_stars(slips, level) >= 1 }
+    }
+    for done in 0..24u64 { assert mend_open(done) > done }
+}

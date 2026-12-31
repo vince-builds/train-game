@@ -23,6 +23,15 @@ This was made in the finished page first. `builder.js`, `explorer.js`, `railway.
 
 - **Full screen.** On a tablet or phone, tapping Play fills the whole screen. A button in the top bar of the main menu turns it off and on, and that choice is remembered on the device. There is no button where the browser does not allow full screen, such as an iPhone. It is `addons/73-full-screen.js`; delete that file and build to remove it. In the Netlify version, a game opened from its Home Screen icon starts in full screen by itself where the browser supports it (`netlify/manifest.webmanifest`).
 
+On the evening of 31 December 2026 Ray's page got four new things at once. The page version is 1798759222-55dc. To undo them, put the files from `Backups/changed-files-2026-12-31-before-rewards` back over these. Stars won before are kept either way; going back hides what was won in the new parts.
+
+- **Explore the world** has islands with natural shapes, and 78 golden whistles are hidden around the game (`explorer.js`, `addons/71-hidden-whistles.js`, `addons/85-explorer.js`).
+- **One set of rewards** for every game: railway jobs, stickers, gears and train parts (`addons/90-rewards.js`), and a 3D Train workshop and mechanic (`addons/91-garage.js`, `garage.js`).
+- **Harder Letters, Numbers and Freight yard** (`addons/75-learning.js`, `addons/76-yard-jobs.js`, `addons/30-freight.js`).
+- **303 new recordings** in Michael's voice. They are in `voice/michael` and, for the page, in a file of their own, `voices2.js`, so that `index.html` does not get too big. `build.ps1` leaves those out of the page.
+
+This was made in the finished page first. `build.ps1` has a small change for `voices2.js` and has not been run since. `netlify/make.ps1` could not be changed from here: before it is run again, add `'garage.js', 'voices2.js'` to its list of files, after `'builder.js'`. The Netlify folder itself is up to date. The main script in `index.html` has changes too. `rules/rewards.blood` is a checked copy of the reward sums that has not been compiled yet, and the harder games' rules are only in JavaScript so far.
+
 ## New things
 
 | Addition | What it does | Files |

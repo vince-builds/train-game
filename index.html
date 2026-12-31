@@ -99,7 +99,7 @@ svg text{font:800 24px "Baloo 2","Trebuchet MS",sans-serif;text-anchor:middle;do
 #todo{min-height:32px;margin:10px 0;font-size:25px;font-weight:800;line-height:1.2;text-align:center}#afters{display:flex;justify-content:center;gap:12px;margin-bottom:12px}#afters[hidden]{display:none}#afters button{min-height:62px;padding:0 28px;font-size:23px;background:#5fdc78;color:var(--ink)}#afters #again{background:#fff}
 #jobs,#ups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#jobs button{position:relative;gap:8px;min-height:72px;padding:4px 8px;font-size:20px;line-height:1.1;background:#fff;color:var(--ink);border:5px solid transparent;border-radius:18px}#jobs button[aria-pressed=true]{border-color:var(--signal);outline:3px solid var(--signal)}#jobs svg{width:56px;height:52px;stroke:none;fill:initial;flex:none}#jobs .ok{background:#cdf3d5}#jobs b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#1c7a45;color:#fff}
 #purse{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 0 8px;font-size:22px;font-weight:800}#purse svg{width:36px;height:36px}#ups button{flex-direction:column;gap:1px;padding:8px 6px 10px;background:#fff;color:var(--ink);border-radius:18px;font-size:20px;line-height:1.1}#ups button:hover{background:#ffeaa3}#ups button[aria-disabled]{background:#eee2e5}#ups>button>svg{width:72px;height:58px;stroke:none;fill:initial}#ups small{font-size:16px}#ups em{display:flex;gap:5px;margin:5px 0}#ups u{width:20px;height:11px;border-radius:6px;border:2px solid var(--ink)}#ups u.on{background:#3fc27a}#ups strong{display:flex;align-items:center;gap:5px;font-size:20px}#ups strong svg{width:26px;height:26px;stroke:none;fill:initial}
-#tabs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin:12px 0}
+#tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0}
 #tabs button,#tiles button{flex-direction:column;gap:0;padding:6px 3px;line-height:1.1}#tabs button{font-size:17px}
 #tabs button[aria-pressed=true]{background:#fff;color:var(--ink)}
 #tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;padding:12px;border-radius:20px;background:#fff}
@@ -227,7 +227,7 @@ let lv=0,diff=0,G,tall=false,sound=true,vol=80,sfx=80,last=0,noteT=0,puff=0,audi
 // What one child has done, kept in this browser. won[difficulty][level] is stars, or trains for a forever stop.
 let won=[{},{},{},{}];
 // How each train is dressed: a choice number for every part in the workshop. All zeros, with its own whistle, is the plain train.
-const PLAIN=i=>({kind:KIND0[i]??0,front:0,trim:0,load:0,car:0,steam:0,horn:i,chimney:0,wheels:0,lights:0,name:''}),MOST={kind:10,front:8,trim:8,load:8,car:10,steam:8,horn:10,chimney:5,wheels:5,lights:5};
+const PLAIN=i=>({top:0,side:0,kind:KIND0[i]??0,front:0,trim:0,load:0,car:0,steam:0,horn:i,chimney:0,wheels:0,lights:0,name:''}),MOST={top:13,side:12,kind:10,front:8,trim:8,load:8,car:10,steam:8,horn:10,chimney:5,wheels:5,lights:5};
 let look=COL.map((_,i)=>PLAIN(i));
 const dress=k=>{if(Array.isArray(k))look.forEach((s,i)=>{for(const p in MOST){const v=k[i]?.[p];if(Number.isInteger(v)&&v>=0&&v<MOST[p])s[p]=v}if(typeof k[i]?.name==='string')s.name=k[i].name.slice(0,12);if(k[i]&&k[i].kind===undefined&&dressed(k[i],i))s.kind=0})},dressed=(l,i)=>!!l.name||Object.keys(MOST).some(p=>p!=='kind'&&l[p]!==undefined&&l[p]!==PLAIN(i)[p]);
 // Each player has a name, an animal, and everything they have done. take makes one the current player.
@@ -256,6 +256,10 @@ const readRugs=k=>{const num=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,spot2=p=>A
 // The levels: how many are open, their stars, each one's rug as it was left, and what has been built on it.
 const lev7=(q,rug)=>{const n=(v,b)=>Number.isInteger(v)&&v>=0&&v<=b?v:0,list=(v,m,f)=>Array.from({length:Math.min(m,Array.isArray(v)?v.length:0)},(_,i)=>f(v[i]));return{open:n(q.open,30),at:n(q.at,30),stars:list(q.stars,31,s=>n(s,3)),got:list(q.got,31,g=>Array.isArray(g)?list(g,12,v=>n(v,20)):null),rugs:list(q.rugs,31,rug)}};
 // Ray's big railway in 3D: which stars are picked up this time round, and how many times all of them were.
+// The rewards that belong to every game together (addons/90-rewards.js): railway jobs and stickers already handed over, gears
+// already paid for stars, freight trains sent off, and the mechanic's best stars for each job.
+let bank={job:0,badge:{},paid:0,freight:0,mech:{}};
+const readBank=k=>{const n=(v,m)=>v>0?Math.min(m,v|0):0,o={job:n(k?.job,11),badge:{},paid:n(k?.paid,1e6),freight:n(k?.freight,1e5),mech:{}};for(const i in k?.badge||{})if(/^[a-z]{2,10}$/.test(i)&&!(i in{})&&[1,2,3].includes(k.badge[i]))o.badge[i]=k.badge[i];for(const i in k?.mech||{})if(/^\d{1,2}$/.test(i)&&[1,2,3].includes(k.mech[i]))o.mech[i]=k.mech[i];return o};
 let bigr={rounds:0,got:{}};
 const readRailway=k=>{const o={rounds:k?.rounds>0?Math.min(1e5,k.rounds|0):0,got:{}};for(const i in k?.got||{})if(/^\d{1,3}$/.test(i)&&+i<400&&k.got[i])o.got[+i]=1;return o};
 let players=[],who=0,best=0,gears=0,boosts=[]; // gears are won by mending; boosts are each train's upgrades: speed, magnet, springs
@@ -267,7 +271,7 @@ function take(k){
  for(const g in scores)for(let i=0;i<6;i++){const n=k.scores?.[g]?.[i];if(n>0&&n<4)scores[g][i]=n|0}
  lands=(Array.isArray(k.lands)?k.lands:[k.land]).slice(0,6);landAt=k.landAt>=0&&k.landAt<6?k.landAt|0:0;best=k.best>0?Math.min(1e6,k.best|0):0;gears=k.gears>0?Math.min(999,k.gears|0):0;boosts=COL.map((_,i)=>[0,1,2].map(j=>[1,2,3].includes(k.boosts?.[i]?.[j])?k.boosts[i][j]:0));
  puzz={stars:{}};for(const[i,n]of Object.entries(k.puzzles?.stars||{}))if(/^[0-6]-(\d|1[01])$/.test(i)&&[1,2,3].includes(n))puzz.stars[i]=n;
- resq={points:k.rescue?.points>0?Math.min(1e5,k.rescue.points|0):0,done:k.rescue?.done>0?Math.min(1e5,k.rescue.done|0):0};expl=readExplorer(k.explorer);bigr=readRailway(k.railway);rugs=readRugs(k.rugs);
+ resq={points:k.rescue?.points>0?Math.min(1e5,k.rescue.points|0):0,done:k.rescue?.done>0?Math.min(1e5,k.rescue.done|0):0};expl=readExplorer(k.explorer);bigr=readRailway(k.railway);rugs=readRugs(k.rugs);bank=readBank(k.bank);
 }
 {
  let s={};try{s=JSON.parse(localStorage.getItem('junction-save'))||{}}catch{}
@@ -277,7 +281,7 @@ function take(k){
  for(const p of players){p.name=typeof p.name==='string'?p.name.slice(0,12):'';p.pal=p.pal>=0&&p.pal<33?p.pal|0:1}
  who=s.who>=0&&s.who<players.length?s.who|0:0;take(players[who]);
 }
-const save=()=>{players[who]={name:players[who].name,pal:players[who].pal,won,diff,look,hour,met,scores,lands,landAt,best,gears,boosts,puzzles:puzz,rescue:resq,explorer:expl,railway:bigr,rugs};try{localStorage.setItem('junction-save',JSON.stringify({players,who,sound,vol,sfx,music,voice}))}catch{}};
+const save=()=>{players[who]={name:players[who].name,pal:players[who].pal,won,diff,look,hour,met,scores,lands,landAt,best,gears,boosts,puzzles:puzz,rescue:resq,explorer:expl,railway:bigr,rugs,bank};try{localStorage.setItem('junction-save',JSON.stringify({players,who,sound,vol,sfx,music,voice}))}catch{}};
 
 /* ---- Things to draw. z is a size, about 13 to 26. ---- */
 const S='#152028',ell=(x,y,a,b,f,o='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${o}/>`,shade=(z,y=.55)=>ell(z*.35,z*y,z*1.05,z*.75,S,'opacity=".25"');
@@ -411,7 +415,16 @@ const LIGHTS=[()=>'',
  w=>both(s=>[-2,-1,0,1,2].map((i,n)=>`<path d="M${i*w*.4-w*.19} ${s*11}H${i*w*.4+w*.19}L${i*w*.4} ${s*18}Z" fill="${HUE[n]}" stroke="#1d1418" stroke-width=".7" stroke-linejoin="round"/>`).join('')),
  w=>both(s=>[-1,0,1].map(i=>`<circle cx="${i*w*.75}" cy="${s*13}" r="7" fill="#ffe27a" opacity=".38"/><circle cx="${i*w*.75}" cy="${s*13}" r="3.200" fill="#fff3b0" stroke="#8a6114" stroke-width="1.100"/>`).join('')),
  w=>both(s=>`<path d="M${-w} ${s*12.3}H${w}" stroke="#fff" stroke-width="3.600"/><path d="M${-w} ${s*12.3}H${w}" stroke="#e23b32" stroke-width="3.600" stroke-dasharray="4 4"/>`)];
-const engine=(o,s=worn(o))=>s.kind>1?engK(o,s):steamE(o,s),steamE=(o,s,[l,c,k]=o,t=TRIM[s.trim],west=s.kind===1)=>`<g>${box(-25,-9,56,28,S,'rx="6" opacity=".3"')}${wheels([[-19,8],[-6,11],[6,11],[19,7]],s)}
+// On the roof: filled in by addons/90-rewards.js, a name and a picture for each. On the sides: a name and a small picture.
+const TOP9=[],P9=`stroke="#1d1418" stroke-width="1.400" stroke-linejoin="round"`,SIDE9=[['None',''],
+ ['Stripes',`<path d="M-10 -7H-3L3 7H-4ZM1 -7H8L10 -2V7H7Z" fill="#fff" ${P9}/>`],['Stars',`<path d="${starPath(10)}" fill="#ffd23f" ${P9}/>`],['Hearts',`<path d="${heartPath}" fill="#ff5c8a" ${P9}/>`],
+ ['Flowers',turn(5,()=>'<circle cy="-6" r="4" fill="#fff" stroke="#1d1418" stroke-width="1"/>')+'<circle r="3.800" fill="#ffc814"/>'],['Paws',`<g fill="#8a5a33" ${P9}><ellipse cy="4" rx="6" ry="5"/><circle cx="-7" cy="-3" r="2.600"/><circle cx="-2.500" cy="-7" r="2.600"/><circle cx="3" cy="-7" r="2.600"/><circle cx="7.500" cy="-3" r="2.600"/></g>`],
+ ['Lightning',`<path d="M3 -11L-7 2H-1L-4 11L8 -3H1Z" fill="#ffd23f" ${P9}/>`],['Snowflakes',`<circle r="9.500" fill="#4aa3e0" ${P9}/><path d="M0 -7V7M-6 -3.500L6 3.500M-6 3.500L6 -3.500" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/>`],
+ ['Flames',`<path d="M-9 8Q-12 -1 -5 -5Q-5 0 -2 0Q-3 -7 3 -11Q2 -4 7 -1Q11 3 8 8Z" fill="#ff7a2e" ${P9}/><path d="M-4 8Q-5 3 0 0Q4 3 4 8Z" fill="#ffd23f"/>`],['Rainbow',`<path d="M-9 7A9 9 0 0 1 9 7" fill="none" stroke="#1d1418" stroke-width="9.500"/>${['#ff5c5c','#ffd23f','#5cb8ff'].map((c,i)=>`<path d="M${i*2.600-11.600} 7A${11.6-i*2.6} ${11.6-i*2.6} 0 0 1 ${11.6-i*2.6} 7" fill="none" stroke="${c}" stroke-width="2.700"/>`).join('')}`],
+ ['Rockets',`<path d="M0 -12Q6 -5 4 5H-4Q-6 -5 0 -12Z" fill="#fff" ${P9}/><path d="M-4 1L-8 8H-3ZM4 1L8 8H3Z" fill="#d3203a" ${P9}/><circle cy="-3" r="2" fill="#4aa3cf"/><path d="M-2 6L0 12L2 6Z" fill="#ff9d2e"/>`],['Crowns',`<path d="M-10 7L-11 -6L-4 0L0 -10L4 0L11 -6L10 7Z" fill="#ffc933" ${P9}/><circle cy="3" r="2" fill="#d3203a"/>`]];
+const topOn=(s,x=1.5,z=.72)=>s.top&&TOP9[s.top-1]?`<g class="top9" transform="translate(${x} 0)scale(${z})"><circle r="13" fill="#fff" fill-opacity=".55"/>${TOP9[s.top-1][1]}</g>`:'';
+const sideOn=(s,w)=>s.side&&SIDE9[s.side]?both(e=>[-.5,.5].map(k=>`<g transform="translate(${k*w*1.1} ${e*13})scale(.5)">${SIDE9[s.side][1]}</g>`).join('')):'';
+const engine=(o,s=worn(o))=>(s.kind>1?engK(o,s):steamE(o,s)).replace(/<\/g>$/,topOn(s)+'</g>'),steamE=(o,s,[l,c,k]=o,t=TRIM[s.trim],west=s.kind===1)=>`<g>${box(-25,-9,56,28,S,'rx="6" opacity=".3"')}${wheels([[-19,8],[-6,11],[6,11],[19,7]],s)}
  <g class="rod">${both(e=>box(-9,e*13.8-1,18,2,s.trim?t:'#d5dade','rx="1"')+`<circle cx="-6" cy="${e*13.8}" r="1.7" fill="#6d757d"/><circle cx="6" cy="${e*13.8}" r="1.7" fill="#6d757d"/>`)}</g>
  ${box(-28,-10.5,54,21,'#2b2e33','rx="2"')}${box(25,-12,3.5,24,'#8d949b','rx="1"')}${both(s=>box(28,s*8-2.5,3.5,5,'#454b52','rx="1.5"'))}
  ${box(-9,-8.5,26,17,c)}${box(-9,-8.5,26,17,'url(#tube)')}${[-3,4.5].map(x=>box(x,-8.5,s.trim?1.9:1.3,17,t)).join('')}
@@ -430,7 +443,7 @@ const LOADS=[coal,
  lumps('#f3bd2f','#d99a12','#fff3b0'),
  [[-10,-2],[0,2],[10,-1.5]].map(([x,y])=>`<g stroke="#1d1418" stroke-width=".6"><ellipse cx="${x-2.4}" cy="${y}" rx="3.200" ry="4.800" fill="#ef7a1a"/><ellipse cx="${x+2.4}" cy="${y}" rx="3.200" ry="4.800" fill="#ef7a1a"/><ellipse cx="${x}" cy="${y}" rx="2.800" ry="5.200" fill="#ff9a3c"/></g><circle cx="${x}" cy="${y}" r="1.400" fill="#3f8a3f"/>`).join(''),
  [[-9.5,-1,'#b5794a'],[.5,1,'#e8c49a'],[10,-1,'#8a5636']].map(([x,y,c])=>`<g transform="translate(${x} ${y})">${both(s=>`<circle cx="2" cy="${s*4}" r="2" fill="${c}" stroke="#1d1418" stroke-width=".6"/>`)}<circle r="4.600" fill="${c}" stroke="#1d1418" stroke-width=".6"/><ellipse cx="-1.600" rx="1.600" ry="2.100" fill="#fff0dc"/><circle cx="-2.200" r=".7" fill="#1d1418"/>${both(s=>`<circle cx=".6" cy="${s*1.8}" r=".7" fill="#1d1418"/>`)}</g>`).join('')];
-const tender=(o,s=worn(o),[,c]=o)=>SEATS(s.kind)&&!s.load?seatsK(o,s):`<g>${box(-17,-8,42,27,S,'rx="4" opacity=".3"')}${hook}${wheels([[-12,8],[0,8],[12,8]],s)}${box(-20,-12,40,24,c,'rx="3" stroke="#1d1418" stroke-width="1.6"')}${box(-19.2,-11.2,38.4,22.4,'url(#roof)','rx="2.5"')}${box(-15,-7.5,30,15,s.load===3?'#4ab4e6':'#15171a',`rx="2" ${s.trim?`stroke="${TRIM[s.trim]}" stroke-width="1.800"`:''}`)}${LOADS[s.load]}${LIGHTS[s.lights](20)}</g>`;
+const tender=(o,s=worn(o))=>tender0(o,s).replace(/<\/g>$/,sideOn(s,20)+'</g>'),tender0=(o,s,[,c]=o)=>SEATS(s.kind)&&!s.load?seatsK(o,s):`<g>${box(-17,-8,42,27,S,'rx="4" opacity=".3"')}${hook}${wheels([[-12,8],[0,8],[12,8]],s)}${box(-20,-12,40,24,c,'rx="3" stroke="#1d1418" stroke-width="1.6"')}${box(-19.2,-11.2,38.4,22.4,'url(#roof)','rx="2.5"')}${box(-15,-7.5,30,15,s.load===3?'#4ab4e6':'#15171a',`rx="2" ${s.trim?`stroke="${TRIM[s.trim]}" stroke-width="1.800"`:''}`)}${LOADS[s.load]}${LIGHTS[s.lights](20)}</g>`;
 // The last car: a coach, plain or painted, or an open wagon with something in it.
 const beast=(x,y,body,head,more='')=>`<g transform="translate(${x} ${y})">${ell(0,0,5.6,4,body,'stroke="#1d1418" stroke-width=".6"')}${more}${both(s=>`<circle cx="5.500" cy="${s*2.6}" r="1.200" fill="${head}"/>`)}<circle cx="6" r="2.700" fill="${head}" stroke="#1d1418" stroke-width=".5"/></g>`;
 const WAGON=[,,,
@@ -441,7 +454,7 @@ const WAGON=[,,,
  ['#6fae5a',()=>`<g stroke="#1d1418" stroke-width=".8" stroke-linejoin="round">${both(s=>`<ellipse cx="-7" cy="${s*6}" rx="3" ry="2" fill="#2f9e62"/><ellipse cx="4" cy="${s*6}" rx="3" ry="2" fill="#2f9e62"/>`)}<path d="M-19 0Q-12 -2 -9 -5Q0 -8 7 -4L12 -2.500V2.500L7 4Q0 8 -9 5Q-12 2 -19 0Z" fill="#3fc27a"/><ellipse cx="14" rx="5" ry="4" fill="#3fc27a"/><path d="M-13 0L-9 -2.600L-7 0L-3 -3L-1 0L3 -2.600L6 0L3 2.600L-1 0L-3 3L-7 0L-9 2.600Z" fill="#ffb03f"/></g>${both(s=>`<circle cx="15" cy="${s*2}" r="1" fill="#1d1418"/>`)}`],
  ['#7a5238',()=>[[-14,-4,'#ff5c7a'],[-13,5,'#ffd23f'],[-6,0,'#fff'],[1,-5,'#c58bff'],[2,5,'#ff86bd'],[9,0,'#5cb8ff'],[15,-5,'#ffd23f'],[15,5,'#ff5c7a']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4.800" fill="#4c9a4a"/><g transform="translate(${x} ${y})">${turn(5,()=>`<circle cy="-2.300" r="1.700" fill="${c}"/>`)}<circle r="1.400" fill="#a8621a"/></g>`).join('')],
  ['#f4d7e2',()=>`<circle r="9.600" fill="#fff" stroke="#1d1418" stroke-width=".8"/>${turn(12,()=>'<circle cy="-8.200" r="1.700" fill="#ff86bd"/>')}<circle r="6" fill="#ffd9e8"/>${turn(5,i=>`<circle cy="-3.600" r="2.300" fill="#ffd23f" opacity=".45"/><circle cy="-3.600" r="1.100" fill="${HUE[i]}" stroke="#1d1418" stroke-width=".4"/>`)}${[-15,15].map(x=>box(x-2.8,-3,5.6,6,x<0?'#5cb8ff':'#5fdc78','rx="1" stroke="#1d1418" stroke-width=".6"')+box(x-.6,-3,1.2,6,'#fff')).join('')}`]];
-const coach=(o,s=worn(o),[,c,k]=o)=>s.car>2?`<g>${box(-19,-8,46,27,S,'rx="4" opacity=".3"')}${hook}${wheels([[-14,7],[-6,7],[6,7],[14,7]],s)}${box(-22,-12.5,44,25,c,'rx="3" stroke="#1d1418" stroke-width="1.6"')}${box(-18.5,-9,37,18,WAGON[s.car][0],'rx="2" stroke="#1d1418" stroke-opacity=".5"')}${WAGON[s.car][1]()}${LIGHTS[s.lights](22)}</g>`:`<g>${box(-19,-8,46,27,S,'rx="4" opacity=".3"')}${hook}${wheels([[-14,7],[-6,7],[6,7],[14,7]],s)}${box(-22,-12.5,44,25,'#fff2c2','rx="3" stroke="#1d1418" stroke-width="1.6"')}${both(s=>[-19,-8.3,2.4,13].map(x=>box(x,s>0?9.6:-11.8,6,2.2,'#5c8fb0')).join(''))}
+const coach=(o,s=worn(o))=>coach0(o,s).replace(/<\/g>$/,sideOn(s,22)+'</g>'),coach0=(o,s,[,c,k]=o)=>s.car>2?`<g>${box(-19,-8,46,27,S,'rx="4" opacity=".3"')}${hook}${wheels([[-14,7],[-6,7],[6,7],[14,7]],s)}${box(-22,-12.5,44,25,c,'rx="3" stroke="#1d1418" stroke-width="1.6"')}${box(-18.5,-9,37,18,WAGON[s.car][0],'rx="2" stroke="#1d1418" stroke-opacity=".5"')}${WAGON[s.car][1]()}${LIGHTS[s.lights](22)}</g>`:`<g>${box(-19,-8,46,27,S,'rx="4" opacity=".3"')}${hook}${wheels([[-14,7],[-6,7],[6,7],[14,7]],s)}${box(-22,-12.5,44,25,'#fff2c2','rx="3" stroke="#1d1418" stroke-width="1.6"')}${both(s=>[-19,-8.3,2.4,13].map(x=>box(x,s>0?9.6:-11.8,6,2.2,'#5c8fb0')).join(''))}
  ${box(-22,-9,44,18,c,'rx="3"')}${box(-22,-9,44,18,'url(#tube)','rx="3"')}${s.car===1?[-13,0,13].map(x=>`<path transform="translate(${x} 0)" d="${starPath(6.5)}" fill="${k}"/>`).join(''):s.car===2?[-18,-9,0,9].map(x=>box(x,-9,4.5,18,k,'opacity=".9"')).join(''):box(-17,-3,34,6,c,'rx="2" stroke="#1d1418" stroke-opacity=".45"')+box(-17,-3,34,6,'#fff','rx="2" opacity=".22"')+[-11,0,11].map(x=>`<circle cx="${x}" r="1.7" fill="#1d1418" opacity=".65"/>`).join('')}${LIGHTS[s.lights](22)}</g>`;
 const train=c=>[coach,tender,engine].map(f=>f(c).replace('<g>','<g>'+box(-30,-24,60,48,'transparent'))).join('');
 /* ---- Ten kinds of train, seen from above. 0 is the steam engine. The rest fit in the same space, so they run anywhere it does. ---- */
@@ -1323,7 +1336,7 @@ function roster(){
  adult();
 }
 function adult(){
- $('adult').innerHTML=asking?`<p>${asking==='stars'?`This takes away all of ${me()}’s stars, the train parts they won, their best driving score, and what they found in Drive the train. Stickers, railways, upgrades and train names stay.`:`This removes ${me()}, with their stars, stickers, trains and railways.`}</p><label for="answer">Grown-up check: what is ${sum[0]} × ${sum[1]}?</label><div><input id="answer" inputmode="numeric" maxlength="3" autocomplete="off"><button id="sure">${asking==='stars'?'Reset stars':'Remove player'}</button><button id="never">Cancel</button></div><p role="status">${wrong?'Not quite. Try the sum again.':''}</p>`
+ $('adult').innerHTML=asking?`<p>${asking==='stars'?`This takes away all of ${me()}’s stars, the train parts they won, their railway job, their best driving score, and what they found in Drive the train. Stickers, railways, upgrades and train names stay.`:`This removes ${me()}, with their stars, stickers, trains and railways.`}</p><label for="answer">Grown-up check: what is ${sum[0]} × ${sum[1]}?</label><div><input id="answer" inputmode="numeric" maxlength="3" autocomplete="off"><button id="sure">${asking==='stars'?'Reset stars':'Remove player'}</button><button id="never">Cancel</button></div><p role="status">${wrong?'Not quite. Try the sum again.':''}</p>`
   :`<div><button id="wipe">Reset ${me()}’s stars</button>${players.length>1?`<button id="bye">Remove ${me()}</button>`:''}${spare?`<button id="undo">${spare.gone?`Bring ${esc(spare.p.name||'the player')} back`:`Give ${esc(spare.p.name||'the player')} the stars back`}</button>`:''}</div>`;
 }
 function askAdult(what){asking=what;wrong=false;sum=[6+(Math.random()*4|0),4+(Math.random()*6|0)];adult();$('answer').focus()}
@@ -1332,7 +1345,7 @@ function undress(){const was=mine;look.forEach((s,i)=>{mine=i;for(const p in MOS
 function answer(){
  if(+$('answer').value!==sum[0]*sum[1]){wrong=true;adult();$('answer').focus();beep(300,.12);return}
  save();const p=JSON.parse(JSON.stringify(players[who])),name=p.name||'The player';
- if(asking==='stars'){spare={at:who,p};won=[{},{},{},{}];scores={abc:[],num:[],two:[]};best=0;puzz={stars:{}};resq={points:0,done:0};expl={};bigr={rounds:0,got:{}};undress();say(`${name}'s stars are reset.`)}
+ if(asking==='stars'){spare={at:who,p};won=[{},{},{},{}];scores={abc:[],num:[],two:[]};best=0;puzz={stars:{}};resq={points:0,done:0};expl={};bigr={rounds:0,got:{}};if(rugs.lev)rugs.lev.stars=rugs.lev.stars.map(()=>0);bank={...bank,job:0,paid:0,freight:0,mech:{}};undress();say(`${name}'s stars are reset.`)}
  else{spare={at:who,p,gone:true};players.splice(who,1);who=Math.min(who,players.length-1);take(players[who]);say(`${name} is removed.`)}
  asking='';thumbs();roster();$('undo').focus({preventScroll:true});
 }
@@ -1394,15 +1407,19 @@ const PARTS=[
  ['horn','Whistle',['Toot toot','Long low','Peep peep','Lonely','Big engine','Bright','Deepest','Choo choo','Giant','Tiny'],v=>crop('-4 0 148 60',blows(HORNS[v]).map(([at,len])=>[560,695,860].map(f=>box(at*42,84-Math.log2(f*HORNS[v].rate/110)*22,len*42,5,'#7a1830','rx="3"')).join('')).join(''))],
  ['chimney','Chimney',['Classic','Big','Heart','Daisy','Crown'],v=>crop('-33 -20 78 40',engine(COL[mine],as('chimney',v)))],
  ['wheels','Wheels',['Black','Red','Gold','White','Rainbow'],v=>crop('-33 -20 78 40',engine(COL[mine],as('wheels',v)))],
- ['lights','Lights',['None','Fairy','Flags','Lantern','Candy'],v=>crop('-28 -20 60 40',tender(COL[mine],as('lights',v)))]];
+ ['lights','Lights',['None','Fairy','Flags','Lantern','Candy'],v=>crop('-28 -20 60 40',tender(COL[mine],as('lights',v)))],
+ ['side','Pictures',SIDE9.map(q=>q[0]),v=>crop('-27 -18 56 36',tender(COL[mine],as('side',v)))],
+ ['top','On the roof',['Nothing'],v=>crop('-33 -20 78 40',engine(COL[mine],as('top',v)))]];
 let mine=0,part=0;
 // Parts won with stars, in order, one for every star. The first two choices of a part are free, and so is a train's own whistle.
 // 51 in all, so every one can be won without leaving Easy (54 stars). The first list keeps the odd-numbered stars it has always had, so nobody loses a part.
 const FIRST=[['car',3],['front',2],['steam',2],['load',3],['horn',2],['trim',2],['car',4],['steam',3],['horn',0],['front',3],['load',2],['car',2],['horn',4],['trim',3],['car',5],['steam',4],['horn',1],['front',4],['load',4],['horn',5],['trim',4],['horn',3],['car',6],['horn',6]],
  SECOND=[['chimney',2],['lights',2],['wheels',2],['car',7],['front',6],['steam',5],['load',7],['horn',7],['chimney',3],['lights',3],['trim',5],['front',5],['car',9],['steam',7],['load',5],['wheels',3],['horn',9],['car',8],['chimney',4],['front',7],['load',6],['steam',6],['trim',6],['lights',4],['wheels',4],['horn',8],['trim',7]],
  GIFTS=SECOND.flatMap((g,i)=>FIRST[i]?[FIRST[i],g]:[g]);
-const price=i=>1+i,earned=()=>won.reduce((s,w)=>{for(let l=0;l<LEVELS;l++)if(l%4<3)s+=Math.min(3,w[l]||0);return s},0),gifts=n=>Math.min(GIFTS.length,n);
-const cost=(p,v)=>{const i=GIFTS.findIndex(g=>g[0]===p&&g[1]===v);return i<0||p==='horn'&&v===mine||price(i)<=earned()?0:price(i)};
+// allStars counts every game, once addons/90-rewards.js is there. Until then, and without it, only the maps count.
+let allStars=null,roofOk=()=>true,sideAt=()=>0,lockWords=()=>null;
+const price=i=>1+i,earned=()=>allStars?allStars():mapStars(),mapStars=()=>won.reduce((s,w)=>{for(let l=0;l<LEVELS;l++)if(l%4<3)s+=Math.min(3,w[l]||0);return s},0),gifts=n=>Math.min(GIFTS.length,n);
+const cost=(p,v)=>{if(p==='top')return roofOk(v)?0:1;if(p==='side')return sideAt(v)>earned()?sideAt(v):0;const i=GIFTS.findIndex(g=>g[0]===p&&g[1]===v);return i<0||p==='horn'&&v===mine||price(i)<=earned()?0:price(i)};
 const more=()=>{const n=GIFTS.length-gifts(earned());return n?`The next star wins a new train part. ${n} still to find!`:'You have every train part!'};
 function workshop(from='home'){
  $('gwall').innerHTML=WALL;
@@ -1418,7 +1435,7 @@ function bench(pop){
  $('pick').innerHTML=COL.map(([l,c,k],i)=>`<button data-n="${i}" aria-pressed="${i===mine}" aria-label="Train ${l}" style="background:${c};color:${k}">${l}</button>`).join('');
  $('tabs').innerHTML=PARTS.map(([,n],i)=>`<button data-n="${i}" aria-pressed="${i===part}">${n}</button>`).join('');
  const[p,,list,pic]=PARTS[part],names=p==='load'&&SEATS(look[mine].kind)?['Seats',...list.slice(1)]:list;
- $('tiles').innerHTML=names.map((n,i)=>`<button data-n="${i}" aria-pressed="${i===look[mine][p]}" ${cost(p,i)?`aria-disabled="true" aria-label="${n}, needs ${cost(p,i)} stars"`:''}>${pic(i)}${cost(p,i)?`${cost(p,i)} ★`:n}</button>`).join('');
+ $('tiles').innerHTML=names.map((n,i)=>`<button data-n="${i}" aria-pressed="${i===look[mine][p]}" ${cost(p,i)?`aria-disabled="true" aria-label="${n}, ${lockWords(p,i)||`needs ${cost(p,i)} stars`}"`:''}>${pic(i)}${cost(p,i)?lockWords(p,i)||`${cost(p,i)} ★`:n}</button>`).join('');
  if(document.activeElement!==$('named'))$('named').value=look[mine].name;
  $('next').textContent=`You have ${earned()} ${earned()===1?'star':'stars'}. ${more()}`;
  if(at&&n>=0)$(at).children[n]?.focus({preventScroll:true});
@@ -1467,8 +1484,8 @@ const after=l=>l>=LEVELS-2?-1:l%4===2?l+2:l+1;
 function finish(n){
  const m=R.yard_mistakes(mem);
  card('You did it!',n===3?'Every train went straight home.':`All ${G.goal} trains are home. ${m===1?'One needed':`${m} needed`} another try.`,!mode&&after(lv)<0?'Play again':'Next',n);
- const won=G.prize||[],info=([p,v])=>{const q=PARTS.find(x=>x[0]===p);return`<li>${q[3](v)}${q[2][v]} ${{front:'front',trim:'trim',load:'load',car:'car',steam:'steam',horn:'whistle',chimney:'chimney',wheels:'wheels',lights:p==='lights'&&v===2?'':'lights'}[p]}</li>`};
- $('prize').hidden=!!mode;$('prize').innerHTML=won.length?`<h3>New for your trains!</h3><ul>${won.map(info).join('')}</ul><button id="wear">Try it on</button>`:`<p>${more()}</p>`;
+ const won=G.prize||[],info=([p,v])=>{const q=PARTS.find(x=>x[0]===p);return`<li>${q[3](v)}${q[2][v]} ${{front:'front',trim:'trim',load:'load',car:'car',steam:'steam',horn:'whistle',chimney:'chimney',wheels:'wheels',lights:p==='lights'&&v===2?'':'lights'}[p]??''}</li>`};
+ $('prize').hidden=false;$('prize').innerHTML=won.length?`<h3>New for your trains!</h3><ul>${won.map(info).join('')}</ul><button id="wear">Try it on</button>`:`<p>${more()}</p>`;
  if(won.length)$('wear').onclick=()=>{wake();part=PARTS.findIndex(x=>x[0]===won[0][0]);home();workshop()};
  for(let i=0;i<n;i++)beep(660+i*220,.25,.15+i*.2);
 }
@@ -2294,6 +2311,8 @@ try{
 // ==== 30-freight.js ====
 try{
 /* Freight yard: load the cars with the crane, then hook them up in the order shown in the picture.
+   This is the first of the four freight games. 76-yard-jobs.js has the other three, and the page to choose from.
+   Each stop keeps 1 to 3 stars in scores.freight. In stops 5 and 6 the picture turns over once the cars are loaded.
    The rules (the order, what goes where, when to point) are in rules/freight.blood.
    To remove for good: delete this file, rules/freight.blood and rules/freight_tests.blood, then build. */
 {
@@ -2306,9 +2325,9 @@ try{
  const car2=(k,full)=>`${full?`<g transform="translate(0 -70)">${plus.load(k,2.9)}</g>`:''}<rect x="-58" y="-62" width="116" height="38" rx="5" fill="${PAINT[k]}" ${st}/><rect x="-62" y="-28" width="124" height="10" rx="3" fill="#2b2e33" ${st}/><rect x="-34" y="-58" width="68" height="29" rx="5" fill="#fff" ${st}/><g transform="translate(0 -43.500)">${plus.load(k,1.5)}</g>${plus.wheels([-36,36],13)}<path d="M-70 -22H-60M60 -22H70" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;
  const s={id:'freight',title:'Freight yard',html:'<svg id="fy-svg" role="group" aria-label="The freight yard"></svg><div class="xbar" id="fy-bar"></div>',
   open(){if(!mem2)mem2=plus.room(1024);begin(0)},close(){Y=null;document.body.classList.remove('notelow')},size(){if(Y)paint()},step:dt=>Y&&move(dt),
-  tap(a){if(a==='next'){begin(Y.round+1);return}if(a==='enough'){leave();return}if(a==='off'){setOff2();return}const i=+a.slice(1);if(a[0]==='d')take(i);if(a[0]==='c')Y.phase==='load'?put2(i):join2(i)}};
- function begin(round){
-  R.yard_freight_new(mem2,round,diff,plus.seed());Y={round,n:R.yard_freight_cars(mem2),phase:'load',pick:-1,jobs:[],hook:null,cars:[],out:0,t:0};paint();say('Load the cars! Tap something on the dock.');
+  tap(a){if(a==='peek'){if(Y.memo&&Y.phase==='hook'&&!Y.peek){Y.peek=3.2;plus.knock();paint()}return}if(a==='next'){plus.yardjobs?plus.yardjobs.next(0,Y.stop):begin(Y.round+1);return}if(a==='enough'){leave();return}if(a==='off'){setOff2();return}const i=+a.slice(1);if(a[0]==='d')take(i);if(a[0]==='c')Y.phase==='load'?put2(i):join2(i)}};
+ function begin(stop){
+  const at=Math.min(5,stop+(diff>1?1:0)),want=[2,3,4,5,4,5][at],round=want-2;R.yard_freight_new(mem2,round,Math.max(Math.min(diff,2),want-3),plus.seed());Y={round,stop,memo:at>3,peek:0,miss:0,n:R.yard_freight_cars(mem2),phase:'load',pick:-1,jobs:[],hook:null,cars:[],out:0,t:0};paint();say('Load the cars! Tap something on the dock.');
  }
  let F;
  function paint(){
@@ -2316,7 +2335,7 @@ try{
   Object.assign(F,{gap,x0,z,beam:t?270:166,dock:t?500:330,low:t?740:478,up:t?450:304,xs:i=>x0+gap*i});
   const v=$('fy-svg'),pw=78,w=pw*n+116,hot=hooked();v.setAttribute('viewBox',`0 0 ${W} ${H}`);
   // The picture at the top: an engine, and the cars behind it, from left to right.
-  const pz=t?Math.min(1.25,(W-30)/w):Math.min(1.3,(W-260)/w),card2=`<g transform="translate(${W/2} ${t?112:78})scale(${pz})"><rect x="${-w/2}" y="-46" width="${w}" height="92" rx="16" fill="#fff" stroke="${INK}" stroke-width="4"/><g transform="translate(${-w/2+58} 34)scale(.46)">${plus.engine(mine,true)}</g>${each(i=>`<g transform="translate(${-w/2+116+pw*i+pw/2-4} 0)"><rect x="-35" y="-32" width="70" height="64" rx="10" fill="${Y.phase!=='load'&&i<hot?'#cdf3d5':'#f6e3e7'}" stroke="${Y.phase==='hook'&&i===hot?'#ffb300':INK}" stroke-width="${Y.phase==='hook'&&i===hot?7:2.5}"/><g transform="translate(0 2)">${plus.load(order(i),2)}</g>${Y.phase!=='load'&&i<hot?`<g transform="translate(26 -26)"><circle r="12" fill="#1c7a45"/><path d="M-5 0L-1 5L6 -5" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></g>`:''}</g>`)}</g>`;
+  const pz=t?Math.min(1.25,(W-30)/w):Math.min(1.3,(W-260)/w),hid=i=>Y.memo&&Y.phase==='hook'&&!Y.peek&&i>=hot,card2=`<g ${Y.memo?'class="tap" data-tap="peek" tabindex="0" role="button" aria-label="Look at the picture again"':''} transform="translate(${W/2} ${t?112:78})scale(${pz})"><rect x="${-w/2}" y="-46" width="${w}" height="92" rx="16" fill="#fff" stroke="${INK}" stroke-width="4"/><g transform="translate(${-w/2+58} 34)scale(.46)">${plus.engine(mine,true)}</g>${each(i=>`<g transform="translate(${-w/2+116+pw*i+pw/2-4} 0)"><rect x="-35" y="-32" width="70" height="64" rx="10" fill="${Y.phase!=='load'&&i<hot?'#cdf3d5':'#f6e3e7'}" stroke="${Y.phase==='hook'&&i===hot?'#ffb300':INK}" stroke-width="${Y.phase==='hook'&&i===hot?7:2.5}"/>${hid(i)?`<text y="4" style="font-size:42px" fill="#b8929c">?</text>`:`<g transform="translate(0 2)">${plus.load(order(i),2)}</g>`}${Y.phase!=='load'&&i<hot?`<g transform="translate(26 -26)"><circle r="12" fill="#1c7a45"/><path d="M-5 0L-1 5L6 -5" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></g>`:''}</g>`)}</g>`;
   const yard=Y.phase==='load'?`<g><rect x="${x0-gap/2-30}" y="${F.dock}" width="${gap*n+60}" height="30" rx="5" fill="#b9bdc1" ${st}/><path d="M${x0-gap/2-24} ${F.dock+7}H${x0+gap*(n-.5)+24}" stroke="#ffd23f" stroke-width="7"/></g>
    <g><path d="M${W/2-gap*n/2-44} ${F.beam-8}V${F.low+20}M${W/2+gap*n/2+44} ${F.beam-8}V${F.low+20}" stroke="${INK}" stroke-width="24"/><path d="M${W/2-gap*n/2-44} ${F.beam-8}V${F.low+20}M${W/2+gap*n/2+44} ${F.beam-8}V${F.low+20}" stroke="#ffc21a" stroke-width="16"/><rect x="${W/2-gap*n/2-66}" y="${F.beam-16}" width="${gap*n+132}" height="24" rx="6" fill="#ffc21a" ${st}/></g>`:'';
   v.innerHTML=`${plus.vista(4===Y.round%5?3:[0,2,0,8][Y.round%5]??0,t?330:230)}<rect x="-2000" y="${t?420:290}" width="5000" height="3000" fill="#b7a98f"/>${Y.phase==='load'?'':plus.rail(F.up)}${plus.rail(F.low)}${card2}${yard}
@@ -2351,19 +2370,21 @@ try{
   Y.pick=i;go(F.xs(i),up);go(F.xs(i),F.dock-6-74*F.z,{grab:i});go(F.xs(i),up,{ask:1});hum();marks();talk(plus.CARGO[dock(i)]);
  }
  function put2(i){
+  // A miss costs a star at most.
   if(Y.jobs.length||loaded(i))return;if(Y.pick<0){plus.no();say('First tap something on the dock!');return}
-  const k=dock(Y.pick);if(!R.yard_freight_load(mem2,Y.pick,i)){plus.no();say(`This car is for ${plus.CARGO[siding(i)].toLowerCase()}. Look at the sign!`);shake2(i);marks();return}
+  const k=dock(Y.pick);if(!R.yard_freight_load(mem2,Y.pick,i)){Y.miss++;plus.no();say(`This car is for ${plus.CARGO[siding(i)].toLowerCase()}. Look at the sign!`);shake2(i);marks();return}
   const up=F.beam+46;go(F.xs(i),up);go(F.xs(i),F.low-(140)*F.z,{fill:i});go(F.xs(i),up,{more:1});hum();marks();
  }
  const shake2=i=>{if(!calm.matches)$('fy-c'+i).querySelector('.car').animate([0,-7,7,-4,0].map(x=>({transform:`translateX(${x}px)`})),{duration:300})};
  function join2(i){
   if(Y.phase!=='hook'||Y.moving!==undefined||Y.cars[i].slot!==undefined)return;const k=hooked();
-  if(!R.yard_freight_hook(mem2,i)){plus.no();say(`Look at the picture. Next is ${plus.CARGO[order(k)].toLowerCase()}!`);shake2(i);marks();return}
+  if(!R.yard_freight_hook(mem2,i)){Y.miss++;plus.no();say(Y.memo?'Not that one. Tap the picture to look again!':`Look at the picture. Next is ${plus.CARGO[order(k)].toLowerCase()}!`);shake2(i);marks();return}
   Y.cars[i].slot=k;Y.moving=i;plus.air('lowpass',300,.8,.12,.1,.7,.3);marks();
  }
  function bar(){document.body.classList.toggle('notelow',Y.phase==='load'||Y.phase==='hook');$('fy-bar').innerHTML=Y.phase==='ready'?'<button data-tap="off" class="yes hint">Go!</button>':Y.phase==='done'?'<button data-tap="enough">All done</button><button data-tap="next" class="yes">Next train</button>':''}
  function setOff2(){if(Y.phase!=='ready')return;Y.phase='off';Y.t=0;hoot(look[mine]);bar()}
  function move(dt){
+  if(Y.peek>0&&(Y.peek-=dt)<=0){Y.peek=0;if(Y.moving===undefined&&Y.phase==='hook')paint();else Y.peek=.2}
   const fast=calm.matches?1e6:1;
   if(Y.jobs.length){
    const j=Y.jobs[0],h=Y.hook,d=Math.hypot(j.x-h.x,j.y-h.y),step=430*dt*fast;if(d<=step){h.x=j.x;h.y=j.y}else{h.x+=(j.x-h.x)/d*step;h.y+=(j.y-h.y)/d*step}
@@ -2371,7 +2392,7 @@ try{
     if(j.grab!==undefined){Y.held=j.grab;plus.clunk()}if(j.drop){Y.held=undefined;plus.clunk()}
     if(j.ask){say(`Now tap the car for ${plus.CARGO[dock(Y.pick)].toLowerCase()}!`);marks()}
     if(j.fill!==undefined){Y.held=undefined;Y.pick=-1;$('fy-c'+j.fill).querySelector('.car').innerHTML=car2(siding(j.fill),1);plus.clunk();plus.air('lowpass',900,.5,.12,.01,.12,.25);marks()}
-    if(j.more){marks();if(R.yard_freight_all_loaded(mem2)){plus.good();Y.phase='hook';paint();say('All loaded! Now hook them up like the picture.')}else talk('What goes next?')}}
+    if(j.more){marks();if(R.yard_freight_all_loaded(mem2)){plus.good();Y.phase='hook';paint();say(Y.memo?'Do you remember the picture? Hook them up!':'All loaded! Now hook them up like the picture.')}else talk('What goes next?')}}
    place3();return;
   }
   if(Y.moving!==undefined){
@@ -2380,7 +2401,7 @@ try{
   if(Y.phase==='off'){
    Y.t+=dt;$('fy-train').classList.add('run');$('fy-cars').classList.add('run');Y.v=Math.min(420,(Y.v||0)+120*dt);Y.out+=Y.v*dt;const b=Y.out/46|0;if(b!==Y.beat){Y.beat=b;roll(b,look[mine])}
    if((puff-=dt)<=0){puff=.4;const l=long();if(!calm.matches)steam(l.x+40*l.z-Y.out,F.up-140*l.z,smokes(look[mine]),$('fy-fx'))}place3();
-   if(Y.out>F.W+300){Y.phase='done';plus.prize(Y.n>3?2:1);plus.hooray();const q=$('fy-fx');q.innerHTML=`<g transform="translate(${F.W/2} ${F.up+30})"><rect x="-190" y="-60" width="380" height="104" rx="26" fill="#fff" stroke="${INK}" stroke-width="4"/><text y="-28" style="font-size:32px" fill="${INK}">Great job!</text><g transform="translate(-36 14)scale(1.7)">${COG}</g><text x="26" y="16" style="font-size:30px" fill="${INK}">+ ${Y.n>3?2:1}</text></g>`;plus.party(q,F.W/2,F.up-40,170);say(`Great job! You won ${Y.n>3?'2 gears':'a gear'}!`);bar();$('fy-bar').lastChild.focus({preventScroll:true})}
+   if(Y.out>F.W+300){Y.phase='done';const got=Y.miss?Y.miss<3?2:1:3;plus.learn?.win('freight',Y.stop,got);plus.prize(Y.n>3?2:1);plus.hooray();const q=$('fy-fx');q.innerHTML=`<g transform="translate(${F.W/2} ${F.up+30})"><rect x="-190" y="-60" width="380" height="104" rx="26" fill="#fff" stroke="${INK}" stroke-width="4"/>${[0,1,2].map(i=>`<path d="${starPath(17)}" transform="translate(${i*42-42} -30)" fill="${i<got?'#ffd23f':'#e5d9dc'}" stroke="${INK}" stroke-width="2.500"/>`).join('')}<g transform="translate(-36 14)scale(1.7)">${COG}</g><text x="26" y="16" style="font-size:30px" fill="${INK}">+ ${Y.n>3?2:1}</text></g>`;plus.party(q,F.W/2,F.up-40,170);say(`Great job! You won ${Y.n>3?'2 gears':'a gear'}!`);bar();$('fy-bar').lastChild.focus({preventScroll:true})}
   }
  }
  plus.screen(s);
@@ -2421,16 +2442,17 @@ plus.css(`#carry h4{margin:18px 0 2px;font-size:20px}#carry p{margin:0 0 8px}#ca
  }
  // Every player goes through the same checks as a saved game, so a code can hold nothing that a save could not.
  function clean(list){
-  save();try{return list.map(p=>{take(p);const name=typeof p.name==='string'?p.name.slice(0,12):'';return JSON.parse(JSON.stringify({name,pal:p.pal>=0&&p.pal<33?p.pal|0:1,won,diff,look,hour,met,scores,lands:lands.map(b=>{const k=keepLand(b);return bare(k)?null:k}),landAt,best,gears,boosts,puzzles:puzz,rescue:resq,explorer:expl,railway:bigr,rugs}))})}
+  save();try{return list.map(p=>{take(p);const name=typeof p.name==='string'?p.name.slice(0,12):'';return JSON.parse(JSON.stringify({name,pal:p.pal>=0&&p.pal<33?p.pal|0:1,won,diff,look,hour,met,scores,lands:lands.map(b=>{const k=keepLand(b);return bare(k)?null:k}),landAt,best,gears,boosts,puzzles:puzz,rescue:resq,explorer:expl,railway:bigr,rugs,bank}))})}
   finally{take(players[who])}
  }
  const tracks=p=>(p.lands||[]).filter(b=>!bare(b)),built=b=>{const k=keepLand(b);const f=o=>JSON.stringify(Object.entries(o).sort((a,b)=>a[0]<b[0]?-1:1));return k&&[k.map,f(k.cells),f(k.things),f(k.water)].join()};
  // The same child on both devices: the best of each, and every railway there is room for. Nothing goes down.
  function together(a,b){
   const o=JSON.parse(JSON.stringify(a)),top=(x={},y={})=>{const r={...x};for(const k in y)r[k]=Math.max(+r[k]||0,+y[k]||0);return r};let left=0;
-  o.won=[0,1,2,3].map(i=>top(a.won?.[i],b.won?.[i]));o.met=top(a.met,b.met);o.scores={};for(const g of['abc','num','two'])o.scores[g]=Array.from({length:6},(_,i)=>Math.max(a.scores?.[g]?.[i]||0,b.scores?.[g]?.[i]||0));
+  o.won=[0,1,2,3].map(i=>top(a.won?.[i],b.won?.[i]));o.met=top(a.met,b.met);o.scores={};for(const[g,m]of[['abc',36],['num',36],['two',6],['freight',24]])o.scores[g]=Array.from({length:m},(_,i)=>Math.max(a.scores?.[g]?.[i]||0,b.scores?.[g]?.[i]||0));
   o.best=Math.max(a.best||0,b.best||0);o.gears=Math.max(a.gears||0,b.gears||0);o.boosts=COL.map((_,i)=>[0,1,2].map(j=>Math.max(a.boosts?.[i]?.[j]||0,b.boosts?.[i]?.[j]||0)));
   o.puzzles={stars:top(a.puzzles?.stars,b.puzzles?.stars)};o.rescue=top(a.rescue,b.rescue);o.explorer={bonus:Math.max(a.explorer?.bonus||0,b.explorer?.bonus||0)};for(const g of['places','friends','happy','lands','seen','edges','stars'])o.explorer[g]=top(a.explorer?.[g],b.explorer?.[g]);o.explorer.off={...a.explorer?.off};for(const i in b.explorer?.off||{})if(!a.explorer?.friends?.[i])o.explorer.off[i]=b.explorer.off[i];o.railway={rounds:Math.max(a.railway?.rounds||0,b.railway?.rounds||0),got:top(a.railway?.got,b.railway?.got)};
+  {const p=a.bank||{},q=b.bank||{},m=k=>Math.max(p[k]||0,q[k]||0);o.bank={job:m('job'),badge:top(p.badge,q.badge),paid:m('paid'),freight:m('freight'),mech:top(p.mech,q.mech)}}
   o.look=COL.map((_,i)=>{const full=l=>({...PLAIN(i),...(l&&l.kind===undefined&&dressed(l,i)?{kind:0}:{}),...l}),mine2=full(a.look?.[i]),new2=full(b.look?.[i]),plain=Object.keys(MOST).every(k=>new2[k]===PLAIN(i)[k]);return{...(plain?mine2:new2),name:new2.name||mine2.name||''}});
   const have=tracks(a).map(built),list=Array.from({length:SHEDS},(_,i)=>a.lands?.[i]||null);
   for(const t of tracks(b)){if(have.includes(built(t)))continue;const i=list.findIndex(bare);if(i<0)left++;else list[i]=t}
@@ -2445,7 +2467,7 @@ plus.css(`#carry h4{margin:18px 0 2px;font-size:20px}#carry p{margin:0 0 8px}#ca
  function think(d){
   save();const list=JSON.parse(JSON.stringify(players)),notes=[];let left=0,fresh=0;
   // A brand-new device has one player who has not done anything: they make room.
-  const idle=p=>!tally(p.won)&&!Object.keys(p.met||{}).length&&!p.gears&&!p.best&&!pstars(p)&&!p.rescue?.points&&!p.explorer?.lands&&!rstars(p)&&!drawn(p).length;
+  const idle=p=>!tally(p.won)&&!Object.keys(p.met||{}).length&&!p.gears&&!p.best&&!pstars(p)&&!p.rescue?.points&&!p.explorer?.lands&&!rstars(p)&&!drawn(p).length&&!p.bank?.freight&&!Object.keys(p.bank?.mech||{}).length;
   for(const p of d.players){const i=list.findIndex(q=>same(q.name,p.name));if(i>=0){const r=together(list[i],p);list[i]=r.o;left+=r.left;notes.push(`${p.name||'Player'} is on both devices. The best of each is kept, and train outfits come from the code.`)}else{list.push(p);fresh++;notes.push(`${p.name||'Player'} is added as a new player.`)}}
   if(left)notes.push(`${plural(left,'railway')} will not fit, because all the places are full.`);
   return{d,list,notes,room:list.length<=MOST2,idle:players.length===1&&idle(players[0])};
@@ -2509,10 +2531,13 @@ try{
  const id=t=>t.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  // Where each recording is in the text at the end of the page. Nothing is decoded until it is wanted.
  function list2(){
-  if(clips)return clips;if(document.readyState==='loading')return new Map;clips=new Map;const t=$('voices')?.textContent||'';
-  for(let i=t.indexOf('\n')+1;i>0&&i<t.length;){const s=t.indexOf(' ',i),e=t.indexOf('\n',s);if(s<0||e<0)break;clips.set(t.slice(i,s),t.slice(s+1,e));i=e+1}
+  if(clips)return clips;if(document.readyState==='loading')return new Map;clips=new Map;add2($('voices')?.textContent||'');add2(window.VOICES2||'');
   return clips;
  }
+ function add2(t){for(let i=t.indexOf('\n')+1;i>0&&i<t.length;){const s=t.indexOf(' ',i),e=t.indexOf('\n',s);if(s<0||e<0)break;const k=t.slice(i,s);if(!clips.has(k))clips.set(k,t.slice(s+1,e));i=e+1}}
+ // The newer recordings are in a file beside the page, voices2.js, so that the page does not get too big. It is fetched once the page is up.
+ const more2=(n=0)=>{const s=document.createElement('script');s.src='voices2.js';s.async=true;s.onload=()=>{if(clips)add2(window.VOICES2||'')};s.onerror=()=>{s.remove();if(n<3)setTimeout(more2,4000*(n+1),n+1)};document.head.append(s)};
+ document.readyState==='complete'?more2():addEventListener('load',()=>more2());
  // The recording for some words: Vince's first, then the computer voice.
  function find(t){
   const k=id(t),l=list2();
@@ -2630,7 +2655,7 @@ try{
    To remove for good: delete this file, then build. */
 {
  const was=$('tiles').onclick;$('tiles').onclick=e=>{was(e);const b=e.target.closest('button');if(!b||!plus.on('locked'))return;
-  const[p,,names]=PARTS[part],i=+b.dataset.n,n=cost(p,i)-earned();if(cost(p,i)&&n>0){const t=`Win ${n} more ${n===1?'star':'stars'} to get this one!`;$('next').textContent=t;talk(t);if(!calm.matches)$('next').animate([{scale:1},{scale:1.12},{scale:1}],{duration:300})}};
+  const[p,,names]=PARTS[part],i=+b.dataset.n,n=cost(p,i)-earned();if(cost(p,i)&&(n>0||lockWords(p,i))){const t=lockWords(p,i)?lockWords(p,i)+'!':`Win ${n} more ${n===1?'star':'stars'} to get this one!`;$('next').textContent=t;talk(t);if(!calm.matches)$('next').animate([{scale:1},{scale:1.12},{scale:1}],{duration:300})}};
  plus.add({id:'locked',tidy:true,name:'Locked parts explain',about:'A locked train part says how many stars it needs'});
 }
 }catch(e){console.error('56-tidy-locked-parts',e)}
@@ -2976,25 +3001,30 @@ try{
 }catch(e){console.error('70-new-screens',e)}
 // ==== 71-hidden-whistles.js ====
 try{
-/* Hidden whistles: a small golden whistle beside a tree, rock or house in every round of the map games, one for each land,
-   and one more on the main menu. Tapping one plays a hidden recording and counts it in the Sticker book.
+/* Hidden whistles: 78 golden whistles. Every map has one at each stop, hidden a little better each time: half behind something
+   at the first, inside something that rustles at the second, and at the third it peeps out here and there and ducks away again.
+   In Forever it does the same, once the round has been going for a while. Explore the world has three in every land, and there
+   is one on the main menu. Tapping one plays a hidden recording and counts it in the Sticker book.
    The recordings are the files in voice/hidden, in order of name: the first is for Meadow, the second for Seaside and so on,
-   and they are used again when there are fewer than 12. While that folder is empty there are no whistles anywhere.
-   Which ones have been found is kept in the browser as junction-whistles: 0 to 10 for the lands, 11 for the main menu.
+   and they are used again when there are fewer than whistles. While that folder is empty there are no whistles anywhere.
+   Which ones have been found is kept in the browser as junction-whistles: 0 to 10 for the first stop in each land, 11 for the main menu,
+   12 to 22 for the second stop, 23 to 33 for the third, 34 to 44 for Forever, 100 to 132 for Explore the world.
    To remove for good: delete this file, then build. */
 {
- const KEY2='junction-whistles',MENU=11,ALL=12,DRAWN=42,TAP=48;
- let found=[];try{const k=JSON.parse(localStorage.getItem(KEY2));if(Array.isArray(k))found=k.filter(i=>Number.isInteger(i)&&i>=0&&i<ALL)}catch{}
+ const KEY2='junction-whistles',MENU=11,ALL=78,FAR=100,DRAWN=42,TAP=48,real=i=>Number.isInteger(i)&&(i>=0&&i<45||i>=FAR&&i<FAR+33),numOf=l=>[0,12,23,34][l%4]+(l>>2);
+ let found=[];try{const k=JSON.parse(localStorage.getItem(KEY2));if(Array.isArray(k))found=[...new Set(k.filter(real))]}catch{}
  const clips2=()=>[...plus.narrator?.list().keys()||[]].filter(k=>k.startsWith('hidden/')),live=()=>plus.on('whistles')&&clips2().length>0;
  const BODY='M-12 -7H4A8 8 0 1 1 -3.500 1.500L-4 0H-12Q-13 0 -13 -1V-6Q-13 -7 -12 -7Z',
   PIC2=`<path d="${BODY}" fill="#fffbe6" stroke="#fffbe6" stroke-width="5.500" stroke-linejoin="round"/><path d="${BODY}" fill="#ffc933" stroke="#6b3f0c" stroke-width="1.800" stroke-linejoin="round"/><path d="M-11 -5H3" stroke="#fff3c0" stroke-width="1.600" stroke-linecap="round"/><path d="M-4 -7V-3.500H0V-7Z" fill="#6b3f0c"/><circle cx="4.500" cy="1.500" r="2.600" fill="#6b3f0c"/><path class="glint" d="M8 -14L9.800 -9.800L14 -8L9.800 -6.200L8 -2L6.200 -6.200L2 -8L6.200 -9.800Z" fill="#fff" stroke="#d99a00" stroke-width=".5"/>`;
  plus.css(`#nwhistle,#mwhistle{cursor:pointer;outline:none}.wig{transform-box:fill-box;transform-origin:50% 60%;animation:nwig 3s ease-in-out infinite}@keyframes nwig{0%,76%,100%{transform:rotate(0)}80%,88%{transform:rotate(-13deg)}84%,92%{transform:rotate(13deg)}}
+.rustle{transform-box:fill-box;transform-origin:50% 96%;animation:nrus 3.4s ease-in-out infinite}@keyframes nrus{0%,62%,100%{transform:rotate(0)}68%,80%,92%{transform:rotate(-5deg) scale(1.03)}74%,86%{transform:rotate(5deg) scale(1.03)}}
+.peep{transform-box:fill-box;transform-origin:50% 100%;animation:npeep .5s ease-out}@keyframes npeep{from{transform:translateY(14px) scale(.2)}}
 .glint{transform-box:fill-box;transform-origin:50% 50%;animation:nglint 3s ease-in-out infinite}@keyframes nglint{0%,70%,100%{transform:scale(0) rotate(0);opacity:0}84%{transform:scale(1.35) rotate(45deg);opacity:1}}
 #nwhistle:focus-visible circle,#mwhistle:focus-visible{stroke:#fff;stroke-width:4;outline:4px solid #fff}
 .nlow #mwhistle{position:relative;width:52px;padding:0;background:none;box-shadow:none;border-radius:16px;display:grid;place-items:center;overflow:visible;justify-self:center}.nlow #mwhistle:hover{background:none}.nlow #mwhistle svg{width:${DRAWN}px;height:36px;stroke:none;overflow:visible;fill:initial;padding:0}
 #mwhistle i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;pointer-events:none;background:#ffd23f;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
 .nlow.w0{grid-template-columns:52px 1fr 1fr}.nlow.w1{grid-template-columns:1fr 52px 1fr}.nlow.w2{grid-template-columns:1fr 1fr 52px}.nlow.w0,.nlow.w1,.nlow.w2{column-gap:clamp(6px,1.4vmin,14px)}
-#book #dads{margin:-6px 0 14px;font-size:20px}@media(prefers-reduced-motion:reduce){.glint{opacity:.9}}`);
+#book #dads{margin:-6px 0 14px;font-size:20px}@media(prefers-reduced-motion:reduce){.glint{opacity:.9}.rustle,.peep{animation:none}}`);
  /* ---- Playing the hidden recording. It waits for a spoken line to end, and a line that comes meanwhile waits for it. ---- */
  let src=null,later=null,due=0;
  const busy2=()=>{try{if(speechSynthesis.speaking)return true}catch{}return!!plus.narrator?.playing};
@@ -3025,25 +3055,42 @@ try{
    if(dots.some(q=>Math.hypot(q[0]-x,q[1]-y)<r+36)||G.sw.some(n=>{const[X,Y]=pt(n);return Math.hypot(X-x,Y-y)<r+62}))return false;
    if(G.st.some(n=>{const[X,Y]=pt(n),[fx,fy]=tall?[X,Y+58]:[X+64,Y-2];return away({l:X-40,r:X+46,t:Y-37,b:Y+40},x,y)<r+4||Math.hypot(fx-x,fy-y)<r+34}))return false;
    return!(hump&&away(hump,x,y)<r+4)&&!pets.some(q=>away(q,x,y)<r+2)};
-  const list=[],add=(x,y,own,cost)=>{if(!free(x,y))return;const under=things.filter(q=>q!==own&&away(q,x,y)<r);list.push({x,y,under:under.map(q=>q.e),cost:cost+under.reduce((n,q)=>n+(q.n==='flower'?.5:2),0)})};
+  const list=[],add=(x,y,own,cost)=>{if(!free(x,y))return;const under=things.filter(q=>q!==own&&away(q,x,y)<r);list.push({x,y,own,under:under.map(q=>q.e),cost:cost+under.reduce((n,q)=>n+(q.n==='flower'?.5:2),0)})};
   for(const q of things){if(['flower','boat'].includes(q.n))continue;for(const w of[1,-1])for(const up of[.8,1.4])add(w>0?q.r+r+1:q.l-r-1,q.b-r*up,q,up>1?.3:0)}
   if(list.length<3)for(let x=x0+pad;x<W-x0;x+=14)for(let y=y0+pad;y<H-y0;y+=14)add(x,y,null,3+Math.min(5,...things.map(q=>away(q,x,y)/r)));
   // The best four, well apart from each other.
   list.sort((p,q)=>p.cost-q.cost);const best=[];for(const gap2 of[200,120])for(const c of list)if(best.length<4&&best.every(q=>Math.hypot(q.x-c.x,q.y-c.y)>gap2))best.push(c);
-  return best.map(c=>({...c,z:DRAWN/28/s,r}));
+  return best.map(c=>{const q=c.own,cx=q&&(q.l+q.r)/2,cy=q&&(q.t+q.b)/2;return{...c,z:DRAWN/28/s,r,mid:q&&free(cx,cy)&&q.r-q.l<190/s?{x:cx,y:cy,r:Math.max(r,Math.min(60/s,(q.r-q.l)/2)),top:q.t}:null}});
  }
+ let peep3=0;const clear3=()=>{clearTimeout(peep3);$('nwhistle')?.remove();$('nwpic')?.remove();for(const e of map.querySelectorAll('.rustle'))e.classList.remove('rustle')};
  function hang(){
-  $('nwhistle')?.remove();if(got||mode||!G||!live())return;const all=spots();if(!all.length)return;const m=lv>>2,old=spot3||last3[m],far=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+  clear3();if(got||mode||!G||!live())return;const all=spots();if(!all.length)return;const l=lv,m=numOf(l),how=l%4,old=spot3||last3[m],far=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+  const fit3=how===1?all.filter(c=>c.mid):how===0?all.filter(c=>c.own&&!c.under.length):[],use=fit3.length?fit3:all;
   // The same place when the screen is only turned or made bigger, and another place in a new round.
-  const c=spot3?all.reduce((p,q)=>far(q,spot3)<far(p,spot3)?q:p):(()=>{const o=old?all.filter(q=>(q.x-old.x)**2+(q.y-old.y)**2>8100):all,l=o.length?o:all;return l[Math.random()*l.length|0]})();
-  spot3=last3[m]=c;for(const e of c.under)e.parentNode.style.display='none';
-  const g=document.createElementNS(NS,'g');g.id='nwhistle';g.setAttribute('role','button');g.setAttribute('tabindex',0);g.setAttribute('aria-label','A hidden whistle');g.setAttribute('transform',`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})`);
-  g.innerHTML=`<circle r="${c.r.toFixed(1)}" fill="transparent"/><g transform="scale(${c.z.toFixed(3)})translate(1 -1)"><g class="wig">${PIC2}</g></g>`;
-  const take=e=>{e.preventDefault();e.stopPropagation();wake();if(got)return;got=true;g.remove();keep3(m);
-   if(!calm.matches)for(let i=0;i<12;i++){const q=document.createElementNS(NS,'path'),a=i*.524,l=(34+i%3*14)*c.r/24;q.setAttribute('d',starPath(12));q.setAttribute('fill',i%2?'#ffd23f':'#fff');$('party').append(q);q.animate([{transform:`translate(${c.x}px,${c.y}px) scale(.3)`,opacity:1},{transform:`translate(${c.x+Math.cos(a)*l}px,${c.y+Math.sin(a)*l}px) scale(1.4) rotate(90deg)`,opacity:0}],{duration:1000,easing:'ease-out',fill:'forwards'}).onfinish=()=>q.remove()}};
-  g.addEventListener('pointerdown',take);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')take(e)});$('party').before(g);
+  const c=spot3?use.reduce((p,q)=>far(q,spot3)<far(p,spot3)?q:p):(()=>{const o=old?use.filter(q=>(q.x-old.x)**2+(q.y-old.y)**2>8100):use,l=o.length?o:use;return l[Math.random()*l.length|0]})();
+  spot3=last3[m]=c;
+  const make3=(x,y,r2,pic)=>{
+   const g=document.createElementNS(NS,'g');g.id='nwhistle';g.setAttribute('role','button');g.setAttribute('tabindex',0);g.setAttribute('aria-label','A hidden whistle');g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);g.innerHTML=`<circle r="${r2.toFixed(1)}" fill="transparent"/>${pic}`;
+   const take=e=>{e.preventDefault();e.stopPropagation();wake();if(got)return;got=true;clear3();keep3(m);
+    if(calm.matches)return;const up=document.createElementNS(NS,'g');up.innerHTML=PIC2;$('party').append(up);up.animate([{transform:`translate(${x}px,${y}px) scale(${c.z})`,opacity:1},{transform:`translate(${x}px,${y-46*c.z}px) scale(${c.z*2})`,opacity:1,offset:.7},{transform:`translate(${x}px,${y-60*c.z}px) scale(${c.z*2})`,opacity:0}],{duration:1300,easing:'ease-out',fill:'forwards'}).onfinish=()=>up.remove();
+    for(let i=0;i<12;i++){const q=document.createElementNS(NS,'path'),a=i*.524,l=(34+i%3*14)*c.r/24;q.setAttribute('d',starPath(12));q.setAttribute('fill',i%2?'#ffd23f':'#fff');$('party').append(q);q.animate([{transform:`translate(${x}px,${y}px) scale(.3)`,opacity:1},{transform:`translate(${x+Math.cos(a)*l}px,${y+Math.sin(a)*l}px) scale(1.4) rotate(90deg)`,opacity:0}],{duration:1000,easing:'ease-out',fill:'forwards'}).onfinish=()=>q.remove()}};
+   g.addEventListener('pointerdown',take);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')take(e)});$('party').before(g);return g};
+  const whole=(k='')=>`<g transform="scale(${c.z.toFixed(3)})translate(1 -1)"><g class="${k}"><g class="wig">${PIC2}</g></g></g>`,open3=c=>{for(const e of c.under)e.parentNode.style.display='none'};
+  if(how===1&&c.mid){
+   // Inside it: only the thing itself gives a rustle and a glint. A tap on it shakes the whistle out.
+   const q=c.mid;c.own.e.classList.add('rustle');make3(q.x,q.y,q.r,`<g transform="translate(0 ${(q.top-q.y+8).toFixed(1)})scale(${(c.z*.9).toFixed(3)})translate(-8 8)"><path class="glint" d="M8 -14L9.800 -9.800L14 -8L9.800 -6.200L8 -2L6.200 -6.200L2 -8L6.200 -9.800Z" fill="#fff" stroke="#d99a00" stroke-width=".5"/></g>`);return}
+  if(how===0&&c.own&&!c.under.length){
+   // Half behind it: the picture goes under the thing, the place to tap stays on top.
+   const side=c.x>(c.own.l+c.own.r)/2?-1:1,x=c.x+side*c.r*.95,p=document.createElementNS(NS,'g');p.id='nwpic';p.setAttribute('pointer-events','none');p.setAttribute('transform',`translate(${x.toFixed(1)} ${c.y.toFixed(1)})scale(${(side<0?1:-1)*1} 1)`);p.innerHTML=`<g transform="scale(${(c.z*1.05).toFixed(3)})">${PIC2}</g>`;
+   const t=c.own.e.parentNode;t.before(p);make3(c.x+side*c.r*.45,c.y,c.r,'');return}
+  if(how>1){
+   // Here and there: it peeps out for a while, ducks away, and peeps out somewhere else.
+   let k=use.indexOf(c);const show3=()=>{if(got||!G||lv!==l)return;const q=use[k%use.length];spot3=q;open3(q);$('nwhistle')?.remove();c.z=q.z;c.r=q.r;make3(q.x,q.y,q.r,whole('peep'));peep3=setTimeout(()=>{$('nwhistle')?.remove();k++;peep3=setTimeout(show3,1600)},use.length>1?6500:9000)};
+   how===3&&!began3?(peep3=setTimeout(()=>{began3=true;show3()},20000)):show3();return}
+  open3(c);make3(c.x,c.y,c.r,whole());
  }
- {const was=reset;reset=function(){got=false;spot3=null;was()}}
+ let began3=false;
+ {const was=reset;reset=function(){got=began3=false;spot3=null;clear3();was()}}
  {const was=draw;draw=function(){was();hang()}}
  let wait3=0;new ResizeObserver(()=>{clearTimeout(wait3);wait3=setTimeout(()=>{if(G&&!mode&&playing()&&!got)hang()},120)}).observe($('yard'));
  /* ---- On the main menu: a little space of its own beside the workshop or the sticker book, never on a button. ---- */
@@ -3054,10 +3101,11 @@ try{
   b.onclick=e=>{e.stopPropagation();wake();if(got2)return;got2=true;b.firstChild.style.visibility='hidden';keep3(MENU);
    if(!calm.matches)for(let i=0;i<9;i++){const s=document.createElement('i'),a=i*.698,r=38+i%3*14;b.append(s);s.animate([{transform:'scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(1.3) rotate(90deg)`,opacity:0}],{duration:900,easing:'ease-out',fill:'forwards'}).onfinish=()=>s.remove()}};
  }
- {const was=only;only=function(id){was(id);if(id)drop3();if(id==='start'){if(shown2)at2=(at2+1+(Math.random()*2|0))%3;shown2=got2=false}if(id==='nmenu')menu3()}}
+ {const was=only;only=function(id){was(id);if(id){drop3();clearTimeout(peep3)}if(id==='start'){if(shown2)at2=(at2+1+(Math.random()*2|0))%3;shown2=got2=false}if(id==='nmenu')menu3()}}
  {const was=book;book=function(){was();if(live()&&found.length)$('book').firstElementChild.insertAdjacentHTML('afterend',`<p id="dads">Dad’s whistles: ${found.length} of ${ALL}</p>`)}}
  plus.add({id:'whistles',name:'Hidden whistles'});
- plus.whistles={spots};
+ // For the other parts of the game: how many, which ones, and one more found somewhere else.
+ plus.whistles={spots,total:ALL,get count(){return found.length},has:i=>found.includes(i),list:()=>[...found],far:()=>live()?found.filter(i=>i>=FAR).map(i=>i-FAR):[],takeFar:i=>{if(real(FAR+i))keep3(FAR+i)}};
 }
 }catch(e){console.error('71-hidden-whistles',e)}
 // ==== 72-home-button.js ====
@@ -3099,6 +3147,389 @@ try{
  }
 }
 }catch(e){console.error('73-full-screen',e)}
+// ==== 75-learning.js ====
+try{
+/* More Letters and Numbers: each has six groups of six stops. Group 1 is the game from before, with its stars where they were.
+   The trains, tracks and stars are the old ones (rules.blood). What a train asks, and what the stations answer, is worked out in
+   `maker` below. It is still to be written down in Blood as a checked copy, like puzzles.js and rescue.js.
+   Stars: scores.abc and scores.num grow from 6 entries to 36 (group * 6 + stop). Freight yard uses scores.freight (see 30-freight.js).
+   To remove for good: delete this file and 76-yard-jobs.js, and put 30-freight.js back, then build. Old stars stay. */
+{
+ const PER=6,MOST3={abc:36,num:36,two:6,freight:24};
+ /* ---- Pictures, about 30 across, middle at 0 0 ---- */
+ const o3=`stroke="${INK}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"`,P=(d,f='none',x=o3)=>`<path d="${d}" fill="${f}" ${x}/>`,C=(x,y,r,f,k=o3)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${k}/>`,no3='',
+  pal=n=>face([...ZOO,...PALS].find(a=>a[0]===n)),wh=(xs,y=9)=>xs.map(x=>C(x,y,3.6,'#33373d')+C(x,y,1.2,'#d5dade',no3)).join('');
+ const PIC3={
+  cat:()=>face(PALS[2]),dog:()=>face(PALS[3]),fox:()=>face(PALS[5]),bear:()=>face(PALS[1]),alligator:()=>face(PALS[0]),elephant:()=>face(PALS[4]),giraffe:()=>face(PALS[6]),
+  ...Object.fromEntries(['Pig','Cow','Owl','Crab','Seal','Duck','Fish','Sheep','Camel','Mouse','Tiger','Robot','Alien','Lizard','Monkey','Parrot','Turtle','Penguin','Octopus','Unicorn','Reindeer','Raccoon'].map(n=>[n.toLowerCase(),()=>pal(n)])),
+  frog:()=>face(['Frog','#5fbf4a','#d6f2a8','stalk','smile']),
+  bee:()=>`<ellipse cx="-4" cy="-9" rx="5" ry="7" fill="#dff3fb" ${o3} transform="rotate(-20 -4 -9)"/><ellipse cx="5" cy="-9" rx="5" ry="7" fill="#dff3fb" ${o3} transform="rotate(20 5 -9)"/><ellipse cy="2" rx="13" ry="9" fill="#ffd23f" ${o3}/>`+P('M-3 -6.500V10.500M3 -6.500V10.500','none',`stroke="${INK}" stroke-width="3.600"`)+C(-8.5,0,1.5,INK,no3)+P('M13 2L17 3'),
+  sun:()=>turn(8,()=>P('M-3 -10L0 -16L3 -10Z','#ff9d2e'))+C(0,0,9.5,'#ffd23f'),
+  bus:()=>`<rect x="-16" y="-10" width="32" height="18" rx="4" fill="#ffb91f" ${o3}/>`+[-12,-4,4].map(x=>`<rect x="${x}" y="-7" width="6" height="6" rx="1" fill="#bfe6f5" ${o3}/>`).join('')+P('M-16 2H16')+wh([-8,8]),
+  car:()=>P('M-16 7V0Q-16 -2 -13 -2L-9 -9H5L11 -2Q16 -1 16 3V7Z','#e8433c')+P('M-7 -2.500L-5 -6.500H-1V-2.500ZM2 -2.500V-6.500H4L7 -2.500Z','#bfe6f5')+wh([-8,8],7),
+  truck:()=>`<rect x="-16" y="-10" width="19" height="17" rx="2" fill="#5cb8ff" ${o3}/>`+P('M3 7V-5H10L15 1V7Z','#ffd23f')+P('M6 0V-3H9.500L12 0Z','#bfe6f5')+wh([-9,8],8),
+  hat:()=>P('M-9 6V-11H9V6Z','#33373d')+`<rect x="-9" y="0" width="18" height="5" fill="#e8433c" ${o3}/>`+`<ellipse cy="7" rx="16" ry="3.600" fill="#33373d" ${o3}/>`,
+  bed:()=>P('M-16 -9V11M16 -1V11')+`<rect x="-16" y="1" width="32" height="6" fill="#a8703f" ${o3}/>`+P('M-4 1V-3Q-4 -5 -2 -5H13Q16 -5 16 -2V1Z','#5cb8ff')+`<rect x="-14" y="-4.500" width="10" height="5.500" rx="2" fill="#fff" ${o3}/>`,
+  cup:()=>P('M-10 -9H8V4Q8 11 1 11H-3Q-10 11 -10 4Z','#ff86bd')+P('M8 -5H11Q15 -5 15 -1T11 4H8'),
+  box:()=>P('M-13 -4H13V12H-13Z','#d9a860')+P('M-13 -4L-17 -10H-3L0 -4ZM13 -4L17 -10H3L0 -4Z','#efc98a')+P('M0 -4V3'),
+  egg:()=>P('M0 -13C7 -13 11 -2 11 4A11 10 0 0 1 -11 4C-11 -2 -7 -13 0 -13Z','#fff8ea'),
+  key:()=>C(-8,0,7,'#ffc21a')+C(-8,0,2.6,'#fff')+P('M-1 -2H16V7H12V2.500H9V6H5V2.500H-1Z','#ffc21a'),
+  star:()=>`<path d="${starPath(15)}" fill="#ffd23f" ${o3}/>`,
+  moon:()=>`<circle r="15" fill="#22304d" ${o3}/>`+P('M4 -11A11.500 11.500 0 1 0 10 7A9 9 0 0 1 4 -11Z','#ffe58a'),
+  cake:()=>`<rect x="-14" y="-2" width="28" height="13" rx="3" fill="#ffc4dd" ${o3}/>`+P('M-14 2Q-10 7 -7 2T0 2T7 2T14 2V-1Q14 -4 11 -4H-11Q-14 -4 -14 -1Z','#fff')+P('M0 -4V-11')+C(0,-13,2.2,'#ff9d2e'),
+  tree:()=>`<rect x="-3" y="3" width="6" height="12" fill="#8a5a33" ${o3}/>`+C(0,-4,11,'#4c9a4a'),
+  boat:()=>P('M-15 5H15L10 13H-10Z','#c23b32')+P('M0 5V-14L12 3H0Z','#fff')+P('M-2 3V-9L-10 3Z','#ffe08a'),
+  house:()=>`<rect x="-11" y="-2" width="22" height="15" fill="#ffe9b8" ${o3}/>`+P('M-15 -1L0 -14L15 -1Z','#d3483f')+P('M-3 13V4H3V13Z','#8a5a33'),
+  bell:()=>P('M-13 8Q-9 5 -9 -3Q-9 -12 0 -12T9 -3Q9 5 13 8Z','#ffc21a')+C(0,11,3,'#c98a2b')+C(0,-13,2,'#ffc21a'),
+  shell:()=>P('M0 11L-14 -3Q-14 -12 -6 -11Q0 -16 6 -11Q14 -12 14 -3Z','#ffb3c1')+P('M0 11L-7 -10M0 11V-13M0 11L7 -10'),
+  snake:()=>P('M-14 9H4Q10 9 10 4T4 -1H-4Q-9 -1 -9 -6T-4 -11H8','none',`stroke="${INK}" stroke-width="8" stroke-linecap="round"`)+P('M-14 9H4Q10 9 10 4T4 -1H-4Q-9 -1 -9 -6T-4 -11H8','none','stroke="#5fbf4a" stroke-width="5" stroke-linecap="round"')+C(8,-12,1.4,INK,no3)+P('M13 -11H17','none','stroke="#e8332c" stroke-width="1.800"'),
+  spoon:()=>`<g transform="rotate(35)"><ellipse cy="-9" rx="6" ry="8" fill="#d7dde2" ${o3}/><rect x="-1.700" y="-1.500" width="3.400" height="18" rx="1.700" fill="#d7dde2" ${o3}/></g>`,
+  chair:()=>P('M-8 -14H-4V0H9V4H6V14H3V4H-5V14H-8Z','#c98a2b'),
+  bun:()=>P('M-14 1Q-14 -11 0 -11T14 1Z','#e0a052')+`<rect x="-14" y="1" width="28" height="7" rx="3.500" fill="#c98343" ${o3}/>`+[[-6,-5],[0,-7],[6,-4]].map(([x,y])=>C(x,y,1.1,'#fff3d0',no3)).join(''),
+  sock:()=>P('M-6 -14H5V3L12 7Q14 13 7 13H-1Q-6 12 -6 6Z','#5cb8ff')+P('M-6 -9H5','none','stroke="#fff" stroke-width="3"'),
+  clock:()=>C(0,0,14,'#fff')+P('M0 -8V0L6 3','none',`stroke="${INK}" stroke-width="2.400" stroke-linecap="round"`)+turn(4,()=>P('M0 -11.500V-10')),
+  rock:()=>P('M-15 9L-11 -4L-1 -10L11 -5L15 9Z','#9aa1a8')+P('M-11 -4L-1 -10L11 -5L1 -1Z','#c3c9ce'),
+  flower:()=>P('M0 2V15','none','stroke="#3f9a4b" stroke-width="3"')+turn(6,()=>`<circle cy="-9" r="4.600" fill="#ff86bd" ${o3}/>`)+C(0,-0,4.6,'#ffd23f'),
+  rocket:()=>P('M-5 5L-11 14H11L5 5Z','#d3203a')+P('M0 -16Q8 -7 6 10H-6Q-8 -7 0 -16Z','#fff')+C(0,-3,3,'#4aa3cf'),
+  snowman:()=>C(0,6,9,'#fff')+C(0,-7,6.5,'#fff')+P('M0 -7L7 -5.500L0 -4.500Z','#f2801b')+C(-2.4,-9,1,INK,no3)+C(2.4,-9,1,INK,no3),
+  pumpkin:()=>`<ellipse cy="3" rx="15" ry="11" fill="#f2801b" ${o3}/><ellipse cy="3" rx="6.500" ry="11" fill="#ff9d3b" ${o3}/>`+P('M0 -8Q0 -13 4 -14','none','stroke="#3f9a4b" stroke-width="3.400" stroke-linecap="round"')};
+ /* ---- The rules: nothing here draws ---- */
+ const W3=['cat','dog','pig','cow','fox','owl','sun','bus','hat','bed','cup','box','car','bee','key','egg'],W4=['crab','seal','duck','bear','fish','frog','star','moon','cake','boat','tree','bell'],W5=['sheep','camel','mouse','tiger','robot','house','snake','clock','spoon','chair','truck','shell'],
+  W6=['lizard','monkey','parrot','turtle','rocket','flower','penguin','octopus','unicorn','pumpkin','snowman','giraffe','raccoon'],W8=['elephant','alligator','reindeer','unicorn','penguin','octopus','snowman','giraffe','raccoon','pumpkin'],
+  RHYME=[['cat','hat'],['fox','box'],['car','star'],['bee','tree','key'],['mouse','house'],['bell','shell'],['cake','snake'],['moon','spoon'],['duck','truck'],['dog','frog'],['bear','chair'],['sun','bun'],['sock','clock','rock']],
+  TWO3=[['sheep','sh'],['shell','sh'],['crab','cr'],['tree','tr'],['truck','tr'],['snake','sn'],['snowman','sn'],['star','st'],['spoon','sp'],['clock','cl'],['flower','fl'],['frog','fr']],
+  PAIR3=[['sheep','ee'],['tree','ee'],['bee','ee'],['moon','oo'],['spoon','oo'],['house','ou'],['mouse','ou'],['boat','oa'],['chair','ai'],['bear','ea'],['seal','ea']],
+  ALPHA='abcdefghijklmnopqrstuvwxyz',LOOKS=['bdpq','hnmur','iljt','ceoag','vwyxz','fkts'];
+ // The first animal for each letter. Letters with none are left out of that stop.
+ const FIRST3={a:'alligator',b:'bear',c:'cat',d:'dog',e:'elephant',f:'fox',g:'giraffe',h:'house',k:'key',l:'lizard',m:'monkey',o:'owl',p:'pig',r:'robot',s:'sun',t:'tiger',u:'unicorn'};
+ const maker=rnd=>{
+  const int=(a,b)=>a+Math.floor(rnd()*(b-a+1)),one=l=>l[int(0,l.length-1)],mix=l=>{l=[...l];for(let i=l.length;i>1;){const j=int(0,--i);[l[i],l[j]]=[l[j],l[i]]}return l},some=(l,n)=>mix([...new Set(l)]).slice(0,n);
+  // n different numbers from a to b, near each other, from small to large.
+  const near=(n,a,b,room=3)=>{const w=Math.min(b-a,n-1+room),from=int(a,b-w);return some(Array.from({length:w+1},(_,i)=>from+i),n).sort((x,y)=>x-y)};
+  /* Every maker gives the answers for n stations, and ask(answer): one train's question.
+     A question has say (read aloud), yes (when it is right), and one of: tens, sum, row, bags, big, pic or word. */
+  const NUM={
+   1:(n,i)=>{const[a,b]=[[4,10],[8,13],[10,16],[12,20],[15,30],[20,50]][i];return{answers:near(n,a,b,i>3?8:3),ask:v=>({tens:v,say:['How many apples?'],yes:[v,'apples!']})}},
+   2:(n,i,hard)=>{const top=[5,7,10,12,15,20][i],a=[2,2,4,5,8,10][i];return{answers:near(n,a,top),ask:v=>{const x=int(Math.max(1,v-10),Math.min(v-1,10)),y=v-x;return{sum:[x,'+',y],dots:!hard,say:['What is',x,'plus',y],yes:[x,'plus',y,'is',v]}}}},
+   3:(n,i,hard)=>{const top=[5,8,10,12,15,20][i],b=[3,5,7,9,10,12][i];return{answers:near(n,i<2?1:2,b),ask:v=>{const y=int(1,Math.max(1,Math.min(top-v,i>3?9:7))),x=v+y;return{sum:[x,'−',y],dots:!hard&&x<11,say:['What is',x,'take away',y],yes:[x,'take away',y,'is',v]}}}},
+   4:(n,i)=>{const steps=[[1],[1,-1],[2],[10,5],[2,-2,3],[3,4,5,-3]][i],by=one(steps);
+    // The answers of one round all lie on the same kind of row, and wrong ones are off by a little.
+    const base=by===10?mix([4,5,6,7,8,9,10]).slice(0,n).map(k=>k*10):by===5?mix([4,5,6,7,8,9,10]).slice(0,n).map(k=>k*5):near(n,by>0?by*3+1:2,by>0?by*3+(i<2?8:14):12);
+    return{answers:base.sort((x,y)=>x-y),ask:v=>{const hole=i>2&&by>0&&by<10&&rnd()<.4?2:3,r=[0,1,2,3].map(k=>v+(k-hole)*by);r[hole]='?';return{row:r,say:[hole===3?'What comes next?':'Which number is missing?'],yes:['Yes! It is',v]}}}},
+   5:(n,i)=>{const more=v=>{const d=one([1,-1]),x=v-d;return{big:x,tag:d>0?'1 more':'1 less',say:[d>0?'What is one more than':'What is one less than',x],yes:['Yes! It is',v]}},dbl=v=>({sum:[v/2,'+',v/2],dots:v<13,say:['What is double',v/2],yes:['Double',v/2,'is',v]}),
+     gap=top=>v=>{const x=int(1,Math.max(1,top-v));return{sum:[x,'+','?','=',x+v],say:[x,'plus what makes',x+v],yes:[x,'plus',v,'is',x+v]}},bag=v=>{const k=one([2,3,4,5].filter(k=>v%k===0&&v/k<=5&&v/k>1));return{bags:[k,v/k],say:['How many apples altogether?'],yes:[k,'bags of',v/k,'is',v]}},BAG=[4,6,8,9,10,12,15,16,20,25];
+    if(i===0)return{answers:near(n,3,12),ask:more};if(i===1)return{answers:some([2,4,6,8,10,12,14,16,18,20].slice(0,8),n).sort((a,b)=>a-b),ask:dbl};if(i===2)return{answers:near(n,1,7),ask:gap(10)};if(i===3)return{answers:some(BAG.slice(0,7),n).sort((a,b)=>a-b),ask:bag};if(i===4)return{answers:near(n,2,12),ask:gap(20)};
+    return{answers:some(BAG.slice(0,8),n).sort((a,b)=>a-b),ask:v=>one([more,gap(20),bag,...(v%2?[]:[dbl])])(v)}}};
+  const spell=(w,at,len=1)=>w.slice(0,at)+'_'.repeat(len)+w.slice(at+len),up=c=>c.toUpperCase();
+  const ABC={
+   1:(n,i,hard)=>{
+    if(i<1)return{kind:'pic',names:!hard,answers:some(Object.keys(FIRST3),n).map(c=>FIRST3[c]),ask:w=>({big:up(w[0]),say:['Who starts with',up(w[0])],yes:[up(w[0]),'is for',w]})};
+    if(i<4){const look=i>1?LOOKS.filter(l=>l.length>=Math.min(n,4)):null,g=look&&one(look),l=look?[...some([...g],n),...some([...ALPHA].filter(c=>!g.includes(c)),n)].slice(0,n):some([...ALPHA],n),small=i!==3;return{kind:small?'let':'LET',answers:l,ask:c=>({big:small?up(c):c,say:[small?'Find the small':'Find the big',up(c)],yes:['Yes!',up(c)]})}}
+    const hole=i===4?2:0;const from=int(2,ALPHA.length-n-5),l=some([...ALPHA.slice(from,from+n+2)],n).sort();
+    return{kind:'LET',answers:l,ask:c=>{const k=ALPHA.indexOf(c),h=hole||one([1,0]),r=[0,1,2].map(j=>up(ALPHA[k-h+j]));r[h]='?';return{row:r,say:[h===2?'What letter comes next?':h?'What letter is missing?':'What letter comes first?'],yes:['Yes!',up(c)]}}}},
+   2:(n,i)=>{
+    if(i>3){const T=i===4?TWO3:PAIR3;return{kind:'let',answers:some(T.map(t=>t[1]),n),ask:s=>{const w=one(T.filter(t=>t[1]===s))[0];return{pic:w,word:spell(w,w.indexOf(s),2),note:'Which two letters are missing?',say:[w+'.','Which two letters are missing?'],yes:[w]}}}}
+    // What is missing: the last letter, the first, the middle, or any.
+    const vow=[...'aeiou'],where=i===3?one([0,-1]):[-1,0,1][i],pool=i===3?[...W4,...W5.filter(w=>w!=='mouse')]:W3.filter(w=>where!==1||vow.includes(w[1])),L=w=>w.at(where),l=some(pool.map(L),n);
+    return{kind:'let',answers:l,ask:c=>{const w=one(pool.filter(w=>L(w)===c)),at=(where+w.length)%w.length;return{pic:w,word:spell(w,at),note:where===0?'What letter comes first?':where<0?'What letter comes last?':'What letter is missing?',say:[w+'.',where===0?'What letter comes first?':where<0?'What letter comes last?':'What letter is missing?'],yes:[w]}}}},
+   3:(n,i)=>{const pool=[W3,W3,W4,W5,W6,[...W6,...W8]][i];let l=some(pool,n);
+    // Harder: words that start the same way, so that the first letter is not enough.
+    if(i===1||i>2){const by={};for(const w of new Set(pool))(by[w[0]]||=[]).push(w);const twins=mix(Object.values(by).filter(g=>g.length>1)).flatMap(g=>some(g,2)),k=[...new Set([...twins.slice(0,n-n%2),...l])];l=k.slice(0,n)}
+    return{kind:'pic',answers:mix(l),ask:w=>({word:w,say:['Read the word!'],yes:[w]})}},
+   4:(n,i)=>{const fam=some(RHYME,n).map(f=>some(f,2)),plain=i>2;return{kind:plain?'word':'both',answers:fam.map(f=>f[0]),ask:w=>{const f=fam.find(f=>f[0]===w);return{pic:f[1],word:i>3?'':f[1],say:['What rhymes with',f[1]],yes:[f[1],'and',w]}}}},
+   5:(n,i)=>{const pool=[W3.filter(w=>w[1]!==w[2]),W3,W4,W4,W5,[...W5,...W6.filter(w=>w.length<7)]][i];return{kind:'pic',answers:some(pool,n),ask:w=>{let l,t=0;do{const mid=mix([...(i===0||i===2?w.slice(1):w)]).join('');l=(i===0||i===2?w[0]:'')+mid}while(l===w&&++t<60);return{word:l,jumble:1,say:['Unmix the letters!'],yes:[w]}}}}};
+  return{num:(g,i,n,hard)=>({kind:'num',...NUM[g](n,i,hard)}),abc:(g,i,n,hard)=>ABC[g](n,i,hard)};
+ };
+ /* ---- Where each stop is ---- */
+ const GROUPS={num:[['Count','1 2 3','Count the apples, then find that number'],['Big numbers','10+3','Count the big boxes of ten, then the rest'],['Adding','2+3','Put them together, then find that number'],['Taking away','5−2','Take some away. How many are left?'],['What comes next?','2 4 ?','Look at the row. Which number is missing?'],['Number detective','? + 3','Lots of number puzzles!']],
+  abc:[['First letters','A','Match each letter to its animal'],['The alphabet','A a','Big letters and small letters'],['Missing letters','c_t','Which letter is missing?'],['Read the words','dog','Read the word, then find the picture'],['Rhymes','cat hat','Find the word that sounds the same at the end'],['Mixed-up words','tac','The letters are in the wrong order!']]};
+ // Tracks for each stop: 3, 4, 4, 5, 5 and 6 stations. Words need more room, so theirs stay at 5.
+ const TRK=[[1,4],[2,8],[5,2],[6,9],[10,12],[13,14]];
+ for(const g of['abc','num'])for(let k=PER;k<36;k++){const q=k/PER|0,i=k%PER;GAMES[g][2][k]=[i===5&&(g==='abc'||q===1)?[12,6][q%2]:TRK[i][q%2],(q*2+i+(g==='abc'?5:0))%11]}
+ const mine3=()=>(mode==='abc'||mode==='num')&&stage>=PER,grp=()=>stage/PER|0,at3=()=>Math.min(5,stage%PER+(diff>1?1:0));
+ /* ---- Drawing questions and answers ---- */
+ const txt=(t,s,x=0,y=2,f=INK)=>`<text x="${x}" y="${y}" style="font-size:${s}px" fill="${f}">${t}</text>`,wide=(t,s)=>[...t].reduce((a,c)=>a+(/[ilj1!.]/.test(c)?.34:/[mwMW]/.test(c)?.86:.6),0)*s,pic3=(w,z,x=0,y=0)=>`<g transform="translate(${x} ${y})scale(${z})">${PIC3[w]()}</g>`;
+ const dotrow=(n,x,y,gone=0,f='#e8332c')=>{const c=n>5?5:n;return Array.from({length:n},(_,i)=>{const X=x+(i%5-(c-1)/2)*9,Y=y+(i/5|0)*9;return`<circle cx="${X}" cy="${Y}" r="3.600" fill="${i>=n-gone?'#d9cdd0':f}"/>`+(i>=n-gone?`<path d="M${X-3} ${Y-3}L${X+3} ${Y+3}" stroke="${INK}" stroke-width="1.800"/>`:'')}).join('')};
+ // One question as a card: [width, height, what is on it].
+ function card3(q){
+  if(q.tens){const t=q.tens/10|0,r=q.tens%10,w=t*52+(r?Math.ceil(r/2)*17+10:0)+20;let x=-w/2+12,o='';for(let i=0;i<t;i++,x+=52)o+=`<rect x="${x}" y="-21" width="46" height="42" rx="6" fill="#8d5a34" stroke="${INK}" stroke-width="2.500"/><rect x="${x+4}" y="-17" width="38" height="34" rx="3" fill="#ffe9b8"/>`+(diff>1||t>2?txt(10,24,x+23,2):Array.from({length:10},(_,k)=>`<circle cx="${x+7.8+k%5*7.6}" cy="${k<5?-8:8}" r="3.500" fill="#e8332c"/>`).join(''));
+   for(let k=0;k<r;k++)o+=`<g transform="translate(${x+12+(k>>1)*17} ${k%2?12:-9})scale(1.350)">${APPLE}</g>`;return[w,62,o]}
+  if(q.bags){const[k,m]=q.bags,w=k*50+16;return[w,64,Array.from({length:k},(_,i)=>{const x=-w/2+33+i*50;return`<path d="M${x-15} -16Q${x-28} 26 ${x} 26T${x+15} -16Z" fill="#ffe9b8" stroke="${INK}" stroke-width="2.500"/><path d="M${x-15} -16Q${x} -8 ${x+15} -16Q${x} -28 ${x-15} -16Z" fill="#d9a860" stroke="${INK}" stroke-width="2.500"/>`+Array.from({length:m},(_,j)=>`<g transform="translate(${x+[-9,9,-9,9,0][j]+(m===1?9:0)} ${[0,0,15,15,7.5][j]+(m<3?6:0)})scale(1.100)">${APPLE}</g>`).join('')}).join('')]}
+  if(q.sum){const s=q.sum.map(String),W=s.map(t=>/\d/.test(t)?t.length*25+8:t==='?'?38:32),w=W.reduce((a,b)=>a+b)+22,d=q.dots,y=d?-13:2,top=Math.max(...q.sum.filter(Number.isFinite));let x=-w/2+11;const o=s.map((t,i)=>{const X=x+W[i]/2;x+=W[i];return(t==='?'?`<rect x="${X-16}" y="${y-21}" width="32" height="38" rx="8" fill="#ffd23f" stroke="${INK}" stroke-width="2.500"/>`:'')+txt(t,t==='?'?32:40,X,y)+(d&&/\d/.test(t)&&!(s[1]==='−'&&i)?dotrow(+t,s[1]==='−'?0:X,s[1]==='−'||top>5?14:18,s[1]==='−'?+s[2]:0,i?'#1765bd':'#e8332c'):'')}).join('');return[Math.max(w,d?118:0),d?74:58,o]}
+  if(q.row){const W=q.row.some(v=>String(v).length>2)?62:48,w=q.row.length*W+14;return[w,58,q.row.map((v,i)=>{const X=-w/2+7+W*(i+.5);return`<rect x="${X-W/2+3}" y="-21" width="${W-6}" height="42" rx="8" fill="${v==='?'?'#ffd23f':'#f6e3e7'}" stroke="${INK}" stroke-width="2.500"/>`+txt(v,30,X)}).join('')]}
+  if(q.big!==undefined)return q.tag?[132,66,txt(q.big,40,-30)+`<rect x="4" y="-16" width="56" height="32" rx="9" fill="${/more/.test(q.tag)?'#cdf3d5':'#ffd9d2'}"/>`+txt(q.tag,17,32)]:[72,66,txt(q.big,52)];
+  const word=q.word||'',s=q.jumble?32:34,ww=word?(q.jumble?word.length*36:wide(word,s)+(word.includes('_')?14:0)):0,pw=q.pic?54:0,w=ww+pw+24;let o=q.pic?pic3(q.pic,1.5,-w/2+38,0):'',x=-w/2+12+pw;
+  if(q.jumble)o+=[...word].map((c,i)=>`<g transform="translate(${x+18+i*36} ${i%2?3:-3})rotate(${i%2?6:-6})"><rect x="-15.500" y="-19" width="31" height="38" rx="6" fill="#ffe9b8" stroke="${INK}" stroke-width="2.500"/>${txt(c,29)}</g>`).join('');
+  else if(word)o+=`<text x="${x+ww/2}" y="2" style="font-size:${s}px;letter-spacing:${word.includes('_')?3:.5}px" fill="${INK}">${word.replace(/_+/g,m=>`<tspan fill="#c2185b">${m}</tspan>`)}</text>`;
+  return[w,62,o];
+ }
+ // One answer on its station.
+ function answer3(v,k){
+  const cream='<rect x="-33" y="-30" width="66" height="58" rx="5" fill="#fff1bf"/>',tag=(t,y=34)=>{const w=Math.max(66,wide(t,20)+18);return`<rect x="${-w/2}" y="${y}" width="${w}" height="26" rx="8" fill="${INK}"/>`+txt(t,19,0,y+14,'#fff')};
+  if(k.kind==='num')return cream+txt(v,String(v).length>2?34:42,0,1);
+  if(k.kind==='let')return cream+txt(v,v.length>1?38:46,0,/[gjpqy]/.test(v)?-5:0);
+  if(k.kind==='LET')return cream+txt(v.toUpperCase(),44,0,1);
+  if(k.kind==='word'){const w=Math.max(80,wide(v,28)+22);return`<rect x="${-w/2}" y="-32" width="${w}" height="62" rx="8" fill="#fff1bf" stroke="${INK}" stroke-width="2"/>`+txt(v,28)}
+  return cream+pic3(v,1.6,0,0)+(k.kind==='both'||k.names?tag(v):'');
+ }
+ /* ---- Saying it: a recording for each part when they are all there, and otherwise the device's voice ---- */
+ let playing3=[],turn3=0;const hush3=()=>{turn3++;for(const s of playing3)try{s.stop()}catch{}playing3=[]};
+ {const was=talk;talk=function(t){hush3();was(t)}}
+ {const was=only;only=function(i){if(i)hush3();was(i)}}
+ const words3=l=>{const t=l.join(' ');return t[0].toUpperCase()+t.slice(1)+(/[!?.]$/.test(t)?'':/^What|what|^Who/.test(t)&&!/[!?.] /.test(t)?'?':'!')},key3=p=>plus.narrator?.id(String(p));
+ // Written on the screen as t, and read as the parts in l.
+ function tell3(l,t=words3(l),note=true){
+  if(note){$('note').textContent=t;$('note').classList.add('on');clearTimeout(noteT);noteT=setTimeout(()=>$('note').classList.remove('on'),Math.max(3600,t.length*120))}
+  const N=plus.narrator,have=N?.list(),keys=l.map(p=>['vince/','michael/'].map(w=>w+key3(p)).find(k=>have?.has(k)));
+  if(!N||keys.some(k=>!k)){talk(t);return}
+  N.say('');hush3();if(!voice||!sound||!sfx||!audio)return;try{speechSynthesis.cancel()}catch{}
+  const me=turn3;Promise.all(keys.map(k=>N.unpack(k))).then(b=>{if(me!==turn3||!voice||!sound||!sfx)return;const g=audio.createGain();g.gain.value=Math.min(1,sfx/80);g.connect(audio.destination);let at=audio.currentTime+.03;const from=at;
+   for(const{b:buf,from:a,to:z}of b){const s=audio.createBufferSource();s.buffer=buf;s.connect(g);const A=Math.max(0,a-.02),Z=Math.min(buf.duration,z+.05);s.start(at,A,Z-A);playing3.push(s);at+=Z-A+.03}
+   playing3.at(-1).onended=()=>g.disconnect();hush(at-from)}).catch(()=>{if(me===turn3)talk(t)});
+ }
+ /* ---- In a round ---- */
+ plus.css('.noglow #nudge{display:none}#ask3{pointer-events:none}');
+ let muted=false,retry3=null,missed3=0;
+ const prep=()=>{if(!G.q3){const m=maker(Math.random)[mode](grp(),at3(),G.st.length,diff>0);G.q3=m;G.aim3=G.st.map(n=>n.s);retry3=null;missed3=R.yard_mistakes(mem);document.body.classList.add('noglow')}return G.q3};
+ {const was=plate;plate=function(n){if(!mine3())return was(n);const k=prep();return answer3(k.answers[G.st.findIndex(q=>q===n)],k)}}
+ {const was=draw;draw=function(){if(mine3())prep();else document.body.classList.remove('noglow');was()}}
+ {const was=show;show=function(i){was(i);if(!mine3()||!G.q3)return;const n=[],n0=G.sw[i],f=x=>x.k?x.k.forEach(f):n.push(G.q3.answers[G.st.indexOf(x)]);f(n0.k[n0.on]);$('s'+i).setAttribute('aria-label',`Switch ${i+1}, set to ${n.join(', ')}`)}}
+ {const was=say;say=function(t){if(muted&&/^(How many apples\?|. Who starts|[A-G]\. Who starts|Hooray!|Oops!)/.test(t))return;was(t)}}
+ const valOf=s=>G.q3.answers[G.st.findIndex(n=>n.s===s)];
+ // Every train is Ray's own, so that its colour gives nothing away. Its question rides above it on a card.
+ function dressUp(el){
+  const old=G.asked3?.get(el.dataset.id),again=!old&&retry3&&retry3.c===el.c;el.q=old||(again?retry3.q:G.q3.ask(valOf(el.c)));(G.asked3||=new Map).set(el.dataset.id,el.q);el.again=again;if(again){retry3=null;document.body.classList.remove('noglow')}
+  el.innerHTML=train(COL[mine]);el.sign?.remove();el.sign=null;el.rider?.remove();el.rider=null;
+  const[w,h,o]=card3(el.q),g=document.createElementNS(NS,'g');g.innerHTML=`<path d="M-11 ${h/2-3}L0 ${h/2+15}L11 ${h/2-3}Z" fill="#fff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="14" fill="#fff" stroke="${INK}" stroke-width="4"/><path d="M-8 ${h/2-3}H8" stroke="#fff" stroke-width="5"/>${o}`;
+  const z=Math.min(tall?1.4:1.3,560/w);g.firstElementChild&&(g.innerHTML=`<g transform="scale(${z})">${g.innerHTML}</g>`);$('ask3').append(g);el.ask={g,w:w*z,h:h*z};
+ }
+ {const was=place;place=function(smoke){
+  if(!mine3()||!G.q3)return was(smoke);const had=new Set(G.els.keys());muted=true;try{was(smoke)}finally{muted=false}if(!$('ask3')){const g=document.createElementNS(NS,'g');g.id='ask3';$('tags').after(g)}
+  for(const[id,el]of G.els){const fresh=!el.ask;if(fresh){dressUp(el);el.beat=el.beat||0;muted=true;try{was()}finally{muted=false}if(!had.has(id)&&smoke!==undefined)tell3(el.q.say,el.q.note)}
+   const{g,w,h}=el.ask,nose=el.nose,W=tall?600:1000;g.style.display=el.home?'none':'';
+   // Above the middle of the train, and never off the edge of the map.
+   const t=/translate\(([-\d.]+) ([-\d.]+)\)/.exec(el.children[2].getAttribute('transform')||''),[x,y]=t?[+t[1],+t[2]]:pt(G.root);g.setAttribute('transform',`translate(${Math.min(W-w/2-6,Math.max(w/2+6,x-(tall?0:30))).toFixed(1)} ${Math.max(h/2+6,y-h/2-(tall?56:50)).toFixed(1)})`)}
+  for(const g of[...$('ask3').children])if(![...G.els.values()].some(e=>e.ask?.g===g))g.remove();
+ }}
+ {const was=cheer;cheer=function(s){was(s);if(!mine3()||!G.q3)return;const e=[...G.els.values()].find(e=>e.c===s&&e.home&&!e.praised&&!e.missed);if(e?.q){e.praised=true;tell3(e.q.yes);if(![...G.els.values()].some(q=>q.again&&!q.home))document.body.classList.add('noglow')}}}
+ // Time to think: these trains go more slowly. A miss brings the same question back, and on Easy the arrow then glows.
+ {const was=step;step=function(dt){
+  if(!mine3()||!G.q3)return was(dt);muted=true;try{was(dt*[.75,.7,.75,.85][diff])}finally{muted=false}const n=R.yard_mistakes(mem);
+  if(n>missed3){missed3=n;const e=[...G.els.values()].find(e=>e.home&&!e.praised&&!e.missed);if(e){e.missed=true;retry3={c:e.c,q:e.q};tell3(['Oops! Try that one again'])}}}}
+ $('map').addEventListener('pointerdown',e=>{if(!mine3()||!G?.run)return;const g=e.target.closest('[data-id]'),el=g&&G.els.get(+g.dataset.id);if(el?.q&&!el.home)setTimeout(()=>tell3(el.q.say,el.q.note),700)});
+ {const was=play;play=function(l,from,m='',s=0){muted=!!m&&s>=PER;try{was(l,from,m,s)}finally{muted=false}
+  if(m==='abc'||m==='num'){const g=GROUPS[m][s/PER|0];$('name').textContent=`${g[0]} ${s%PER+1}`;$('trip').dataset.n=$('name').textContent;if(s>=PER){if(!from){$('note').textContent=g[2];$('note').classList.add('on');clearTimeout(noteT);noteT=setTimeout(()=>$('note').classList.remove('on'),3600)}}}}}
+ /* ---- Stars: longer lists, read with the same care as before ---- */
+ const read3=k=>{for(const g in MOST3){const l=scores[g]||=[];for(let i=0;i<MOST3[g];i++){const n=k?.scores?.[g]?.[i];if(n>0&&n<4)l[i]=n|0}}};
+ {const was=take;take=function(k){was(k);read3(k)}}read3(players[who]);
+ const starsOf=(g,q)=>Array.from({length:PER},(_,i)=>scores[g]?.[q*PER+i]||0).reduce((a,b)=>a+b,0);
+ // A gear for the first time a new stop is finished, as in Freight yard.
+ const win3=(g,k,n)=>{const l=scores[g]||=[],first=!l[k];if(n>(l[k]||0)){l[k]=n;save()}return first};
+ {const was=finish;finish=function(n){
+  was(n);if(!mine3())return;const last=stage%PER===5;$('go').textContent=last?'All done':'Next';
+  if(G.first3){plus.prize(1);$('prize').hidden=false;$('prize').innerHTML='<p>You won a gear for the workshop!</p>'}
+ }}
+ {const was=reset;reset=function(){was();if(G)G.first3=mine3()&&!scores[mode]?.[stage]}}
+ /* ---- Choosing: six groups, then six stops ---- */
+ const S3=plus.screens2,TINT=['#ffd23f','#8fd3f4','#a8dc7c','#f9b3cc','#ffb07a','#c9b3f2'];let game3='num',group3=0;
+ plus.css(`.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:clamp(10px,2.2vmin,20px);width:min(1120px,100%);height:100%;max-height:720px;margin:auto;padding:clamp(12px,2.6vmin,28px)}.g3.four{grid-template-columns:1fr 1fr;max-width:900px}
+.g3 button{display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch;grid-template-rows:minmax(0,1fr) auto;border-radius:28px;overflow:hidden;background:var(--c);box-shadow:0 7px 0 #0003;transition:translate .12s}.g3 button:hover{translate:0 -4px;background:var(--c)}.g3 button:active{translate:0 3px}.g3 button>svg{width:100%;height:100%;min-height:0;stroke:none}
+.g3 span{display:flex;align-items:center;justify-content:center;gap:.5em;padding:.4em .3em .34em;background:#fff;font-size:clamp(17px,min(3.7vmin,2.5vw),29px);line-height:1.05}.g3 small,.s3 small{display:inline-flex;align-items:center;gap:.15em;font-size:.86em;color:#8a5a00}.g3 small svg{width:1.05em;height:1.05em;fill:#f0a800;stroke:none}
+.s3 .nline{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2.4vmin,24px) clamp(8px,2vmin,20px)}.s3 .nline:before{display:none}.s3 .nline button{gap:5px}.s3{height:100%}.s3 .nland>button{display:block;width:100%;height:100%;max-height:480px;border-radius:32px;background:var(--c);box-shadow:0 7px 0 #0003;overflow:hidden}.s3 .nland>button:hover{background:var(--c)}.s3 .nland>button svg{width:100%;height:100%;stroke:none}.s3 .nhard{width:min(520px,100%)}
+@media(max-aspect-ratio:1/1){.g3,.g3.four{grid-template-columns:1fr 1fr;max-height:900px}.g3 span{font-size:clamp(17px,4.4vw,30px);flex-direction:column;gap:.1em}.s3 .nline{--r:clamp(66px,18vw,116px)}}
+@media(max-height:460px){.g3 button{border-radius:18px}.g3{padding-block:10px}.s3 .nline{--r:clamp(56px,16vh,70px)}.s3 .nstars{padding:2px 7px}.s3 .nside{gap:9px}}`);
+ const svg3=(s,z='-110 -62 220 124')=>`<svg viewBox="${z}" aria-hidden="true">${s}</svg>`,SAMPLE={num:[{tens:4},{tens:13},{sum:[2,'+',3],dots:1},{sum:[5,'−',2],dots:1},{row:[2,4,'?',8]},{sum:[3,'+','?','=',5]}],abc:[{big:'A'},{big:'Aa'},{pic:'cat',word:'c_t'},{word:'dog',pic:'dog'},{pic:'fox',word:'box'},{word:'tac',jumble:1}]};
+ const pose=(g,q)=>{if(plus.yardjobs&&g==='freight')return plus.yardjobs.pose(q);const was=diff;diff=0;try{const[w,h,o]=card3(SAMPLE[g][q]),z=Math.min(1.7,196/w);return svg3(`<g transform="scale(${z})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="14" fill="#fff" stroke="${INK}" stroke-width="4"/>${o}</g>`)}finally{diff=was}};
+ const TITLE={abc:'Letters',num:'Numbers',freight:'Freight yard'},star3=(c='')=>`<svg class="${c}" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M0 -11L3.200 -4L11 -3.400L5 2L7 9.600L0 5.500L-7 9.600L-5 2L-11 -3.400L-3.200 -4Z"/></svg>`;
+ S3.add('ngroups','Letters','<div class="g3" id="ng3"></div>');S3.add('nstops','Stops','<div class="s3"><div class="nland"><button id="np3" aria-label="Read it to me"></button><div class="nside"><div class="nline" id="nl3"></div><div class="nhard" id="nh3" role="group" aria-label="How hard?"></div></div></div></div>');
+ const groups=g=>GROUPS[g];
+ function pickGroup(g=game3,quiet3){
+  game3=g;$('ng3').classList.toggle('four',groups(g).length===4);
+  $('ng3').innerHTML=groups(g).map(([n],q)=>{const s=starsOf(g,q);return`<button data-q="${q}" style="--c:${TINT[q]}" aria-label="${n}, ${s} of 18 stars">${pose(g,q)}<span>${n}<small>${star3()}${s}</small></span></button>`}).join('');
+  S3.show('ngroups',quiet3?'':TITLE[g]+'!');$('name').textContent=TITLE[g];$('ng3').children[group3]?.focus({preventScroll:true});
+ }
+ function pickStop(q=group3,quiet3){
+  group3=q;const g=game3,[n,,help]=groups(g)[q],got=i=>scores[g]?.[q*PER+i]||0,next=[0,1,2,3,4,5].find(i=>!got(i));
+  $('np3').style.setProperty('--c',TINT[q]);$('np3').innerHTML=pose(g,q);
+  $('nl3').innerHTML=[0,1,2,3,4,5].map(i=>`<button data-i="${i}" class="${i===next?'next':''}" aria-label="${n} ${i+1}, ${got(i)} of 3 stars"><b>${i+1}</b><span class="nstars">${[0,1,2].map(k=>star3(k<got(i)?'':'off')).join('')}</span></button>`).join('');
+  $('nh3').innerHTML=HARD.map(([n],i)=>`<button data-d="${i}" aria-pressed="${i===diff}">${n}</button>`).join('');
+  S3.show('nstops');$('name').textContent=n;if(!quiet3)tell3([help],help,false);($('nl3').querySelector('.next')||$('nl3').firstChild).focus({preventScroll:true});
+ }
+ const start3=i=>{const k=group3*PER+i;if(game3==='freight')plus.yardjobs.start(group3,i);else game(game3,k)};
+ $('ng3').onclick=e=>{const b=e.target.closest('button');if(b){wake();plus.knock();pickStop(+b.dataset.q)}};
+ $('np3').onclick=()=>{wake();const h=groups(game3)[group3][2];tell3([h],h)};
+ $('nl3').onclick=e=>{const b=e.target.closest('button');if(b&&R){wake();start3(+b.dataset.i)}};
+ $('nh3').onclick=e=>{const b=e.target.closest('button');if(!b)return;wake();plus.knock();diff=+b.dataset.d;save();pickStop(group3,true);$('nh3').children[diff].focus({preventScroll:true})};
+ // Letters and Numbers in More games open the groups. Back goes one step at a time.
+ $('nmoreg').addEventListener('click',e=>{const g=e.target.closest('[data-g]')?.dataset.g;if(g!=='abc'&&g!=='num')return;e.stopPropagation();wake();plus.knock();group3=0;pickGroup(g)});
+ {const was=$('back').onclick;$('back').onclick=()=>{if(!$('nstops').hidden){wake();plus.knock();pickGroup(game3,true)}else if(!$('ngroups').hidden){wake();plus.knock();S3.show('nmore')}else was()}}
+ {const was=home;home=function(){if(playing()&&(mode==='abc'||mode==='num')){game3=mode;group3=grp();pickStop(group3,true)}else if(['freight','yardjobs'].includes(plus.now()?.id)){game3='freight';pickStop(group3,true)}else was()}}
+ {const was=$('go').onclick;$('go').onclick=()=>{if(G?.over&&(mode==='abc'||mode==='num')){wake();if(stage%PER===5){const g=mode;game3=g;group3=grp();pickGroup(g,true)}else game(mode,stage+1);return}was()}}
+ {const was=card;card=function(...a){was(...a);if(mode==='abc'||mode==='num')$('leave').textContent='Choose a stop'}}
+ plus.learn={maker,GROUPS,PIC3,RHYME,TWO3,card3,answer3,tell:tell3,win:win3,pickGroup,pickStop,start:(g,k)=>{game3=g;group3=k/PER|0;start3(k%PER)},star:star3,svg:svg3,stars:starsOf};
+ plus.add({id:'learn',name:'More Letters and Numbers'});
+}
+}catch(e){console.error('75-learning',e)}
+// ==== 76-yard-jobs.js ====
+try{
+/* More Freight yard: three new games beside the one with the crane, each with six stops that get harder.
+   Clue train: put the cars in order from clues. Heavy loads: fill each car to exactly its number. Shunting: sort the cars on three tracks.
+   The rules are in `rules4` below, still to be written down in Blood as a checked copy. Every puzzle made here can be solved, and nobody can lose:
+   Help always shows the next step, for a star at most.
+   To remove for good: delete this file and put 30-freight.js back, then build. */
+{
+ const L=plus.learn;
+ L.GROUPS.freight=[['Load the train','','Load the cars, then hook them up like the picture'],['Clue train','','Read the clues. Put the cars in the right order!'],['Heavy loads','','Fill each car to exactly its number'],['Shunting','','Move the cars from track to track to make the train']];
+ /* ---- The rules: nothing here draws ---- */
+ const rules4=rnd=>{
+  const int=(a,b)=>a+Math.floor(rnd()*(b-a+1)),mix=l=>{l=[...l];for(let i=l.length;i>1;){const j=int(0,--i);[l[i],l[j]]=[l[j],l[i]]}return l};
+  const perms=n=>n<2?[[0]]:perms(n-1).flatMap(p=>Array.from({length:n},(_,i)=>[...p.slice(0,i),n-1,...p.slice(i)]));
+  // A clue is [kind, a, b, c]. o is the order: o[0] is the car right behind the engine.
+  const true4=([k,a,b,c],o)=>{const A=o.indexOf(a),B=o.indexOf(b),C=o.indexOf(c);return{first:A===0,last:A===o.length-1,next:A===B+1,ahead:A<B,apart:Math.abs(A-B)>1,notfirst:A!==0,notlast:A!==o.length-1,between:A>B&&A<C||A<B&&A>C}[k]};
+  // Clues for one order and no other. Later stops use fewer of the easy kinds.
+  function clues(i){
+   const n=[3,3,4,4,5,6][i],all=perms(n),ks=[['first','last','next'],['first','last','next','ahead'],['first','next','ahead','notlast'],['next','ahead','apart','notfirst','last'],['next','ahead','apart','between','notfirst'],['next','ahead','apart','between','notlast','notfirst']][i];
+   for(;;){const o=mix(Array.from({length:n},(_,k)=>k)),pool=[];
+    for(const k of ks)for(let a=0;a<n;a++){if(/first|last/.test(k)){pool.push([k,a]);continue}for(let b=0;b<n;b++)if(b!==a){if(k!=='between')pool.push([k,a,b]);else for(let c=b+1;c<n;c++)if(c!==a)pool.push([k,a,b,c])}}
+    const good=mix(pool.filter(q=>true4(q,o))),list=[];let left=all;const kinds={};
+    for(const q of good){if(left.length===1)break;if((kinds[q[0]]||0)>=(i<2?1:2))continue;const now=left.filter(p=>true4(q,p));if(now.length<left.length){left=now;list.push(q);kinds[q[0]]=(kinds[q[0]]||0)+1}}
+    if(left.length>1)continue;for(let k=list.length-1;k>=0;k--){const less=list.filter((_,j)=>j!==k);if(all.filter(p=>less.every(q=>true4(q,p))).length===1)list.splice(k,1)}
+    if(list.length>1&&list.length<=[3,3,4,4,5,6][i])return{n,order:o,clues:mix(list)}}
+  }
+  // Crates and cars: fit[k] is a car that crate k can go in, or -1 for one that is left over.
+  function loads(i){
+   const cars=[1,1,2,2,3,3][i],per=[2,3,2,3,2,3][i],most=[4,6,6,7,9,9][i],spare=[1,2,1,1,1,0][i];
+   for(;;){const crates=[],full=[];for(let c=0;c<cars;c++){let sum=0;for(let k=0;k<per-(c===2&&i===5?1:0);k++){const w=int(1,most);crates.push([w,c]);sum+=w}full.push(sum)}
+    for(let k=0;k<spare;k++)crates.push([int(2,most),-1]);const top=[6,10,10,15,15,20][i];
+    if(full.some(f=>f>top||f<4)||new Set(full).size<full.length||crates.some(([w])=>full.includes(w))||new Set(crates.map(c=>c[0])).size<Math.min(crates.length-1,5))continue;
+    const l=mix(crates);return{full,crates:l.map(c=>c[0]),fit:l.map(c=>c[1])}}
+  }
+  // Shunting. A state is three tracks, each a list of cars from the open end inwards. far: how many moves each state is from done.
+  const key4=t=>t.map(a=>a.join('')).join('|'),moves4=t=>[0,1,2].flatMap(a=>t[a].length?[0,1,2].filter(b=>b!==a).map(b=>[a,b]):[]),go4=(t,[a,b])=>{const r=t.map(q=>[...q]);r[b].unshift(r[a].shift());return r};
+  function far4(n){const goal=[Array.from({length:n},(_,k)=>k),[],[]],far=new Map([[key4(goal),0]]);let edge=[goal];for(let d=1;edge.length;d++){const next=[];for(const t of edge)for(const m of moves4(t)){const r=go4(t,m),k=key4(r);if(!far.has(k)){far.set(k,d);next.push(r)}}edge=next}return far}
+  function shunt(i){
+   const n=[2,3,3,4,5,6][i],[lo,hi]=[[2,4],[3,5],[5,8],[7,10],[9,13],[12,18]][i],far=far4(n);
+   for(let k=0;;k++){const l=mix(Array.from({length:n},(_,k)=>k)),cut=int(1,n-1),t=[[],l.slice(0,cut),l.slice(cut)],par=far.get(key4(t));if(par>=lo&&par<=hi||k>400&&par>1)return{n,tracks:t,par,far}}
+  }
+  const best=(t,far)=>{const d=far.get(key4(t));return moves4(t).find(m=>far.get(key4(go4(t,m)))===d-1)};
+  return{clues,loads,shunt,true4,perms,best,go4,key4,mix,int};
+ };
+ /* ---- Drawing ---- */
+ const st4=`stroke="${INK}" stroke-width="3.500" stroke-linejoin="round"`,PAINT4=['#3d6ea8','#3f9a5b','#c2433c','#8a5aa8','#c98a2b','#3b8f97','#a8573b','#5b66b0'],CARS4=['coal car','log car','present car','duck car','sweets car','gold car','pumpkin car','teddy car'],
+  car4=k=>`<g transform="translate(0 -70)">${plus.load(k,2.9)}</g><rect x="-58" y="-62" width="116" height="38" rx="5" fill="${PAINT4[k]}" ${st4}/><rect x="-62" y="-28" width="124" height="10" rx="3" fill="#2b2e33" ${st4}/><rect x="-34" y="-58" width="68" height="29" rx="5" fill="#fff" ${st4}/><g transform="translate(0 -43.500)">${plus.load(k,1.5)}</g>${plus.wheels([-36,36],13)}<path d="M-70 -22H-60M60 -22H70" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`,
+  t4=(t,s,x=0,y=0,f=INK,o='')=>`<text x="${x}" y="${y}" style="font-size:${s}px" fill="${f}" ${o}>${t}</text>`,TINT4=['#ffd23f','#8fd3f4','#a8dc7c','#f9b3cc','#ffb07a','#c9b3f2','#f2e08a','#9fe0c8','#ff9f9f'],
+  crate4=(w,k)=>`<rect x="-42" y="-76" width="84" height="76" rx="8" fill="${TINT4[k%9]}" ${st4}/><path d="M-42 -62H42M-42 -14H42" stroke="${INK}" stroke-width="2.500" opacity=".45"/>${t4(w,46,0,-36)}`,
+  hop4=(x,y,z,tap,label,inner,id='')=>`<g class="tap" ${tap?`data-tap="${tap}" tabindex="0" role="button" aria-label="${label}"`:''} ${id?`id="${id}"`:''} transform="translate(${x} ${y})scale(${z})">${inner}</g>`,halo=(x,y,w,h,r=16)=>`<rect class="halo" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#fff" fill-opacity=".25" stroke="#ffd23f" stroke-width="8" stroke-dasharray="16 11"/>`;
+ plus.css('#yj-svg{bottom:112px;height:calc(100% - 112px)}#yj-bar button[disabled]{opacity:.45;cursor:default}#yardjobs{background:#b7a98f}@media(max-height:520px){#yj-svg{bottom:76px;height:calc(100% - 76px)}#yj-bar{bottom:8px}}@media(min-aspect-ratio:1/1) and (min-width:700px){body.yj #note{position:fixed;top:8px;left:auto;right:150px;translate:none;transform:none;max-width:calc(100% - 500px);font-size:17px;line-height:1.1;z-index:5}}@media(min-aspect-ratio:1/1) and (min-width:700px) and (max-width:900px){body.yj #note{right:72px;max-width:calc(100% - 420px)}}');
+ let Y=null,F;const rl=rules4(Math.random),say4=(l,t)=>L.tell(l,t),shake4=e=>{if(!calm.matches)e?.firstElementChild?.animate([0,-7,7,-4,0].map(x=>({transform:`translateX(${x}px)`})),{duration:300})};
+ const s4={id:'yardjobs',title:'Freight yard',html:'<svg id="yj-svg" role="group" aria-label="The freight yard"></svg><div class="xbar" id="yj-bar"></div>',open(){document.body.classList.add('yj')},close(){Y=null;document.body.classList.remove('yj')},size(){if(Y)paint4()},step:dt=>Y&&move4(dt),
+  tap(a){if(!Y)return;if(a==='next'){next4(Y.kind,Y.i);return}if(a==='enough'){leave();return}if(Y.phase!=='play'||Y.anim)return;const i=+a.slice(1);
+   if(a==='help'){Y.miss++;Y.helped=(Y.helped||0)+1;KIND[Y.kind].help();return}if(a==='go'){KIND[Y.kind].check();return}if(a==='undo'){KIND[Y.kind].undo();return}KIND[Y.kind].tap(a[0],i)}};
+ plus.screen(s4);
+ function start4(kind,i){
+  if(!kind){Y=null;plus.show(plus.screens.find(s=>s.id==='freight'));plus.freight.begin(i);$('name').textContent=`Load the train ${i+1}`;return}
+  if(s4.el.hidden)plus.show(s4);const at=Math.min(5,i+(diff>1?1:0));Y={kind,i,at,phase:'play',miss:0,out:0,v:0,cargo:rl.mix([0,1,2,3,4,5,6,7])};KIND[kind].make(at);$('name').textContent=`${L.GROUPS.freight[kind][0]} ${i+1}`;paint4();const h=L.GROUPS.freight[kind][2];say4([h],h);
+ }
+ const next4=(kind,i)=>{if(i<5)start4(kind,i+1);else L.pickGroup('freight',true)};
+ function paint4(){
+  const b=$('yj-svg').getBoundingClientRect(),t=b.height>b.width*1.05,[W,H]=t?[600,760]:[1000,460];F={W,H,tall:t};const v=$('yj-svg');v.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  v.innerHTML=`<rect x="-2000" y="-2000" width="5000" height="5000" fill="#b7a98f"/><path d="M-2000 -2000H3000V${t?60:40}H-2000Z" fill="#cfe9f7"/><path d="M-2000 ${t?62:42}V${t?30:12}Q200 ${t?-30:-46} 500 ${t?26:10}T3000 ${t?20:6}V${t?62:42}Z" fill="#8fbf6a"/><g id="yj-in"></g><g id="yj-fx" pointer-events="none"></g>`;
+  KIND[Y.kind].draw();bar4();
+ }
+ const redraw=()=>{const at=document.activeElement?.closest?.('#yj-in [data-tap]')?.dataset.tap;KIND[Y.kind].draw();bar4();if(at)$('yj-in').querySelector(`[data-tap="${at}"]`)?.focus({preventScroll:true})};
+ function bar4(){
+  const b=$('yj-bar');if(Y.phase==='done'){b.innerHTML='<button data-tap="enough">All done</button><button data-tap="next" class="yes">Next</button>';return}
+  if(Y.phase!=='play'){b.innerHTML='';return}const K=KIND[Y.kind],r=K.ready?.();
+  b.innerHTML=`<button data-tap="help">Help</button>${K.undo?`<button data-tap="undo" ${Y.past?.length?'':'disabled'}>Undo</button>`:''}${K.check?`<button data-tap="go" class="yes ${r?'hint':''}" ${r?'':'disabled'}>Go!</button>`:''}`;
+ }
+ function win4(){Y.phase='off';Y.t=0;hoot(look[mine]);bar4();say4(['You did it! Off they go!'])}
+ const eng=(x,y,z)=>`<g transform="translate(${x} ${y})scale(${z})">${plus.engine(mine,true)}</g>`,rail4=(y,a=-600,b=1600)=>`<rect x="${a}" y="${y}" width="${b-a}" height="16" fill="#d8c6a5"/>${Array.from({length:Math.ceil((b-a)/34)},(_,i)=>a+i*34<b-10?`<rect x="${a+i*34+5}" y="${y+3}" width="18" height="8" rx="2" fill="#6a4630"/>`:'').join('')}<rect x="${a}" y="${y-1}" width="${b-a}" height="5" fill="#6d757d"/>`;
+ function done4(){
+  Y.phase='done';const K=KIND[Y.kind],n=K.stars?.()??(Y.miss?Y.miss<3?2:1:3),g=Y.at>2?2:1;L.win('freight',Y.kind*6+Y.i,n);plus.prize(g);plus.hooray();const q=$('yj-fx'),x=F.W/2,y=F.H/2;
+  q.innerHTML=`<g transform="translate(${x} ${y})"><rect x="-190" y="-90" width="380" height="180" rx="28" fill="#fff" stroke="${INK}" stroke-width="4"/>${[0,1,2].map(i=>`<path d="${starPath(34)}" transform="translate(${i*84-84} -30)" fill="${i<n?'#ffd23f':'#e5d9dc'}" stroke="${INK}" stroke-width="3"/>`).join('')}<g transform="translate(-34 50)scale(1.8)">${COG}</g>${t4('+ '+g,32,30,52)}</g>`;plus.party(q,x,y,180);say4(['Great job!']);bar4();$('yj-bar').lastChild.focus({preventScroll:true});
+ }
+ function move4(dt){
+  if(Y.anim){const a=Y.anim;a.t+=dt*(calm.matches?50:1);if(a.t>=a.len){Y.anim=null;a.end()}else a.draw(a.t/a.len);return}
+  if(Y.phase==='off'){Y.v=Math.min(520,Y.v+190*dt);Y.out+=Y.v*dt;const g=$('yj-go');g?.setAttribute('transform',`translate(${-Y.out} 0)`);const b=Y.out/46|0;if(b!==Y.beat){Y.beat=b;roll(b,look[mine])}if(Y.out>F.W+120)done4()}
+ }
+ /* ---- The three games ---- */
+ const KIND={
+  1:{ // Clue train
+   make(i){Object.assign(Y,rl.clues(i),{put:[],pick:-1,bad:[]});Y.put=Array(Y.n).fill(-1);Y.row=rl.mix(Array.from({length:Y.n},(_,k)=>k))},
+   words:([k,a,b,c])=>{const n=x=>CARS4[Y.cargo[x]];return[`The ${n(a)}`,{first:'is first',last:'is last',next:'is right behind',ahead:'is somewhere in front of',apart:'is not next to',notfirst:'is not first',notlast:'is not last',between:'is between'}[k],...(b===undefined?[]:[`the ${n(b)}`]),...(c===undefined?[]:['and',`the ${n(c)}`])]},
+   draw(){
+    const{W,H,tall:t}=F,n=Y.n,cl=Y.clues,cols=t?1:2,rows=Math.ceil(cl.length/cols),cw=t?560:484,ch=t?64:Math.min(70,190/rows),z0=(t?8:10);let o='';
+    o+=cl.map((q,i)=>{const[k,a,b,c]=q,x=t?20:12+(i%2)*492,y=z0+(t?i:i>>1)*(ch+5),ic=x2=>(p=>`<g transform="translate(${x2} 0)"><rect x="-27" y="-26" width="54" height="52" rx="10" fill="#f6e3e7" stroke="${INK}" stroke-width="2.500"/><g transform="translate(0 2)">${plus.load(Y.cargo[p],1.75)}</g></g>`),
+      W5={first:'is first',last:'is last',next:'is right behind',ahead:'is somewhere in front of',apart:'is not next to',notfirst:'is not first',notlast:'is not last',between:'is between'}[k],w5=W5.length*11.6+20,bad=Y.bad.includes(i),ok=Y.bad.ok&&!bad;let at=44;
+      const parts=ic(at)(a);at+=36;const tx=t4(W5,26,at+w5/2,2);at+=w5+36;const p2=b===undefined?'':ic(at)(b),p3=c===undefined?'':t4('and',24,at+58,2)+ic(at+116)(c);
+      return hop4(x,y,1,'c'+i,this.words(q).join(' '),`<g><rect width="${cw}" height="${ch}" rx="16" fill="${bad?'#ffd9d2':'#fff'}" stroke="${bad?'#d3203a':INK}" stroke-width="${bad?6:3.5}"/><g transform="translate(0 ${ch/2})">${parts+tx+p2+p3}<g transform="translate(${cw-24} 0)" fill="none" stroke="#b8929c" stroke-width="3" stroke-linecap="round"><path d="M-9 -4H-5L1 -9V9L-5 4H-9Z" fill="#b8929c"/><path d="M6 -5Q9 0 6 5"/></g></g></g>`)}).join('');
+    const y1=t?560:328,y2=t?726:446,z=t?Math.min(.8,(W-140)/(n*136)):Math.min(.85,(W-190)/(n*140)),pit=136*z,ez=t?.52:.72,len=190*ez+20+pit*n,x0=(W-len)/2+100*ez,xs=k=>x0+92*ez+14+pit*(k+.5);
+    o+=rail4(y1);let tr=eng(x0,y1,ez);for(let k=0;k<n;k++){const p=Y.put[k];tr+=hop4(xs(k),y1,z,'s'+k,p<0?`Place ${k+1}`:CARS4[Y.cargo[p]],`<g><rect x="-66" y="-112" width="132" height="118" fill="transparent"/>${p<0?`<rect x="-58" y="-98" width="116" height="92" rx="14" fill="#fff" fill-opacity=".55" stroke="${INK}" stroke-width="4" stroke-dasharray="12 9"/>${t4(k+1,46,0,-50,'#8b7a66')}`:car4(Y.cargo[p])}${Y.pick>=0&&p<0?halo(-62,-104,124,104):''}</g>`)}
+    o+=`<g id="yj-go">${tr}</g>`;
+    const z2=t?Math.min(.8,(W-20)/(n*136)):.85,gap=Math.min((W-20)/n,150);if(Y.phase==='play')o+=Y.row.map((c,i)=>Y.put.includes(c)?'':hop4(W/2+(i-(n-1)/2)*gap,y2,z2,'k'+c,CARS4[Y.cargo[c]],`<g><rect x="-68" y="-114" width="136" height="122" fill="transparent"/>${Y.pick===c?halo(-68,-112,136,118):''}${car4(Y.cargo[c])}</g>`)).join('');
+    $('yj-in').innerHTML=o;
+   },
+   tap(k,i){
+    if(k==='c'){plus.knock();say4(this.words(Y.clues[i]));return}Y.bad=[];
+    if(k==='k'){Y.pick=Y.pick===i?-1:i;plus.knock();redraw();return}
+    if(k==='s'){const was=Y.put[i];if(Y.pick>=0){Y.put[i]=Y.pick;Y.pick=-1;plus.clunk()}else if(was>=0){Y.put[i]=-1;Y.pick=was;plus.knock()}else{say4(['First tap a car!']);return}redraw()}},
+   ready:()=>Y.put.every(p=>p>=0),
+   check(){Y.bad=Y.clues.map((q,i)=>rl.true4(q,Y.put)?-1:i).filter(i=>i>=0);if(!Y.bad.length){win4();return}Y.miss++;plus.no();redraw();say4(['Look at the red clue. Try again!'])},
+   help(){Y.bad=[];Y.pick=-1;const k=Y.order.findIndex((c,i)=>Y.put[i]!==c);if(k<0)return;const c=Y.order[k],was=Y.put.indexOf(c);if(was>=0)Y.put[was]=-1;Y.put[k]=c;plus.good();redraw();say4([`The ${CARS4[Y.cargo[c]]}`,'goes here'])}},
+  2:{ // Heavy loads
+   make(i){Object.assign(Y,rl.loads(i),{pick:-1});Y.at2=Y.crates.map(()=>-1)},
+   sum:c=>Y.crates.reduce((a,w,k)=>a+(Y.at2[k]===c?w:0),0),
+   draw(){
+    const{W,H,tall:t}=F,m=Y.full.length,y1=t?390:262,ez=t?.5:.72,room=W-190*ez-(t?16:40),cw=Math.min(room/m,t?210:250),x0=t?6:16,z=cw/250,first=x0+190*ez+8,low=t?4:Y.crates.length,off=(W-(first+cw*m))/2;let o=rail4(y1),tr=eng(off+x0+100*ez,y1,ez);
+    Y.full.forEach((f,c)=>{const x=off+first+cw*(c+.5),s=this.sum(c),ok=s===f;tr+=hop4(x,y1,z,'c'+c,`Car for ${f}, ${s} so far`,`<g><rect x="-122" y="-250" width="244" height="262" fill="transparent"/>${Y.pick>=0&&!ok?halo(-116,-236,232,236):''}<rect x="-110" y="-84" width="220" height="60" rx="8" fill="${PAINT4[c*2]}" ${st4}/><rect x="-116" y="-30" width="232" height="12" rx="3" fill="#2b2e33" ${st4}/>${plus.wheels([-80,-48,48,80],14)}<path d="M-124 -24H-114M114 -24H124" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><rect x="-48" y="-80" width="96" height="50" rx="10" fill="${ok?'#5fdc78':'#fff'}" ${st4}/>${t4(f,42,0,-53)}${diff<3&&s&&!ok?`<circle cx="84" cy="-55" r="22" fill="#fff" ${st4}/>`+t4(s,26,84,-53):''}${ok?`<g transform="translate(84 -55)"><circle r="21" fill="#1c7a45" ${st4}/><path d="M-9 0L-2 8L10 -9" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`:''}</g>`);
+     Y.crates.map((w,k)=>k).filter(k=>Y.at2[k]===c).forEach((k,j)=>{tr+=hop4(x+((j%3)-1)*72*z,y1-(88+(j/3|0)*66)*z,z*.8,Y.phase==='play'?'b'+k:'',`Crate ${Y.crates[k]}, take it out`,`<g>${crate4(Y.crates[k],k)}</g>`)})});
+    o+=`<g id="yj-go">${tr}</g>`;if(Y.phase==='play'){const gap=Math.min(W/low,t?146:122),rows=Math.ceil(Y.crates.length/low);o+=`<rect x="-600" y="${t?470:330}" width="2200" height="900" fill="#c9ccd0"/><path d="M-600 ${t?474:334}H1600" stroke="#ffd23f" stroke-width="8"/>`+Y.crates.map((w,k)=>{if(Y.at2[k]>=0)return'';const r=k/low|0,cnt=Math.min(low,Y.crates.length-r*low);return hop4(W/2+(k%low-(cnt-1)/2)*gap,t?600+r*128:436,t?1.25:1.12,'b'+k,`Crate ${w}`,`<g><rect x="-52" y="-84" width="104" height="92" fill="transparent"/>${Y.pick===k?halo(-50,-84,100,92):''}${crate4(w,k)}</g>`)}).join('')}
+    $('yj-in').innerHTML=o;
+   },
+   tap(k,i){
+    // Tapping a crate that is in a car takes it out, or, with another crate picked up, means that car.
+    if(k==='b'&&Y.pick>=0&&Y.at2[i]>=0){k='c';i=Y.at2[i]}
+    if(k==='b'){if(Y.at2[i]>=0){Y.at2[i]=-1;Y.pick=-1;plus.clunk();redraw();return}Y.pick=Y.pick===i?-1:i;if(Y.pick>=0)L.tell([Y.crates[i]],'',false);if(Y.pick>=0&&Y.full.length===1){this.load(0);return}plus.knock();redraw();return}
+    if(k==='c'){if(Y.pick<0){say4(['First tap a crate!']);return}this.load(i)}},
+   load(c){
+    const w=Y.crates[Y.pick],s=this.sum(c);if(s+w>Y.full[c]){Y.miss++;Y.pick=-1;plus.no();redraw();shake4($('yj-in').querySelector(`[data-tap=c${c}]`));say4(['Too heavy!','Try another crate, or take one out.']);return}
+    Y.at2[Y.pick]=c;Y.pick=-1;plus.clunk();plus.air('lowpass',900,.5,.12,.01,.12,.25);if(s+w===Y.full[c])plus.good();redraw();this.over()},
+   over(){if(Y.full.every((f,c)=>this.sum(c)===f)){win4();redraw();return true}},
+   help(){Y.pick=-1;const k=Y.crates.findIndex((_,k)=>Y.fit[k]!==Y.at2[k]);if(k<0)return;const c=Y.fit[k];if(c<0)Y.at2[k]=-1;else{Y.crates.forEach((_,j)=>{if(Y.at2[j]===c&&Y.fit[j]!==c)Y.at2[j]=-1});Y.at2[k]=c}plus.good();redraw();if(!this.over())say4(['Like this!'])}},
+  3:{ // Shunting
+   make(i){Object.assign(Y,rl.shunt(i),{pick:-1,past:[],used:0,more:0});Y.show=null},
+   geo(){const{W,tall:t}=F,n=Y.n,z=t?Math.min(.62,(W-150)/(n*138)):.68,pit=138*z,ez=t?.44:.6,right=W-(t?14:34),ys=t?[300,460,620]:[200,315,430];return{z,pit,ez,right,ys,mouth:t?56:150,at:(tr,k,len)=>[right-pit*(len-k-.5),ys[tr]]}},
+   draw(){
+    const{W,tall:t}=F,g=this.geo(),n=Y.n,pw=66,w=pw*n+104,pz=Math.min(t?1.3:1.02,(W-30)/w);let o=`<g transform="translate(${W/2} ${t?84:46})scale(${pz})"><rect x="${-w/2}" y="-42" width="${w}" height="84" rx="16" fill="#fff" stroke="${INK}" stroke-width="4"/><g transform="translate(${-w/2+52} 31)scale(.42)">${plus.engine(mine,true)}</g>${Array.from({length:n},(_,i)=>`<g transform="translate(${-w/2+102+pw*(i+.5)-4} 0)"><rect x="-30" y="-30" width="60" height="60" rx="10" fill="#f6e3e7" stroke="${INK}" stroke-width="2.500"/><g transform="translate(0 2)">${plus.load(Y.cargo[i],1.85)}</g></g>`).join('')}</g>`;
+    // The tracks: the top one is where the train is made. They meet at the left.
+    const mx=g.mouth+(t?30:60),join=g.ys.map((y,i)=>i?`<path d="M${mx-(t?60:110)} ${g.ys[0]+8}C${mx+10} ${g.ys[0]+8} ${mx-20} ${y+8} ${mx+(t?50:80)} ${y+8}" fill="none" stroke="#d8c6a5" stroke-width="16"/><path d="M${mx-(t?60:110)} ${g.ys[0]+3}C${mx+10} ${g.ys[0]+3} ${mx-20} ${y+3} ${mx+(t?50:80)} ${y+3}" fill="none" stroke="#6d757d" stroke-width="5"/>`:'').join('');
+    o+=join+rail4(g.ys[0],-600,W-6)+rail4(g.ys[1],mx+(t?46:76),W-6)+rail4(g.ys[2],mx+(t?46:76),W-6)+g.ys.map(y=>`<rect x="${W-10}" y="${y-36*g.z-8}" width="14" height="${36*g.z+26}" rx="3" fill="#d3203a" ${st4}/>`).join('');
+    const free=Y.phase==='play'&&!Y.anim;let tr='';
+    g.ys.forEach((y,i)=>{const l=Y.tracks[i],h=t?140:104;if(Y.phase==='play')o+=hop4(0,y,1,'t'+i,i?`Side track ${i}`:'The train track',`<g><rect x="${mx+(t?30:50)}" y="${-h+24}" width="${W-mx-(t?34:54)}" height="${h}" rx="18" fill="${i?'#fff':'#5fdc78'}" fill-opacity="${i?.14:.3}"/>${free&&Y.pick>=0&&Y.pick!==i?halo(mx+(t?34:54),-h+28,W-mx-(t?42:62),h-8):''}</g>`);
+     l.forEach((c,k)=>{const[x,yy]=g.at(i,k,l.length),up=free&&Y.pick===i&&k===0;tr+=`<g pointer-events="none" id="yj-k${c}" transform="translate(${x} ${yy-(up?12:0)})scale(${g.z})">${up?`<rect x="-70" y="-112" width="140" height="118" rx="16" fill="#ffd23f" fill-opacity=".7"/>`:''}${car4(Y.cargo[c])}</g>`})});
+    const home=g.mouth-(t?10:60);tr+=`<g pointer-events="none" id="yj-e" transform="translate(${Y.phase==='play'?home:g.at(0,0,n)[0]-g.pit/2-98*g.ez} ${g.ys[0]})scale(${g.ez})">${plus.engine(mine,true)}</g>`;
+    o+=`<g id="yj-go">${tr}</g>`;$('yj-in').innerHTML=o;
+   },
+   tap(k,i){
+    if(k!=='t')return;if(Y.pick<0){if(!Y.tracks[i].length){say4(['That track is empty.']);return}Y.pick=i;plus.knock();redraw();return}
+    if(Y.pick===i){Y.pick=-1;plus.knock();redraw();return}const a=Y.pick;Y.pick=-1;this.run(a,i)},
+   // The engine backs in, hooks the first car, pulls it out and pushes it into the other track.
+   run(a,b,back){
+    const g=this.geo(),l=Y.tracks[a],c=l[0],[x1,y1]=g.at(a,0,l.length),[x2,y2]=g.at(b,0,Y.tracks[b].length+1),reach=g.pit/2+98*g.ez,home=g.mouth-(F.tall?10:60),out=home,bend=(x,y)=>{const m=g.mouth+(F.tall?80:140),q=Math.max(0,Math.min(1,(x-(m-90))/90));return g.ys[0]+(y-g.ys[0])*q*q*(3-2*q)};
+    redraw();const e=()=>$('yj-e'),car=()=>$('yj-k'+c),set=(x,y,held,hx)=>{e().setAttribute('transform',`translate(${x} ${bend(x,y)})scale(${g.ez})`);if(held)car().setAttribute('transform',`translate(${x+reach} ${bend(x+reach,y)})scale(${g.z})`)};
+    const legs=[[home,x1-reach,y1,0],[x1-reach,out,y1,1],[out,x2-reach,y2,1],[x2-reach,home,y2,0]],sp=F.tall?620:900,len=legs.map(([p,q])=>Math.max(.12,Math.abs(q-p)/sp)),tot=len.reduce((p,q)=>p+q,0);let was=-1;
+    Y.anim={t:0,len:tot,draw:u=>{let t=u*tot,k=0;while(k<3&&t>len[k])t-=len[k++];if(k!==was){if(was===0||was===2)plus.clunk();else plus.air('lowpass',300,.8,.1,.08,.5,.25);was=k}const[p,q,y,h]=legs[k],r=Math.min(1,t/len[k]),ez=r*r*(3-2*r);set(p+(q-p)*ez,y,h);if(k===3)car().setAttribute('transform',`translate(${x2} ${y2})scale(${g.z})`)},
+     end:()=>{Y.tracks=rl.go4(Y.tracks,[a,b]);if(back)Y.used--;else{Y.past.push([b,a]);Y.used++}if(!Y.far.get(rl.key4(Y.tracks))){win4()}redraw()}};bar4()},
+   undo(){const m=Y.past.pop();if(m){Y.pick=-1;this.run(m[0],m[1],true)}},
+   help(){const m=rl.best(Y.tracks,Y.far);if(m){Y.pick=-1;say4(['Like this!']);this.run(...m)}},
+   stars(){const over=Y.used-Y.par,h=Y.helped||0;return over<=(Y.at>2?2:1)&&!h?3:over<=8&&h<3?2:1}}};
+ /* ---- Choosing ---- */
+ const pose4=q=>L.svg(q===0?`<g transform="translate(0 48)scale(.92)">${car4(2)}</g>`:q===1?`<g transform="translate(0 -4)scale(1.7)"><rect x="-58" y="-20" width="116" height="40" rx="9" fill="#fff" stroke="${INK}" stroke-width="3"/><g transform="translate(-36 1)">${plus.load(5,1.25)}</g>${t4('1st',18,0,1)}<g transform="translate(36 1)">${plus.load(3,1.25)}</g></g>`:q===2?`<g transform="translate(-52 36)scale(.95)">${crate4(4,1)}</g><g transform="translate(46 36)scale(.95)">${crate4(6,3)}</g>`:`<g transform="translate(-6 -2)scale(.4)">${car4(6)}</g><g transform="translate(-6 50)scale(.4)">${car4(1)}</g><g transform="translate(-62 50)scale(.4)">${car4(4)}</g><path d="M-100 -1H100M-100 51H100" stroke="#6d757d" stroke-width="5"/><g transform="translate(70 -2)"><path d="M-34 -22H4M-8 -34L6 -22L-8 -10" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+ plus.yardjobs={pose:pose4,start:start4,next:next4,rules4,get Y(){return Y}};
+ plus.tiles.find(t=>t.id==='freight').go=()=>L.pickGroup('freight');
+ plus.add({id:'yardjobs',name:'More Freight yard'});
+}
+}catch(e){console.error('76-yard-jobs',e)}
 // ==== 80-ride-3d.js ====
 try{
 /* Drive it in 3D: a button in Build a track that opens the railway on the board as a toy railway to drive.
@@ -3206,6 +3637,7 @@ try{
    talk:t=>{if(over)return;if(plus.narrator?.pieces(t))talk(t);else plus.narrator?.say('')},
    // The whistle is the one this train has from the workshop.
    toot:()=>hoot(look[mine]),knock:plus.knock,clunk:plus.clunk,good:plus.good,hooray:plus.hooray,strike:plus.strike,air:plus.air,chuff:b=>roll(b,look[mine]),kind:look[mine].kind,kinds:look.map(s=>s.kind),brakes,cry,prize:plus.prize,meet,
+   whistles:()=>plus.whistles?.far()||[],whistle:i=>plus.whistles?.takeFar(i),
    calm:calm.matches,color:PAINT[mine],
    // This train's upgrades from the workshop, each from 0 to 1. Three levels is the most.
    up:{engine:boosts[mine][0]/3,magnet:boosts[mine][1]/3,springs:boosts[mine][2]/3},done:why=>why==='no3d'?old():end(),home:()=>{end();plus.screens2.menu()}};
@@ -3260,6 +3692,180 @@ try{
  plus.add({id:'editor',name:'New track editor'});
 }
 }catch(e){console.error('87-track-editor',e)}
+// ==== 90-rewards.js ====
+try{
+/* One set of rewards for the whole game. Every game's stars add up to one total, and the total wins train parts, railway jobs
+   (twelve of them, from Engine cleaner to Railway boss) with a present for each, and gears. Each game also has three stickers
+   of its own: a first one, a silver one and a gold one. The first one wins something for the roof of the trains.
+   Nothing here keeps a second copy of the stars: the total is worked out from what each game already saves, so everything won
+   before counts, and nothing can be lost. What it does keep is in each player's save as `bank`: which presents and stickers have
+   been handed over, gears already paid, freight trains sent off, and the mechanic's stars.
+   The sums are in rules/rewards.blood too, as a checked reference.
+   To remove for good: delete this file and 91-garage.js, take the `bank` lines out of index.html and 40-carry.js, then build. */
+{
+ const cnt=o=>Object.values(o||{}).filter(Boolean).length,add9=o=>Object.values(o||{}).reduce((a,n)=>a+(n>0?+n:0),0),SMALL9=20;
+ const st9=`stroke="${INK}" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round"`;
+ // The whistles are kept by 71-hidden-whistles.js, for the whole tablet. There were 12 at first, and more later.
+ let whist=()=>{if(plus.whistles?.list)return plus.whistles.list().length;try{const k=JSON.parse(localStorage.getItem('junction-whistles'));return Array.isArray(k)?k.length:cnt(k)}catch{return 0}};
+ /* Letters, Numbers and Freight yard have more stops once the harder ones are in: scores.abc, scores.num and scores.freight, any length.
+    The games, in the order of the sticker book. id, name, how many big stars it has given, how many of them each sticker takes,
+    what goes on the roof, and its picture (about 22 across). Little stars picked up along a track count one for every twenty. */
+ const GAMES9=[
+  {id:'maps',n:'Train maps',s:()=>mapStars(),at:[3,30,90],top:'Green flag',a:`<path d="M-7 11V-10" stroke="#8a5a33" stroke-width="3" stroke-linecap="round"/><path d="M-6 -10H9L5 -5L9 0H-6Z" fill="#3fc27a" ${st9}/>`},
+  {id:'world',n:'Explore the world',s:()=>cnt(expl.places)+cnt(expl.friends)+cnt(expl.happy)+(cnt(expl.stars)/SMALL9|0),at:[5,20,45],top:'Globe',a:`<circle r="10" fill="#4aa3e0" ${st9}/><path d="M-7 -5Q-3 -9 1 -7Q2 -3 -2 -1Q-3 3 -6 2Q-9 -1 -7 -5ZM3 1Q8 -1 8 3Q6 8 2 8Q1 4 3 1Z" fill="#5fc46a"/>`},
+  {id:'rail',n:'Ray’s big railway',s:()=>(bigr.rounds||0)*3+(cnt(bigr.got)/SMALL9|0),at:[1,3,9],top:'Lantern',a:`<path d="M-5 -7Q0 -14 5 -7" fill="none" ${st9}/><path d="M-7 -6H7L5 -3V7H-5V-3Z" fill="#fff1a8" ${st9}/><path d="M-7 7H7V10H-7Z" fill="#d3203a" ${st9}/><circle cy="2" r="2.600" fill="#ff9d2e"/>`},
+  {id:'build',n:'Build a track',s:()=>add9(rugs.lev?.stars),at:[3,15,45],top:'Little house',a:`<path d="M-7 0H7V10H-7Z" fill="#fff3d6" ${st9}/><path d="M-11 1L0 -10L11 1Z" fill="#d9432f" ${st9}/><path d="M-2 4H3V10H-2Z" fill="#6b3f1f"/>`},
+  {id:'puzzles',n:'Track puzzles',s:()=>add9(puzz.stars),at:[3,40,150],top:'Puzzle piece',a:`<path d="M-9 -7H-3Q-5 -12 0 -12T3 -7H9V-1Q13 -3 13 1.500T9 4V10H-9V4Q-5 5 -5 1.500T-9 -1Z" fill="#a66bdb" ${st9}/>`},
+  {id:'rescue',n:'Rescue train',s:()=>resq.points||0,at:[3,24,75],top:'Rescue light',a:`<path d="M-7 6V0A7 7 0 0 1 7 0V6Z" fill="#3aa0ff" ${st9}/><path d="M-10 6H10V10H-10Z" fill="#33373d" ${st9}/><path d="M-3 1A3.500 3.500 0 0 1 0 -3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-10 -6L-13 -9M0 -10V-14M10 -6L13 -9" stroke="#3aa0ff" stroke-width="2.500" stroke-linecap="round"/>`},
+  {id:'abc',n:'Letters',s:()=>add9(scores.abc),at:[3,15,45],top:'Letter block',a:`<rect x="-9" y="-9" width="18" height="18" rx="3" fill="#ffd23f" ${st9}/><text y="1" style="font-size:15px" fill="#d3203a">A</text>`},
+  {id:'num',n:'Numbers',s:()=>add9(scores.num),at:[3,15,45],top:'Number block',a:`<rect x="-9" y="-9" width="18" height="18" rx="3" fill="#8fd3f4" ${st9}/><text y="1" style="font-size:15px" fill="#1c4f8f">3</text>`},
+  {id:'two',n:'Two players',s:()=>add9(scores.two),at:[2,9,18],top:'Two balloons',a:`<path d="M-4 0L0 11L5 -1" fill="none" ${st9}/><ellipse cx="-5" cy="-4" rx="5.500" ry="6.500" fill="#ff86bd" ${st9}/><ellipse cx="6" cy="-5" rx="5.500" ry="6.500" fill="#5cc8ff" ${st9}/>`},
+  {id:'freight',n:'Freight yard',s:()=>Math.max(bank.freight,add9(scores.freight)),at:[2,10,30],top:'Crate',a:`<rect x="-10" y="-8" width="20" height="17" rx="2" fill="#d99a57" ${st9}/><path d="M-10 -3H10M-10 4H10M-8 9L8 -8" stroke="#8a5a33" stroke-width="2"/>`},
+  {id:'mech',n:'Mechanic',s:()=>add9(bank.mech),at:[3,18,45],top:'Big cog',a:`<g>${COG}</g>`},
+  {id:'whistle',n:'Golden whistles',s:()=>whist(),free:1,at:(plus.whistles?.total||12)>12?[1,20,60]:[1,6,12],top:'Golden bell',a:`<path d="M-9 7Q-6 4 -6 -2A6 6 0 0 1 6 -2Q6 4 9 7Z" fill="#ffc933" ${st9}/><circle cy="9" r="2.400" fill="#c98a12" ${st9}/><path d="M0 -8V-11" ${st9}/>`}];
+ // The jobs: how many stars each takes. Each one after the first brings new pictures for the trains' sides, and gears.
+ const JOBS9=[['Engine cleaner',0],['Coal helper',10],['Fireman',25],['Signal helper',50],['Train guard',80],['Train driver',120],['Express driver',170],['Mountain driver',230],['Station chief',300],['Railway builder',400],['Chief engineer',550],['Railway boss',750]];
+ const jobOf=n=>{let r=0;JOBS9.forEach((j,i)=>{if(n>=j[1])r=i});return r},giftGears=i=>i?1+Math.ceil(i/2):0,PER=5;
+ const badgeOf=(g,n=g.s())=>g.at.filter(a=>n>=a).length;
+ const total9=()=>GAMES9.reduce((a,g)=>a+(g.free?0:g.s()),0);
+ allStars=total9;
+ // The roof is won by a sticker, and stays won. The sides are won by a job.
+ roofOk=v=>!v||(bank.badge[GAMES9[v-1].id]||0)>0||badgeOf(GAMES9[v-1])>0;sideAt=v=>JOBS9[v]?.[1]||0;
+ lockWords=(p,v)=>p==='top'?`Win it in ${GAMES9[v-1].n}`:null;
+ TOP9.push(...GAMES9.map(g=>[g.top,g.a]));PARTS.find(p=>p[0]==='top')[2].push(...GAMES9.map(g=>g.top));
+
+ /* ---- Handing things over. Looks once a second, and only on the menus, so nothing ever interrupts a game. ---- */
+ const quiet9=['nmenu','nmore','nmaps','nland','ndrive','book'];let wait9=1,pop9=null;
+ const free9=()=>!pop9&&!plus.parts?.now&&!plus.part6?.()&&!plus.explorer?.now&&$('veil').hidden&&quiet9.some(i=>$(i)&&!$(i).hidden);
+ // What is owed: a present for each new job, the best new sticker of each game, and gears for stars.
+ function owed(){
+  const n=total9(),j=jobOf(n),out=[];
+  const pay=Math.max(0,(n/PER|0)-bank.paid);
+  const jobs=[];for(let i=bank.job+1;i<=j;i++)jobs.push(i);
+  if(jobs.length)out.push({k:'job',jobs,pay});
+  for(const g of GAMES9){const b=badgeOf(g);if(b>(bank.badge[g.id]||0))out.push({k:'badge',g,b,first:!bank.badge[g.id]})}
+  return{out,pay};
+ }
+ function check9(){
+  const{out,pay}=owed();
+  if(!out.length){if(pay){bank.paid+=pay;plus.prize(pay);chip9();float9(pay)}return}
+  // A lot at once, as on the very first day: one present with everything in it.
+  if(out.length>2)return present({k:'all',out,pay});present({...out[0],pay:out[0].k==='job'?pay:0});
+ }
+ const cog9=(z=1)=>`<svg viewBox="-13 -13 26 26" aria-hidden="true" class="cog9">${COG}</svg>`,ring9=['#c98a4b','#cfd8de','#ffc933'],WORD=['Sticker','Silver sticker','Gold sticker'];
+ // A sticker: the game's picture on a round of bronze, silver or gold.
+ const sticker9=(g,b)=>`<svg viewBox="-24 -24 48 48" aria-hidden="true"><circle r="22" fill="#fff"/><circle r="19.500" fill="${b?ring9[b-1]:'#ddd3d6'}" ${b?`stroke="${INK}" stroke-width="1.200"`:''}/><circle r="15" fill="${b?'#fffbe9':'#eee6e8'}"/><g ${b?'':'style="filter:brightness(0);opacity:.2"'}>${g.a}</g>${b>1?`<path transform="translate(13 -13)" d="${starPath(6)}" fill="${b>2?'#ffd23f':'#fff'}" stroke="${INK}" stroke-width="1"/>`:''}</svg>`;
+ const side9=v=>crop('-27 -18 56 36',coach(COL[mine],{...look[mine],car:0,lights:0,side:v})),roof9=v=>crop('-33 -20 78 40',engine(COL[mine],{...look[mine],top:v}));
+ function float9(n){if(calm.matches)return;const e=document.createElement('div');e.className='float9';e.innerHTML=`+${n}${cog9()}`;$('yard').append(e);setTimeout(()=>e.remove(),2000);plus.strike(784,.04,.6);plus.strike(1047,.04,.8,.12)}
+ function present(o){
+  pop9=o;const host=document.createElement('div');host.id='gift9';host.setAttribute('role','dialog');host.setAttribute('aria-label','A present');
+  const back=v=>{for(const e of[document.querySelector('header'),$('yard')])e.inert=v};back(true);
+  host.innerHTML=`<div class="card9"><h2>${o.k==='badge'?'A new sticker!':'A present for you!'}</h2><button class="box9" aria-label="Open the present"><svg viewBox="-60 -62 120 116"><g class="lid9"><path d="M0 -34C-10 -58 -34 -56 -30 -42Q-26 -34 0 -34C10 -58 34 -56 30 -42Q26 -34 0 -34Z" fill="#ffd23f" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><rect x="-50" y="-36" width="100" height="24" rx="6" fill="#e8433c" stroke="${INK}" stroke-width="4"/><rect x="-10" y="-36" width="20" height="24" fill="#ffd23f"/></g><rect x="-44" y="-12" width="88" height="60" rx="6" fill="#d3203a" stroke="${INK}" stroke-width="4"/><rect x="-10" y="-10" width="20" height="56" fill="#ffd23f"/></svg></button><p>Tap to open it!</p></div>`;
+  document.body.append(host);talk(o.k==='badge'?'A new sticker!':'A present for you!');plus.good();host.querySelector('button').focus({preventScroll:true});
+  host.querySelector('.box9').onclick=()=>{
+   wake();let g=0;const show=[];
+   for(const q of o.k==='all'?o.out:[o]){
+    if(q.k==='job'){const top=q.jobs.at(-1);for(const i of q.jobs){g+=giftGears(i)}show.unshift(`<div class="wide9"><b>${JOBS9[top][0]}!</b><small>Your new railway job</small></div>`,...q.jobs.map(i=>`<div>${side9(i)}<small>${SIDE9[i][0]}</small></div>`));bank.job=Math.max(bank.job,top)}
+    else{if(!q.first||o.k==='badge')show.push(`<div>${sticker9(q.g,q.b)}<small>${q.g.n}</small></div>`);if(q.first)show.push(`<div>${roof9(GAMES9.indexOf(q.g)+1)}<small>${q.g.top}</small></div>`);g+=q.b>1?q.b:0;bank.badge[q.g.id]=q.b}
+   }
+   bank.paid+=o.pay||0;g+=o.pay||0;if(g){show.push(`<div>${cog9()}<small>${g} ${g===1?'gear':'gears'}</small></div>`);plus.prize(g)}else save();chip9();
+   const job=o.k==='badge'?'':JOBS9[bank.job][0],head=o.k==='badge'?`${WORD[o.b-1]}: ${o.g.n}`:job;
+   host.querySelector('.card9').innerHTML=`<h2>${o.k==='badge'?'Look what you won!':'Look what is inside!'}</h2><div class="got9 ${show.length>6?'many':''}">${show.join('')}</div><div class="row9"><button class="wear9">Put it on a train</button><button class="ok9">Thank you!</button></div>`;
+   plus.hooray();talk(o.k==='badge'?'Look what you won!':`You are ${/^[AEIO]/.test(job)?'an':'a'} ${job} now!`);void head;
+   const end=()=>{host.remove();pop9=null;back(false);wait9=.6;if(!$('book').hidden)book();document.querySelector('#nmenu:not([hidden]) button')?.focus({preventScroll:true})};
+   host.querySelector('.ok9').onclick=()=>{wake();plus.knock();end()};host.querySelector('.ok9').focus({preventScroll:true});
+   const q=o.k==='all'?o.out[0]:o,part9=q.k==='job'?'side':'top',v9=q.k==='job'?q.jobs.at(-1):GAMES9.indexOf(q.g)+1;
+   host.querySelector('.wear9').onclick=()=>{wake();plus.knock();look[mine][part9]=v9;save();end();part=PARTS.findIndex(x=>x[0]===part9);plus.garage?plus.garage.open('dress',part9):workshop()};
+  };
+ }
+ addEventListener('keydown',e=>{if(pop9&&e.key!=='Tab'&&e.key!=='Enter'&&e.key!==' ')e.stopImmediatePropagation()},true);
+ plus.after.push(dt=>{if((wait9-=dt)<=0){wait9=1;if(free9())try{check9()}catch(e){console.error('rewards',e)}}});
+
+ /* ---- Counting the freight trains, which were not kept before ---- */
+ {const was=plus.prize;plus.prize=n=>{if(plus.freight?.Y?.phase==='done'&&plus.freight.Y!==last9){last9=plus.freight.Y;bank.freight=Math.min(1e5,bank.freight+1)}was(n)}}
+ let last9=null;
+
+ /* ---- The star chip on the main menu, and the sticker book's second page ---- */
+ const chipb=document.createElement('button');chipb.id='stars9';$('who').after(chipb);
+ function chip9(){const n=total9();chipb.hidden=!$('nmenu')||$('nmenu').hidden;chipb.innerHTML=`<svg viewBox="-13 -13 26 26" aria-hidden="true"><path d="${starPath(11)}" fill="#ffd23f" stroke="${INK}" stroke-width="1.500" stroke-linejoin="round"/></svg><b>${n}</b><span>${JOBS9[jobOf(n)][0]}</span>`;chipb.setAttribute('aria-label',`${n} stars. ${JOBS9[jobOf(n)][0]}. See your rewards`)}
+ {const was=only;only=function(id){was(id);chip9();wait9=Math.max(wait9,.7)}}
+ let tab9=0;chipb.onclick=()=>{wake();plus.knock();tab9=1;book()};
+ {const was=book;book=function(){
+  was();const b=$('book'),n=total9(),j=jobOf(n),next=JOBS9[j+1],from=JOBS9[j][1];
+  const nav=`<div id="tabs9" role="group" aria-label="Which stickers?"><button data-t9="0" aria-pressed="${!tab9}">Animals</button><button data-t9="1" aria-pressed="${!!tab9}">Games</button></div>`;
+  if(!tab9){b.insertAdjacentHTML('afterbegin',nav)}
+  else b.innerHTML=nav+`<div id="job9"><div class="now9"><svg viewBox="-13 -13 26 26" aria-hidden="true"><path d="${starPath(11)}" fill="#ffd23f" stroke="${INK}" stroke-width="1.500" stroke-linejoin="round"/></svg><b>${n}</b><span>${JOBS9[j][0]}</span><i>${cog9()}${gears}</i></div><div class="bar9" role="img" aria-label="${next?`${next[1]-n} more stars to ${next[0]}`:'Every job is done'}"><u style="width:${next?Math.max(4,(n-from)/(next[1]-from)*100):100}%"></u></div><p>${next?`${next[1]-n} more ${next[1]-n===1?'star':'stars'} and you are a ${next[0]}!`:'You run the whole railway!'}</p></div>
+   <div id="games9">${GAMES9.map((g,i)=>{const s=g.s(),k=Math.max(badgeOf(g,s),bank.badge[g.id]||0),to=g.at[k];return`<button data-g9="${i}" aria-label="${g.n}: ${k} of 3 stickers"><b>${g.n}</b><div>${[1,2,3].map(q=>sticker9(g,k>=q?q:0)).join('')}</div><small>${k>2?'All three!':g.free?`${s} of ${to}`:`<svg viewBox="-13 -13 26 26" aria-hidden="true"><path d="${starPath(11)}" fill="#f0a800"/></svg>${s} of ${to}`}</small></button>`}).join('')}</div>`;
+  b.scrollTop=0;
+ }}
+ {const was=$('book').onclick;$('book').onclick=e=>{const t=e.target.closest('[data-t9]'),g=e.target.closest('[data-g9]');
+  if(t){wake();plus.knock();tab9=+t.dataset.t9;book();$('tabs9').children[tab9].focus({preventScroll:true});return}
+  if(g){wake();const q=GAMES9[+g.dataset.g9];plus.knock();talk(q.n+'!');return}
+  if(e.target.closest('[data-i]'))was(e)}}
+ {const g=document.querySelector('#nmenu [data-g=pals]');g?.addEventListener('click',()=>{tab9=0},true)}
+
+ plus.css(`#stars9{gap:7px;padding:0 14px 0 8px;font-size:21px;background:#fff;color:var(--ink);flex:0 1 auto;min-width:0;overflow:hidden;margin-right:auto}#stars9:hover{background:#fff3c4}#stars9 svg{width:32px;height:32px;stroke:none;fill:initial}#stars9 span{white-space:nowrap;font-size:18px;overflow:hidden;text-overflow:ellipsis}body:has(#stars9:not([hidden])) #who{margin-right:0}
+@media(max-width:760px){#stars9 span{display:none}#stars9{padding:0 10px 0 6px;font-size:19px;flex:none}body:has(#stars9:not([hidden])) #who b{display:none}#stars9 svg{width:26px;height:26px}}
+#gift9{position:fixed;inset:0;z-index:70;display:grid;place-items:safe center;padding:14px;background:#2a1520b8;overflow:auto}.card9{width:min(620px,100%);padding:clamp(14px,3.4vmin,28px);border-radius:28px;background:#fff6e4;color:var(--ink);text-align:center;display:grid;gap:clamp(8px,2vmin,16px);justify-items:center}.card9 h2{font-size:clamp(26px,5.6vmin,42px)}.card9 p{margin:0;font-size:clamp(19px,3.6vmin,26px);font-weight:800}
+.box9{width:min(48vmin,260px);height:auto;padding:0;background:none;animation:beat .9s ease-in-out infinite}.box9:hover{background:none}.box9 svg{width:100%;height:auto;stroke:none;fill:initial}
+.got9{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,1.8vmin,14px);width:100%}.got9>div{width:clamp(92px,21vmin,132px);display:grid;justify-items:center;align-content:end;gap:2px;padding:8px 6px;border-radius:18px;background:#fff}.got9 svg{width:100%;height:clamp(48px,10.500vmin,76px)}.got9 small{font-size:clamp(15px,2.600vmin,18px);line-height:1.05;font-weight:800}.got9 .wide9{width:100%;background:var(--signal)}.wide9 b{font-size:clamp(25px,5vmin,36px);line-height:1.05}.got9.many>div:not(.wide9){width:clamp(76px,15.500vmin,104px)}.got9.many svg{height:clamp(34px,7.400vmin,54px)}.got9.many{max-height:46vh;overflow:auto}
+.row9{display:flex;gap:12px;width:100%;position:sticky;bottom:0}.row9 button{flex:1;min-height:62px;font-size:clamp(18px,3.400vmin,24px);line-height:1.05;background:#fff;color:var(--ink);box-shadow:0 4px 0 #0002}.row9 .ok9{background:#5fdc78}.row9 .ok9:hover{background:#4fcf69}.row9 button:hover{background:#ffeaa3}
+.float9{position:absolute;left:50%;top:16%;translate:-50% 0;display:flex;align-items:center;gap:8px;padding:8px 22px;border-radius:22px;background:#fff;color:var(--ink);font-size:34px;font-weight:800;pointer-events:none;animation:float9 2s ease-out forwards;z-index:3}.float9 svg{width:42px;height:42px}@keyframes float9{0%{scale:.5;opacity:0}15%{scale:1.1;opacity:1}75%{opacity:1}to{translate:-50% -50px;opacity:0}}
+#tabs9{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(420px,100%);margin:0 auto 14px;padding:5px;border-radius:20px;background:#fff}#tabs9 button{background:none;color:var(--ink);font-size:21px;min-height:50px}#tabs9 button[aria-pressed=true]{background:var(--maroon);color:#fff}
+#job9{max-width:760px;margin:0 auto 16px;padding:12px 18px 10px;border-radius:22px;background:#fff;color:var(--ink)}.now9{display:flex;align-items:center;gap:10px;font-size:clamp(20px,3.600vmin,28px);font-weight:800;line-height:1.1}.now9 svg{width:40px;height:40px}.now9 b{font-size:1.25em}.now9 i{margin-left:auto;display:flex;align-items:center;gap:6px;font-style:normal}.bar9{height:18px;margin:8px 0 6px;border-radius:9px;background:#eadfce;overflow:hidden}.bar9 u{display:block;height:100%;border-radius:9px;background:#ffc21a}#job9 p{margin:0;font-size:19px;font-weight:800}
+#games9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#games9 button{flex-direction:column;gap:2px;padding:10px 8px;border-radius:20px;background:#fff;color:var(--ink);line-height:1.1}#games9 button:hover{background:#fff3c4}#games9 b{font-size:20px}#games9 div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%;max-width:270px}#games9 div svg{width:100%;height:auto;stroke:none;fill:initial}#games9 small{display:flex;align-items:center;gap:4px;font-size:17px}#games9 small svg{width:20px;height:20px;stroke:none}
+@media(max-width:760px){#games9{grid-template-columns:1fr 1fr;gap:9px}#games9 b{font-size:17px}}@media(prefers-reduced-motion:reduce){.box9{animation:none}}`);
+ plus.rewards={GAMES:GAMES9,JOBS:JOBS9,total:total9,jobOf,badgeOf,owed,check:check9,sticker:sticker9,chip:chip9,PER,get open(){return pop9}};
+ chip9();plus.add({id:'rewards',name:'Rewards'});
+}
+}catch(e){console.error('90-rewards',e)}
+// ==== 91-garage.js ====
+try{
+/* The Train workshop in 3D: turn your train round with a finger and dress it up, and a mechanic's garage with 24 jobs, from
+   changing a wheel to building a whole engine. It is a file of its own beside index.html, garage.js, opened by 84-opener.js.
+   Everything chosen, won and fitted is kept where it always was (look, gears, boosts); the mechanic's stars are in `bank.mech`.
+   The flat workshop is still here, untouched, and opens where 3D cannot be shown.
+   To go back to it for good: delete this file and garage.js, then build. */
+{
+ const flat9=workshop,can9=()=>plus.can3?.();let start9='dress',part10,from9='home',lastSqueak=0;
+ const snd=f=>(...a)=>{if(sound&&audio)f(...a)},wood=(f,v=.05,l=.35,w=0)=>plus.strike(f,v,l,w,'wood');
+ // A picture is only drawn once for each train as it is now.
+ const names9=(p,list)=>p==='load'&&SEATS(look[mine].kind)?['Seats',...list.slice(1)]:list;
+ const lock9=(p,v)=>{const c=cost(p,v);if(!c)return{};const w=lockWords(p,v),n=c-earned();return{lock:w||`${c} ★`,say:w?w+'!':n>0?`Win ${n} more ${n===1?'star':'stars'} to get this!`:'Win more stars to get this!'}};
+ const parts9=()=>PARTS.map(([id,name,list,pic])=>({id,name,opts:()=>names9(id,list).map((n,v)=>({n,pic:pic(v),...lock9(id,v)}))}));
+ const leave9=()=>{thumbs();if(from9==='start'){menu();$('fix')?.focus?.({preventScroll:true})}else if(from9==='maps')home();else plus.screens2.menu()};
+ const shut=plus.opener({id:'g',file:'garage.js',name:'RayGarage',words:'Opening the garage',old:()=>flat9(from9),gone:()=>flat9(from9),
+  more:(end,over)=>({
+   start:start9,part:part10,
+   cols:COL.map(([l,c,k])=>[l,c,k]),star:`<path d="${starPath(11)}" fill="#ffd23f" stroke="${INK}" stroke-width="1.500" stroke-linejoin="round"/>`,starD:starPath(11),cog:COG,
+   mine:()=>mine,pick:i=>{if(i>=0&&i<COL.length)mine=i},look:i=>look[i],parts:parts9,set:(p,v)=>{if(!cost(p,v)){look[mine][p]=v;save()}},
+   name:t=>{look[mine].name=String(t).trimStart().slice(0,12);save()},lucky:()=>{for(const p in MOST){const can=Array.from({length:MOST[p]},(_,v)=>v).filter(v=>!cost(p,v));look[mine][p]=can[Math.random()*can.length|0]}save()},
+   sidePic:v=>SIDE9[v]?.[1]||'',puff:(v,i)=>PUFF(v,i),
+   gears:()=>gears,stars:()=>earned(),ups:()=>UPS.map(([n,d,pic],i)=>({n,d,pic,v:boosts[mine][i],price:upPrice(boosts[mine][i])})),
+   buy:i=>{const v=boosts[mine][i];if(v>2||gears<upPrice(v))return false;gears-=upPrice(v);boosts[mine][i]++;save();return true},
+   prize:n=>{gears=Math.min(999,gears+n);save()},mech:()=>({...bank.mech}),win:(i,n)=>{bank.mech[i]=Math.max(bank.mech[i]||0,n);save()},
+   done:()=>{end();leave9()},home:()=>{end();plus.screens2.menu()},
+   // A drive goes out of the garage into the world, and comes back to the garage.
+   drive:()=>{end();thumbs();plus.explorer.open();const t=setInterval(()=>{if(plus.explorer.now)return;clearInterval(t);if(!plus.part6()&&$('nmenu')?.hidden!==false)open9('dress')},300)},
+   // Sounds: wood, iron and air, all soft. The whistle is the train's own.
+   good:plus.good,good2:()=>{wood(659);wood(880,.05,.4,.09)},no:()=>{wood(196,.07,.25);wood(165,.06,.3,.11)},
+   ratchet:snd(()=>{for(let i=0;i<4;i++)gust('bandpass',2600+i*120,5,.05,.001,.008,.02,i*.055);thud(500,.05,.06)}),
+   scrub:snd(()=>gust('bandpass',1500+Math.random()*700,1.4,.05,.03,.07,.08)),
+   drip:snd(()=>{gust('lowpass',900,3,.06,.004,.02,.06);wood(392,.03,.14,.05);wood(523,.025,.12,.11)}),
+   hammer:snd(()=>{plus.strike(520,.06,.35);plus.strike(1310,.025,.22);thud(300,.12,.07)}),
+   zap:snd(()=>{gust('highpass',4200,.8,.045,.002,.03,.05);gust('highpass',5200,.8,.03,.002,.02,.04,.07);plus.clunk()}),
+   valve:snd(()=>{gust('bandpass',900,3,.05,.05,.12,.1);gust('highpass',3000,.6,.05,.1,.25,.3,.15)}),
+   air:snd(()=>gust('highpass',2600,.6,.06,.03,.25,.35)),cogs:snd(()=>{for(let i=0;i<11;i++){thud(420+i%2*90,.05,.05,i*.13);gust('bandpass',1900,4,.022,.001,.008,.02,i*.13)}}),
+   ding:()=>plus.strike(1047,.05,1.1),squeak:snd(()=>{for(let i=0;i<3;i++)gust('bandpass',2100+i*160,22,.09,.05,.07,.09,i*.27)}),
+   roll:snd(()=>{for(let i=0;i<8;i++){thud(260,.09,.09,i*.27);thud(230,.07,.09,i*.27+.09)}}),
+   stop:()=>lastSqueak=0})});
+ function open9(start='dress',id,from){start9=start;part10=id;if(from)from9=from;shut()}
+ workshop=function(from='home'){if(!can9()){flat9(from);return}const m=$('nmenu')&&!$('nmenu').hidden,onMaps=!$('home').hidden;from9=from==='start'?'start':onMaps&&!m?'maps':'menu';open9('dress',PARTS[part]?.[0]);talk('Train workshop!')};
+ plus.css('#hostg{background:#d9b98f}#waitg{background:#a8713f}');
+ plus.garage={open:(s,id)=>can9()?open9(s,id,'menu'):flat9(),flat:flat9};
+ plus.add({id:'garage3',name:'3D workshop'});
+}
+}catch(e){console.error('91-garage',e)}
 //ADDONS END
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

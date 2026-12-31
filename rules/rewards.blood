@@ -1,0 +1,33 @@
+/// One set of rewards for the whole game: the star total, railway jobs, gears, stickers, and the mechanic's stars.
+/// addons/90-rewards.js and garage.js do the same sums themselves. This is the reference they were written from.
+/// Delete this file, rewards_tests.blood, garage.js, addons/90-rewards.js and addons/91-garage.js to remove it.
+namespace yard
+
+/// How many stars each railway job takes: Engine cleaner first, Railway boss last.
+pub fn job_stars(job: u64) -> u64 {
+    if job == 0 { 0 } else if job == 1 { 10 } else if job == 2 { 25 } else if job == 3 { 50 }
+    else if job == 4 { 80 } else if job == 5 { 120 } else if job == 6 { 170 } else if job == 7 { 230 }
+    else if job == 8 { 300 } else if job == 9 { 400 } else if job == 10 { 550 } else { 750 }
+}
+/// The job that this many stars has reached.
+pub fn job_at(stars: u64) -> u64 {
+    let job: u64 = 0
+    for i in 0..12u64 { if stars >= job_stars(i) { job = i } }
+    job
+}
+/// Gears in the present that comes with a job. The first job is where everyone starts, so it has none.
+pub fn job_gears(job: u64) -> u64 { if job == 0 { 0 } else { 1 + (job + 1) / 2 } }
+/// One more gear for every five stars. What was paid before is never paid again, and never taken back.
+pub fn star_gears(stars: u64, paid: u64) -> u64 { if stars / 5 > paid { stars / 5 - paid } else { 0 } }
+/// Which sticker a game has reached: 0 none, 1 the first, 2 silver, 3 gold.
+pub fn sticker_at(stars: u64, first: u64, silver: u64, gold: u64) -> u64 {
+    if stars >= gold { 3 } else if stars >= silver { 2 } else if stars >= first { 1 } else { 0 }
+}
+/// Stars for a mechanic's job. slips: wrong parts and Help together. level: 1 to 3. Always at least one.
+pub fn mend_stars(slips: u64, level: u64) -> u64 {
+    let three: u64 = if level > 2 { 2 } else { 1 }
+    let two: u64 = if level > 2 { 5 } else { 4 }
+    if slips <= three { 3 } else if slips <= two { 2 } else { 1 }
+}
+/// How many of the mechanic's jobs are open: three more than are done.
+pub fn mend_open(done: u64) -> u64 { if done + 3 > 24 { 24 } else { done + 3 } }

@@ -8,10 +8,13 @@
  const id=t=>t.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  // Where each recording is in the text at the end of the page. Nothing is decoded until it is wanted.
  function list2(){
-  if(clips)return clips;if(document.readyState==='loading')return new Map;clips=new Map;const t=$('voices')?.textContent||'';
-  for(let i=t.indexOf('\n')+1;i>0&&i<t.length;){const s=t.indexOf(' ',i),e=t.indexOf('\n',s);if(s<0||e<0)break;clips.set(t.slice(i,s),t.slice(s+1,e));i=e+1}
+  if(clips)return clips;if(document.readyState==='loading')return new Map;clips=new Map;add2($('voices')?.textContent||'');add2(window.VOICES2||'');
   return clips;
  }
+ function add2(t){for(let i=t.indexOf('\n')+1;i>0&&i<t.length;){const s=t.indexOf(' ',i),e=t.indexOf('\n',s);if(s<0||e<0)break;const k=t.slice(i,s);if(!clips.has(k))clips.set(k,t.slice(s+1,e));i=e+1}}
+ // The newer recordings are in a file beside the page, voices2.js, so that the page does not get too big. It is fetched once the page is up.
+ const more2=(n=0)=>{const s=document.createElement('script');s.src='voices2.js';s.async=true;s.onload=()=>{if(clips)add2(window.VOICES2||'')};s.onerror=()=>{s.remove();if(n<3)setTimeout(more2,4000*(n+1),n+1)};document.head.append(s)};
+ document.readyState==='complete'?more2():addEventListener('load',()=>more2());
  // The recording for some words: Vince's first, then the computer voice.
  function find(t){
   const k=id(t),l=list2();

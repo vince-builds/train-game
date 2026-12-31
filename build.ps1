@@ -33,12 +33,16 @@ $new = $new.Substring(0, $start) + $parts.ToString() + $new.Substring($end)
 # Recordings for the narrator: voice/michael and voice/vince, each file named after its phrase. They go at the very
 # end of the page, as plain text, so the game starts before they are looked at. Take files away to leave them out.
 $new = [regex]::Replace($new, '(?s)\r?\n?<script type="text/plain" id="voices">.*?</script>\r?\n?', '')
+# The recordings that are already in voices2.js, beside the page, stay out of the page.
+$beside = @{}; $v2 = Join-Path $PSScriptRoot 'voices2.js'
+if (Test-Path $v2) { [regex]::Matches([IO.File]::ReadAllText($v2), '(?m)^((?:michael|vince)/\S+) ') | ForEach-Object { $beside[$_.Groups[1].Value] = 1 } }
 $known = @{}; $clips = New-Object Text.StringBuilder; $n = 0
 if (Test-Path (Join-Path $PSScriptRoot 'addons\45-narrator.js')) {
     ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'voice\phrases.json')) | ConvertFrom-Json).pieces | ForEach-Object { $known[$_.id] = 1 }
     foreach ($who in 'michael', 'vince') {
         foreach ($c in @(Get-ChildItem (Join-Path $PSScriptRoot "voice\$who") -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.mp3', '.m4a', '.ogg', '.wav' } | Sort-Object Name)) {
             if (-not $known[$c.BaseName]) { Write-Warning "Left out $who\$($c.Name): no phrase has that name"; continue }
+            if ($beside["$who/$($c.BaseName)"]) { continue }
             [void]$clips.Append("$who/$($c.BaseName) $([Convert]::ToBase64String([IO.File]::ReadAllBytes($c.FullName)))`n"); $n++
         }
     }
