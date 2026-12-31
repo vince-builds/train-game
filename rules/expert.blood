@@ -1,0 +1,157 @@
+/// Expert, the fourth difficulty: more trains, switches that lock, and stations that swap colours.
+/// Goes with expert_tests.blood and addons/65-expert.js. `step` in rules.blood calls `expert_tick` and `lock_behind`,
+/// and only when the difficulty is 3, so Easy, Medium and Hard never come here.
+namespace yard
+
+pub const EXPERT: u64 = 3
+/// Free time, in seconds, that every train still has at a switch after it unlocks.
+pub const ACT: f64 = 1.8
+/// A lock shorter than this would only flicker, so there is none.
+pub const SHORTEST: f64 = 0.6
+/// How long two stations blink before they swap.
+pub const WARN: f64 = 3.0
+
+/// Tell an Expert game which stop it is: 0 more trains, 1 adds locks, 2 adds swaps, 3 plays forever with all of them.
+pub fn set_stop(mut g: Game, stop: u64) {
+    g.stop = std.num.min(stop, 3)
+    g.swap_wait = if g.stop == 3 { 24.0 } else { 9.0 }
+}
+
+/// Forever starts gently and gets busier as trains come home.
+pub fn expert_pace(g: Game) -> Pace {
+    match g.stop {
+        0 => Pace { speed: 78.0, max: 4, headway: 200.0 },
+        3 => Pace {
+            speed: 78.0
+            max: std.num.min(2 + g.done / 8, 4)
+            headway: 330.0 - 15.0 * std.num.min(g.done / 4, 6).to_f64()
+        },
+        _ => Pace { speed: 78.0, max: 4, headway: 240.0 },
+    }
+}
+
+pub fn longest_lock(g: Game) -> f64 {
+    if g.stop == 3 { 1.6 + 0.2 * std.num.min(g.done / 5, 6).to_f64() } else { 2.4 }
+}
+
+/// The station that has this colour now.
+pub fn station_of(g: Game, colour: u64) -> u64 {
+    for s in 0..g.stations { if g.colour[s] == colour { return s } }
+    NONE
+}
+
+/// How far switch `i` is from the tunnel.
+fn way_to(g: Game, i: u64) -> f64 {
+    let sum: f64 = 0.0
+    let at = i
+    while at != 0 {
+        sum += g.len[at]
+        at = g.nodes[at].up
+    }
+    sum
+}
+
+fn is_before(g: Game, node: u64, i: u64) -> bool {
+    let at = i
+    while at != 0 {
+        if at == node { return true }
+        at = g.nodes[at].up
+    }
+    false
+}
+
+/// How far the nearest train that could still come to switch `i` is from it, leaving out the train in slot `skip`.
+/// A train may leave the tunnel at any moment, so it is never further than the tunnel.
+pub fn room_before(g: Game, i: u64, skip: u64) -> f64 {
+    let way = way_to(g, i)
+    let room = way
+    for j in 0..MAX_TRAINS {
+        let t = g.trains[j]
+        if j == skip || t.id == 0 || !is_switch(g, t.node) || !is_before(g, t.node, i) { continue }
+        room = std.num.min(room, way - travelled(g, t))
+    }
+    room
+}
+
+/// The train in slot `slot` has just gone over switch `i`. Lock it, but let go in time for the next train.
+pub fn lock_behind(mut g: Game, i: u64, slot: u64) {
+    if g.stop == 0 { return }
+    let secs = std.num.min(longest_lock(g), room_before(g, i, slot) / expert_pace(g).speed - ACT)
+    if secs < SHORTEST { return }
+    g.lock[i] = secs
+    g.lock_full[i] = secs
+}
+
+pub fn is_locked(g: Game, i: u64) -> bool { i < MAX_NODES && g.lock[i] > 0.0 }
+
+/// Whether `colour` belongs to one of the two stations about to swap. No train of these colours sets off meanwhile.
+pub fn is_swapping(g: Game, colour: u64) -> bool {
+    g.swap_a != NONE && (g.colour[g.swap_a] == colour || g.colour[g.swap_b] == colour)
+}
+
+/// Whether any train on the map has to do with the two stations.
+fn is_busy(g: Game) -> bool {
+    for j in 0..MAX_TRAINS {
+        let t = g.trains[j]
+        if t.id == 0 { continue }
+        if is_swapping(g, t.target) { return true }
+        let s = g.nodes[t.node].station
+        if s == g.swap_a || s == g.swap_b { return true }
+    }
+    false
+}
+
+fn pick_swap(mut g: Game) {
+    let n = g.stations
+    for tries in 0..6u64 {
+        g.swap_a = roll(mut g, n)
+        g.swap_b = (g.swap_a + 1 + roll(mut g, n - 1)) % n
+        if !is_busy(g) { return }
+    }
+}
+
+/// Count down the locks and the next swap. A swap waits until no train is on its way to either station,
+/// so a train that has set off always finds its colour where it was.
+pub fn expert_tick(mut g: Game, dt: f64) {
+    for i in 0..MAX_NODES { if g.lock[i] > 0.0 { g.lock[i] = std.num.max(0.0, g.lock[i] - dt) } }
+    if g.stop < 2 || g.stations < 4 { return }
+    if g.warn > 0.0 {
+        g.warn -= dt
+        if g.warn > 0.0 { return }
+        let c = g.colour[g.swap_a]
+        g.colour[g.swap_a] = g.colour[g.swap_b]
+        g.colour[g.swap_b] = c
+        g.warn = 0.0
+        g.swap_a = NONE
+        g.swap_b = NONE
+        g.swaps += 1
+        g.swap_wait = if g.stop == 3 { 22.0 - std.num.min(g.done / 5, 8).to_f64() } else { 11.0 }
+        return
+    }
+    g.swap_wait -= dt
+    if g.swap_wait > 0.0 { return }
+    if g.swap_a == NONE { pick_swap(mut g) }
+    // A colour that needs another try comes first: think of another pair.
+    if g.again != NONE && is_swapping(g, g.again) {
+        g.swap_a = NONE
+        g.swap_b = NONE
+        g.swap_wait = 2.0
+        return
+    }
+    if !is_busy(g) { g.warn = WARN }
+}
+
+// ---- What the page may call ----
+@export("yard_expert") pub fn x_expert(mut g: Game, stop: u32) { set_stop(mut g, stop.to_u64()) }
+/// How much of the lock is left on switch `i`, from 1 down to 0.
+@export("yard_lock") pub fn x_lock(g: Game, i: u32) -> f64 {
+    let n = std.num.min(i.to_u64(), MAX_NODES - 1)
+    if g.lock[n] > 0.0 { g.lock[n] / g.lock_full[n] } else { 0.0 }
+}
+/// While two stations blink: 1 + the colour of one of them. Otherwise 0.
+@export("yard_swap") pub fn x_swap(g: Game, which: u32) -> u32 {
+    if !(g.warn > 0.0) { return 0 }
+    1 + (if which == 0 { g.colour[g.swap_a] } else { g.colour[g.swap_b] }).to_u32()
+}
+/// How many swaps there have been.
+@export("yard_swaps") pub fn x_swaps(g: Game) -> u32 { g.swaps.to_u32() }

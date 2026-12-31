@@ -1,0 +1,41 @@
+namespace yard
+
+fn open_track() -> Track {
+    Track { go: true, fast: false, gap: 200.0, asking: false, table_next: false, on_table: false, turning: false, slope: 0.0 }
+}
+
+test "big railway: from any speed the train stops before a fork nobody has chosen at" {
+    for start in 0..20u64 {
+        let v = start.to_f64()
+        let gap: f64 = 40.0
+        for _ in 0..1500u64 {
+            let t = open_track()
+            t.fast = true
+            t.asking = true
+            t.gap = gap
+            v = rail_speed(v, rail_want(t), 1.0 / 30.0)
+            gap = gap - v / 30.0
+            assert gap > 0.0
+        }
+        assert v < 0.8
+    }
+}
+
+test "big railway: Go moves it, Stop stops it, and it climbs every hill" {
+    let t = open_track()
+    assert rail_want(t) == 9.5
+    t.slope = 0.9
+    assert rail_want(t) > 6.0
+    t.fast = true
+    assert rail_want(t) > 11.0
+    t.go = false
+    assert rail_want(t) == 0.0
+    let v: f64 = 17.0
+    for _ in 0..60u64 { v = rail_speed(v, 0.0, 1.0 / 30.0) }
+    assert v == 0.0
+}
+
+test "big railway: stars are picked up beside the engine, and come back only when all are found" {
+    assert rail_star(0.0, 2.4, 0.0) && rail_star(2.0, 3.0, 1.0) && !rail_star(3.0, 2.4, 0.0) && !rail_star(0.0, 9.0, 0.0)
+    assert !rail_round_done(0, 10) && !rail_round_done(9, 10) && rail_round_done(10, 10) && !rail_round_done(0, 0)
+}

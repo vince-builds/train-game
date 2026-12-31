@@ -1,0 +1,78 @@
+namespace yard
+
+test "explorer: every land can be reached from every other" {
+    for start in 0..WORLD_LANDS {
+        let seen: u64 = 1u64 << start
+        for _ in 0..WORLD_LANDS {
+            for i in 0..WORLD_LINKS {
+                let l = world_link(i)
+                if (seen >> l.from) & 1 == 1 { seen = seen | (1u64 << l.to) }
+                if (seen >> l.to) & 1 == 1 { seen = seen | (1u64 << l.from) }
+            }
+        }
+        assert seen == 2047
+    }
+}
+
+fn clear_road() -> Ahead {
+    Ahead { go: true, fast: false, pushed: false, engine: 0.0, fork: -1.0, dead: -1.0, place: false, found: false, block: -1.0 }
+}
+
+test "explorer: from any speed the train stops before a fork nobody has chosen at" {
+    for start in 0..25u64 {
+        let v = start.to_f64()
+        let gap: f64 = 34.0
+        for _ in 0..1200u64 {
+            let a = clear_road()
+            a.fast = true
+            a.engine = 1.0
+            a.fork = gap
+            v = world_speed(v, world_want(a), 1.0 / 30.0)
+            gap = gap - v / 30.0
+            assert gap > 0.0
+        }
+        assert v < 0.1 && gap < 3.0
+    }
+}
+
+test "explorer: it always gets to the end of a dead end, slowly" {
+    let v: f64 = 19.0
+    let gap: f64 = 60.0
+    for _ in 0..1500u64 {
+        if gap <= 0.0 { break }
+        let a = clear_road()
+        a.dead = gap
+        v = world_speed(v, world_want(a), 1.0 / 30.0)
+        gap = gap - v / 30.0
+    }
+    assert gap <= 0.0 && v < 3.0
+}
+
+test "explorer: Stop always stops it, and Go always starts it" {
+    let v: f64 = 24.0
+    let a = clear_road()
+    a.go = false
+    for _ in 0..60u64 { v = world_speed(v, world_want(a), 1.0 / 30.0) }
+    assert v == 0.0
+    a.go = true
+    for _ in 0..60u64 { v = world_speed(v, world_want(a), 1.0 / 30.0) }
+    assert v == 11.0
+}
+
+test "explorer: left is left, and nothing is ever worth no stars" {
+    // Going north (0, -1): west is left of east, and left of straight on.
+    assert world_left_first(0.0, -1.0, -1.0, 0.0, 1.0, 0.0) && !world_left_first(0.0, -1.0, 1.0, 0.0, -1.0, 0.0)
+    assert world_left_first(0.0, -1.0, -1.0, 0.0, 0.0, -1.0) && world_left_first(0.0, -1.0, 0.0, -1.0, 1.0, 0.0)
+    assert world_danger_stars(false) == 5 && world_danger_stars(true) == 2 && world_find_stars() == 10
+}
+
+test "explorer: upgrades always help, and a train without them plays as before" {
+    let a = clear_road()
+    assert world_want(a) == 11.0
+    a.engine = 1.0
+    assert world_want(a) == 15.0
+    a.fast = true
+    assert world_want(a) == 23.0
+    assert world_reach(0.0) == 3.0 && world_reach(1.0) == 10.0
+    assert world_bump_speed(0.0) == 7.0 && world_bump_speed(1.0) == 2.5 && world_bump_time(1.0) < world_bump_time(0.0)
+}

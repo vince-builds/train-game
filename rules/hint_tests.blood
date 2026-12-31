@@ -1,0 +1,12 @@
+namespace yard
+
+test "the hint names the arrow that needs a tap, and only then" {
+    let g = new_game(0, 0, 3)
+    let _ = step(mut g, 0.4)
+    assert wrong_switch(g) == NONE
+    g.trains[0].along = g.len[1] * 0.5
+    let target = g.trains[0].target
+    g.on[1] = target ^ 1
+    assert wrong_switch(g) == 1
+    assert flip(mut g, 1) && wrong_switch(g) == NONE
+}

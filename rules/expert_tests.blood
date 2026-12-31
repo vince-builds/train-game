@@ -1,0 +1,151 @@
+namespace yard
+
+/// A careful player. A switch is only touched for the train nearest to it, and only once it is unlocked.
+/// Every step also checks that nothing is trapped. `slips` trains are sent wrong on purpose.
+fn play_expert(level: u64, stop: u64, seed: u64, slips: u64, home: u64, len: f64) -> Game {
+    let g = new_game(level, EXPERT, seed)
+    set_stop(mut g, stop)
+    for i in 1..g.count { set_length(mut g, i, len) }
+    set_length(mut g, 1, 350.0)
+    for tick in 0..80000u64 {
+        for i in 0..MAX_TRAINS {
+            let t = g.trains[i]
+            if t.id == 0 || !is_switch(g, t.node) { continue }
+            let first = true
+            for j in 0..MAX_TRAINS {
+                let o = g.trains[j]
+                if o.id != 0 && o.node == t.node && o.along > t.along { first = false }
+            }
+            if !first { continue }
+            // A locked switch always lets go with time to spare before the next train.
+            if is_locked(g, t.node) {
+                let left = (g.len[t.node] - t.along) / 78.0 - g.lock[t.node]
+                assert left > ACT - 0.2
+                continue
+            }
+            // A train that was sent the right way so far can still get home.
+            if slips == 0 { assert leads_to(g, t.node, t.target) }
+            let right = leads_to(g, g.nodes[t.node].right, t.target)
+            let want: u64 = if right != (g.mistakes < slips) { 1 } else { 0 }
+            if g.on[t.node] != want { assert flip(mut g, t.node) }
+        }
+        let _ = step(mut g, 0.05)
+        assert choosing(g) <= most_choosing(g)
+        let seen: u64 = 0
+        for s in 0..g.stations { seen += 1u64 << g.colour[s] }
+        assert seen == (1u64 << g.stations) - 1
+        if is_cleared(g) || g.done >= home { break }
+    }
+    g
+}
+
+fn careful(level: u64, stop: u64) {
+    let g = play_expert(level, stop, 97 + level, 0, 1000, 130.0)
+    assert is_cleared(g) && g.mistakes == 0 && stars(g) == 3
+}
+
+test "expert, more trains: careful steering brings every train home, maps 1 to 3" {
+    for map in 0..3u64 { for s in 0..3u64 { careful(map * 4 + s, 0) } }
+}
+
+test "expert, more trains: careful steering brings every train home, maps 4 to 6" {
+    for map in 3..6u64 { for s in 0..3u64 { careful(map * 4 + s, 0) } }
+}
+
+test "expert, with locks: careful steering brings every train home, maps 1 to 3" {
+    for map in 0..3u64 { for s in 0..3u64 { careful(map * 4 + s, 1) } }
+}
+
+test "expert, with locks: careful steering brings every train home, maps 4 to 6" {
+    for map in 3..6u64 { for s in 0..3u64 { careful(map * 4 + s, 1) } }
+}
+
+test "expert, with locks and swaps: careful steering brings every train home, maps 1 to 3" {
+    for map in 0..3u64 { for s in 0..3u64 { careful(map * 4 + s, 2) } }
+}
+
+test "expert, with locks and swaps: careful steering brings every train home, maps 4 to 6" {
+    for map in 3..6u64 { for s in 0..3u64 { careful(map * 4 + s, 2) } }
+}
+
+test "expert: forever goes on, swaps colours, and never traps a train" {
+    for map in 0..6u64 {
+        let g = play_expert(map * 4 + 3, 3, 31 + map, 0, 120, 130.0)
+        assert !is_cleared(g) && g.done >= 120 && g.mistakes == 0 && g.swaps > 5
+    }
+}
+
+test "expert: wrong turns never end the game and still earn a star" {
+    for stop in 0..3u64 {
+        let g = play_expert(10, stop, 5 + stop, 4, 1000, 130.0)
+        assert is_cleared(g) && g.mistakes >= 4 && stars(g) == 1
+    }
+}
+
+test "expert: one idea at a time" {
+    let locked: [u64; 4] = [0; 4]
+    let swapped: [u64; 4] = [0; 4]
+    for stop in 0..4u64 {
+        let g = new_game(14, EXPERT, 8)
+        set_stop(mut g, stop)
+        for tick in 0..6000u64 {
+            let _ = step(mut g, 0.05)
+            for i in 0..MAX_NODES { if is_locked(g, i) { locked[stop] += 1 } }
+        }
+        swapped[stop] = g.swaps
+    }
+    assert locked[0] == 0 && swapped[0] == 0
+    assert locked[1] > 0 && swapped[1] == 0
+    assert locked[2] > 0 && swapped[2] > 0
+    assert locked[3] > 0 && swapped[3] > 0
+}
+
+test "expert: a locked switch stays put, then moves again" {
+    let g = new_game(0, EXPERT, 1)
+    set_stop(mut g, 1)
+    g.lock[1] = 0.5
+    g.lock_full[1] = 0.5
+    let was = g.on[1]
+    assert !flip(mut g, 1) && g.on[1] == was
+    for k in 0..11u64 { let _ = step(mut g, 0.05) }
+    assert !is_locked(g, 1) && flip(mut g, 1) && g.on[1] != was
+}
+
+test "expert: stations blink for three seconds, and no train of their colours is on the way" {
+    let g = new_game(18, EXPERT, 4)
+    set_stop(mut g, 2)
+    let blinking: f64 = 0.0
+    while g.swaps == 0 {
+        let _ = step(mut g, 0.05)
+        if g.warn > 0.0 {
+            blinking += 0.05
+            for j in 0..MAX_TRAINS { if g.trains[j].id != 0 { assert !is_swapping(g, g.trains[j].target) } }
+        }
+    }
+    assert blinking > 2.8 && blinking < 3.2
+}
+
+test "expert: more trains, closer together than hard" {
+    assert expert_pace(new_game(0, EXPERT, 1)).max > pace_of(2).max
+    for stop in 0..3u64 {
+        let g = new_game(0, EXPERT, 1)
+        set_stop(mut g, stop)
+        assert expert_pace(g).headway < pace_of(2).headway && expert_pace(g).speed == pace_of(2).speed
+    }
+    let f = new_game(3, EXPERT, 1)
+    set_stop(mut f, 3)
+    let start = expert_pace(f)
+    f.done = 60
+    let later = expert_pace(f)
+    assert start.max == 2 && later.max == 4 && start.headway > later.headway && later.headway < pace_of(2).headway
+}
+
+test "easy, medium and hard never lock or swap" {
+    for difficulty in 0..3u64 {
+        let g = new_game(15, difficulty, 6)
+        for tick in 0..8000u64 { let _ = step(mut g, 0.05) }
+        assert g.swaps == 0
+        for i in 0..MAX_NODES { assert !is_locked(g, i) }
+        for s in 0..g.stations { assert g.colour[s] == s }
+    }
+}

@@ -1,0 +1,345 @@
+/// The rules of Junction master: levels, difficulty, switches, trains, retries and stars.
+/// Nothing here draws. The page measures each piece of track and tells the rules its length.
+namespace yard
+
+pub const MAX_NODES: u64 = 14
+pub const MAX_TRAINS: u64 = 8
+pub const LEVELS: u64 = 24
+/// `Node.station` of a switch or the tunnel, and `Game.again` when no colour needs another try.
+pub const NONE: u64 = 99
+
+/// How much faster a train goes once it has no choices left.
+pub const HURRY: f64 = 2.4
+/// How far a train rolls into its station before it is gone: three cars, 54 apart.
+pub const TAIL: f64 = 162.0
+
+/// `shape` draws the tracks: `(` is a switch, `.` a station, and each switch holds two of them.
+/// `goal` is how many trains to bring home; 0 means play forever.
+@derive(Copy)
+pub struct Level { shape: view str, goal: u64 }
+
+/// Four stops on each of six maps. The fourth stop of a map goes on forever.
+pub fn level_of(level: u64) -> Level {
+    match level {
+        // Meadow
+        0 => Level { shape: "(..)", goal: 5 },
+        1 => Level { shape: "(.(..))", goal: 6 },
+        2 => Level { shape: "((..)(..))", goal: 8 },
+        3 => Level { shape: "((..)(..))", goal: 0 },
+        // Seaside
+        4 => Level { shape: "((..).)", goal: 6 },
+        5 => Level { shape: "(.(.(..)))", goal: 8 },
+        6 => Level { shape: "((..)(.(..)))", goal: 8 },
+        7 => Level { shape: "((..)(.(..)))", goal: 0 },
+        // Desert
+        8 => Level { shape: "((.(..)).)", goal: 8 },
+        9 => Level { shape: "(((..).)(..))", goal: 8 },
+        10 => Level { shape: "(.((..)(..)))", goal: 10 },
+        11 => Level { shape: "(((..).)(..))", goal: 0 },
+        // Snow
+        12 => Level { shape: "(((..)(..)).)", goal: 8 },
+        13 => Level { shape: "((.(..))(.(..)))", goal: 10 },
+        14 => Level { shape: "((..)((..)(..)))", goal: 10 },
+        15 => Level { shape: "((.(..))(.(..)))", goal: 0 },
+        // Night town
+        16 => Level { shape: "((.(..))((..).))", goal: 10 },
+        17 => Level { shape: "(((..)(..))(.(..)))", goal: 10 },
+        18 => Level { shape: "(((..).)((..)(..)))", goal: 10 },
+        19 => Level { shape: "(((..)(..))(.(..)))", goal: 0 },
+        // Moon
+        20 => Level { shape: "((.(..))((..)(..)))", goal: 10 },
+        21 => Level { shape: "(((..)(..))((..).))", goal: 10 },
+        22 => Level { shape: "((.(.(..)))(.(..)))", goal: 12 },
+        _ => Level { shape: "((.(..))((..)(..)))", goal: 0 },
+    }
+}
+
+/// `max` is how many trains may still need a choice at once. The newest train must be `headway`
+/// along before another leaves the tunnel.
+@derive(Copy)
+pub struct Pace { speed: f64, max: u64, headway: f64 }
+
+/// 0 easy, 1 medium, 2 hard. Expert, 3, is in expert.blood.
+pub fn pace_of(difficulty: u64) -> Pace {
+    match difficulty {
+        0 => Pace { speed: 37.0, max: 1, headway: 340.0 },
+        1 => Pace { speed: 54.0, max: 2, headway: 340.0 },
+        _ => Pace { speed: 78.0, max: 3, headway: 270.0 },
+    }
+}
+
+fn pace(g: Game) -> Pace { if g.difficulty == EXPERT { expert_pace(g) } else { pace_of(g.difficulty) } }
+
+/// A point on the map: `a` runs along the line (0 to 100), `b` across it (0 to 60).
+/// Node 0 is the tunnel. A node also stands for the track that leads to it from `up`.
+@repr(C)
+@derive(Copy)
+pub struct Node { up: u64, left: u64, right: u64, station: u64, a: f64, b: f64 }
+
+/// `id` 0 is an empty slot. `along` is the distance travelled on the track into `node`.
+@repr(C)
+@derive(Copy)
+pub struct Train { id: u64, target: u64, node: u64, arrived: u64, along: f64 }
+
+@repr(C)
+pub struct Game {
+    goal: u64
+    difficulty: u64
+    count: u64
+    stations: u64
+    done: u64
+    mistakes: u64
+    /// The colour that went to the wrong station and gets another try.
+    again: u64
+    prev: u64
+    next_id: u64
+    rng: u64
+    wait: f64
+    nodes: [Node; 14]
+    on: [u64; 14]
+    len: [f64; 14]
+    trains: [Train; 8]
+    /// The rest is only used by Expert (see expert.blood). `colour` is the colour each station has now.
+    stop: u64
+    lock: [f64; 14]
+    lock_full: [f64; 14]
+    colour: [u64; 8]
+    swap_a: u64
+    swap_b: u64
+    swap_wait: f64
+    warn: f64
+    swaps: u64
+}
+
+@derive(Copy, Eq, Show)
+pub enum Event { Nothing, Home { station: u64 }, Wrong { station: u64 } }
+
+@overflow(wrap)
+fn roll(mut g: Game, n: u64) -> u64 {
+    g.rng = g.rng * 6364136223846793005 + 1442695040888963407
+    (g.rng >> 33) % n
+}
+
+/// Build the tracks from a shape, then spread the stations and switches over the map.
+fn lay_tracks(mut g: Game, shape: str) {
+    let depth_of: [u64; 14] = [0; 14]
+    let at: u64 = 0
+    let depth: u64 = 0
+    let deepest: u64 = 1
+    for i in 0..shape.len() {
+        let c = shape.byte(i)
+        if c == ')' { at = g.nodes[at].up; depth -= 1; continue }
+        let id = g.count
+        g.count += 1
+        g.nodes[id].up = at
+        if g.nodes[at].left == 0 { g.nodes[at].left = id } else { g.nodes[at].right = id }
+        if c == '(' {
+            depth += 1
+            depth_of[id] = depth
+            deepest = std.num.max(deepest, depth)
+            at = id
+        } else {
+            g.nodes[id].station = g.stations
+            g.stations += 1
+        }
+    }
+    g.nodes[0].right = 1
+    g.nodes[0].a = 3.0
+    g.nodes[0].b = 30.0
+    let edge: f64 = if g.stations == 2 { 14.0 } else if g.stations == 3 { 9.0 } else { 4.0 }
+    let gap = (60.0 - 2.0 * edge) / (g.stations - 1).to_f64()
+    let first: f64 = if deepest == 1 { 46.0 } else if deepest == 2 { 44.0 } else if deepest == 3 { 40.0 } else { 38.0 }
+    let apart: f64 = if deepest <= 2 { 22.0 } else { (74.0 - first) / (deepest - 1).to_f64() }
+    // Branches come after their switch, so going backwards meets them first.
+    for k in 1..g.count {
+        let i = g.count - k
+        let n = g.nodes[i]
+        if n.station != NONE {
+            g.nodes[i].a = 91.0
+            g.nodes[i].b = edge + gap * n.station.to_f64()
+        } else {
+            g.nodes[i].a = first + apart * (depth_of[i] - 1).to_f64()
+            g.nodes[i].b = (g.nodes[n.left].b + g.nodes[n.right].b) / 2.0
+        }
+    }
+    g.nodes[1].b = 30.0
+}
+
+pub fn new_game(level: u64, difficulty: u64, seed: u64) -> Game {
+    let l = level_of(level)
+    let g = Game {
+        goal: l.goal
+        difficulty: difficulty
+        count: 1
+        stations: 0
+        done: 0
+        mistakes: 0
+        again: NONE
+        prev: NONE
+        next_id: 1
+        rng: seed
+        wait: 0.3
+        nodes: [Node { up: 0, left: 0, right: 0, station: NONE, a: 0.0, b: 0.0 }; 14]
+        on: [0; 14]
+        len: [100.0; 14]
+        trains: [Train { id: 0, target: 0, node: 0, arrived: 0, along: 0.0 }; 8]
+        stop: 0
+        lock: [0.0; 14]
+        lock_full: [0.0; 14]
+        colour: [0; 8]
+        swap_a: NONE
+        swap_b: NONE
+        swap_wait: 0.0
+        warn: 0.0
+        swaps: 0
+    }
+    for i in 0..8u64 { g.colour[i] = i }
+    lay_tracks(mut g, l.shape)
+    for i in 0..MAX_NODES { g.on[i] = roll(mut g, 2) }
+    g
+}
+
+/// Carry on from an earlier count, one train short of the goal at most.
+pub fn set_progress(mut g: Game, done: u64, mistakes: u64) {
+    g.done = if g.goal == 0 { done } else { std.num.min(done, g.goal - 1) }
+    g.mistakes = mistakes
+}
+
+/// Give a piece of track its drawn length. Trains on it keep their place when the page is resized.
+pub fn set_length(mut g: Game, i: u64, len: f64) {
+    if i >= MAX_NODES || !(len > 0.0) { return }
+    for t in 0..MAX_TRAINS {
+        if g.trains[t].node == i { g.trains[t].along = g.trains[t].along * len / g.len[i] }
+    }
+    g.len[i] = len
+}
+
+pub fn is_switch(g: Game, i: u64) -> bool { i > 0 && i < g.count && g.nodes[i].station == NONE }
+
+pub fn flip(mut g: Game, i: u64) -> bool {
+    if !is_switch(g, i) || g.lock[i] > 0.0 { return false }
+    g.on[i] = 1 - g.on[i]
+    true
+}
+
+fn chosen(g: Game, i: u64) -> u64 { if g.on[i] == 1 { g.nodes[i].right } else { g.nodes[i].left } }
+
+/// Whether the arrows now lead from the tunnel through node `i`.
+pub fn is_lit(g: Game, i: u64) -> bool {
+    let at: u64 = 1
+    while at != i {
+        if !is_switch(g, at) { return false }
+        at = chosen(g, at)
+    }
+    true
+}
+
+/// Whether the track to the station of this colour passes through node `i`.
+pub fn leads_to(g: Game, i: u64, colour: u64) -> bool {
+    let station = if g.difficulty == EXPERT { station_of(g, colour) } else { colour }
+    for n in 1..g.count {
+        if g.nodes[n].station != station { continue }
+        let at = n
+        while at != 0 {
+            if at == i { return true }
+            at = g.nodes[at].up
+        }
+    }
+    false
+}
+
+/// How far a train has come from the tunnel.
+pub fn travelled(g: Game, t: Train) -> f64 {
+    let sum = t.along
+    let at = g.nodes[t.node].up
+    while at != 0 {
+        sum += g.len[at]
+        at = g.nodes[at].up
+    }
+    sum
+}
+
+/// How many trains still have a switch ahead of them.
+pub fn choosing(g: Game) -> u64 {
+    let n: u64 = 0
+    for i in 0..MAX_TRAINS { if g.trains[i].id != 0 && is_switch(g, g.trains[i].node) { n += 1 } }
+    n
+}
+
+/// Easy sends one train at a time, except when playing forever.
+pub fn most_choosing(g: Game) -> u64 {
+    let max = pace(g).max
+    if g.goal == 0 { std.num.max(max, 2) } else { max }
+}
+
+fn may_leave(g: Game) -> bool {
+    let rolling: u64 = 0
+    let newest: u64 = 0
+    let clear = true
+    for i in 0..MAX_TRAINS {
+        let t = g.trains[i]
+        if t.id == 0 { continue }
+        if t.arrived == 0 { rolling += 1 }
+        if t.id > newest { newest = t.id; clear = travelled(g, t) > pace(g).headway }
+    }
+    g.wait <= 0.0 && clear && choosing(g) < most_choosing(g) && (g.goal == 0 || g.done + rolling < g.goal)
+}
+
+fn send_train(mut g: Game) {
+    let stations = g.stations
+    let target = g.again
+    if target == NONE {
+        target = roll(mut g, stations)
+        // Usually a new colour, now and then the same one twice.
+        if target == g.prev && roll(mut g, 5) != 0 { target = (target + 1 + roll(mut g, stations - 1)) % stations }
+        while is_swapping(g, target) { target = (target + 1) % stations }
+    }
+    for i in 0..MAX_TRAINS {
+        if g.trains[i].id == 0 {
+            g.trains[i] = Train { id: g.next_id, target, node: 1, arrived: 0, along: 0.0 }
+            g.next_id += 1
+            g.again = NONE
+            g.prev = target
+            g.wait = 1.0
+            return
+        }
+    }
+}
+
+/// Move everything on by `dt` seconds. At most one train arrives per step; a second waits for the next.
+pub fn step(mut g: Game, dt: f64) -> Event {
+    let event: Event = .Nothing
+    let speed = pace(g).speed
+    if g.difficulty == EXPERT { expert_tick(mut g, dt) }
+    g.wait -= dt
+    if may_leave(g) { send_train(mut g) }
+    for i in 0..MAX_TRAINS {
+        let t = g.trains[i]
+        if t.id == 0 { continue }
+        t.along += speed * dt * (if is_switch(g, t.node) { 1.0 } else { HURRY })
+        while is_switch(g, t.node) && t.along >= g.len[t.node] {
+            t.along -= g.len[t.node]
+            let over = t.node
+            t.node = chosen(g, over)
+            if g.difficulty == EXPERT { lock_behind(mut g, over, i) }
+        }
+        if !is_switch(g, t.node) {
+            if t.arrived == 0 && t.along >= g.len[t.node] && event == .Nothing {
+                t.arrived = 1
+                let station = g.colour[g.nodes[t.node].station]
+                if station == t.target { g.done += 1; event = .Home(station) }
+                else { g.mistakes += 1; g.again = t.target; event = .Wrong(station) }
+            }
+            if t.arrived == 1 && t.along > g.len[t.node] + TAIL { t.id = 0; t.node = 0 }
+        }
+        g.trains[i] = t
+    }
+    event
+}
+
+pub fn is_cleared(g: Game) -> bool { g.goal > 0 && g.done >= g.goal }
+
+/// Stars for a finished level: three without a mistake, two with one or two, and always at least one.
+pub fn stars(g: Game) -> u64 {
+    if !is_cleared(g) { 0 } else if g.mistakes == 0 { 3 } else if g.mistakes <= 2 { 2 } else { 1 }
+}

@@ -1,0 +1,218 @@
+/// Little jobs on a railway the child built: which places a train can get to, which job to offer,
+/// and which way to turn at a junction when somebody needs help.
+/// Delete this file, alive_tests.blood and addons/10-alive.js to remove the jobs.
+namespace yard
+
+pub const LAND_W: u64 = 28
+pub const LAND_H: u64 = 16
+/// Off the edge of the land, or no way there.
+pub const OFF: u64 = 9999
+/// How many squares from the track a place may be and still be served.
+pub const REACH: u64 = 2
+
+/// The railway as the page describes it, one entry for each square, row by row.
+/// `sides` has a bit for each side the track reaches: up, right, down, left.
+/// `gives` and `takes` are 0, or a number for the kind of thing that can be fetched or visited there.
+@repr(C)
+pub struct Land {
+    rng: u64
+    from: u64
+    to: u64
+    trains: u64
+    sides: [u64; 448]
+    bridge: [u64; 448]
+    gives: [u64; 448]
+    takes: [u64; 448]
+    /// A bit for each train that can get near this square.
+    served: [u64; 448]
+    goal: [u64; 448]
+    /// A bit for each side a train has already come in by, while exploring.
+    seen: [u64; 448]
+    queue: [u64; 1792]
+    far: [u64; 1792]
+}
+
+pub fn land_clear(mut l: Land, seed: u64) {
+    l.rng = seed
+    l.from = OFF
+    l.to = OFF
+    l.trains = 0
+    for i in 0..448u64 {
+        l.sides[i] = 0
+        l.bridge[i] = 0
+        l.gives[i] = 0
+        l.takes[i] = 0
+        l.served[i] = 0
+        l.goal[i] = 0
+        l.seen[i] = 0
+    }
+}
+
+@overflow(wrap)
+fn land_roll(mut l: Land, n: u64) -> u64 {
+    l.rng = l.rng * 6364136223846793005 + 1442695040888963407
+    (l.rng >> 33) % n
+}
+
+fn opposite(side: u64) -> u64 { (side + 2) % 4 }
+
+fn next_door(i: u64, side: u64) -> u64 {
+    let c = i % LAND_W
+    let r = i / LAND_W
+    match side {
+        0 => if r == 0 { OFF } else { i - LAND_W },
+        1 => if c + 1 == LAND_W { OFF } else { i + 1 },
+        2 => if r + 1 == LAND_H { OFF } else { i + LAND_W },
+        _ => if c == 0 { OFF } else { i - 1 },
+    }
+}
+
+fn apart(a: u64, b: u64) -> u64 { if a > b { a - b } else { b - a } }
+
+/// Squares between two places, counting a diagonal as one.
+pub fn squares_between(a: u64, b: u64) -> u64 {
+    std.num.max(apart(a % LAND_W, b % LAND_W), apart(a / LAND_W, b / LAND_W))
+}
+
+/// Whether a train in square `a` is close enough to serve a place in square `b`.
+pub fn is_near(a: u64, b: u64) -> bool { squares_between(a, b) <= REACH }
+
+/// Go out of square `i` by one side. False when the track does not carry on there.
+fn leave(mut l: Land, i: u64, side: u64, mut tail: u64, far: u64) -> bool {
+    let n = next_door(i, side)
+    if n == OFF { return false }
+    let from = opposite(side)
+    if (l.sides[n] >> from) & 1 == 0 { return false }
+    if (l.seen[n] >> from) & 1 == 0 {
+        l.seen[n] = l.seen[n] | (1u64 << from)
+        l.queue[tail] = n * 4 + from
+        l.far[tail] = far
+        tail += 1
+    }
+    true
+}
+
+/// Follow every way the track can go after leaving `i` by `side`, as the trains do: straight over a
+/// bridge, and back again at the end of a line. The answer is how far it is to a goal, or `OFF`.
+fn explore(mut l: Land, i: u64, side: u64) -> u64 {
+    for k in 0..448u64 { l.seen[k] = 0 }
+    let head: u64 = 0
+    let tail: u64 = 0
+    if !leave(mut l, i, side, mut tail, 1) { return OFF }
+    while head < tail {
+        let at = l.queue[head] / 4
+        let from = l.queue[head] % 4
+        let far = l.far[head]
+        head += 1
+        if l.goal[at] == 1 { return far }
+        let out = false
+        for s in 0..4u64 {
+            if s == from || (l.sides[at] >> s) & 1 == 0 { continue }
+            if l.bridge[at] == 1 && s != opposite(from) { continue }
+            if leave(mut l, at, s, mut tail, far + 1) { out = true }
+        }
+        if !out { let _ = leave(mut l, at, from, mut tail, far + 1) }
+    }
+    OFF
+}
+
+/// Tell the rules about a train in square `i` that is about to leave by `side`.
+pub fn land_train(mut l: Land, i: u64, side: u64) {
+    let bit = 1u64 << l.trains
+    l.trains += 1
+    for k in 0..448u64 { l.goal[k] = 0 }
+    if explore(mut l, i, side) != OFF { return }
+    l.seen[i] = 1
+    for k in 0..448u64 {
+        if l.gives[k] == 0 && l.takes[k] == 0 { continue }
+        for q in 0..448u64 { if l.seen[q] != 0 && is_near(q, k) { l.served[k] = l.served[k] | bit } }
+    }
+}
+
+fn fits(l: Land, a: u64, b: u64, least: u64) -> bool {
+    l.gives[a] != 0 && l.takes[b] != 0 && l.served[a] & l.served[b] != 0 && squares_between(a, b) >= least && l.gives[a] != l.takes[b]
+}
+
+/// Choose a job: something to fetch, and somewhere to take it that the same train can get to.
+/// The kind of thing is chosen first, so a forest does not mean nothing but logs.
+pub fn land_offer(mut l: Land) -> bool {
+    let was_from = l.from
+    let was_to = l.to
+    for least in [6u64, 3, 1] {
+        let kinds: u64 = 0
+        for a in 0..448u64 {
+            if l.gives[a] == 0 || l.served[a] == 0 { continue }
+            for b in 0..448u64 { if fits(l, a, b, least) && !(a == was_from && b == was_to) { kinds = kinds | (1u64 << l.gives[a]) } }
+        }
+        if kinds == 0 { continue }
+        let many: u64 = 0
+        for k in 0..64u64 { if (kinds >> k) & 1 == 1 { many += 1 } }
+        let nth = land_roll(mut l, many)
+        let kind: u64 = 0
+        for k in 0..64u64 { if (kinds >> k) & 1 == 1 { if nth == 0 { kind = k; break }; nth -= 1 } }
+        let pairs: u64 = 0
+        for a in 0..448u64 { if l.gives[a] == kind { for b in 0..448u64 { if fits(l, a, b, least) && !(a == was_from && b == was_to) { pairs += 1 } } } }
+        let pick = land_roll(mut l, pairs)
+        for a in 0..448u64 {
+            if l.gives[a] != kind { continue }
+            for b in 0..448u64 {
+                if !fits(l, a, b, least) || a == was_from && b == was_to { continue }
+                if pick == 0 { l.from = a; l.to = b; return true }
+                pick -= 1
+            }
+        }
+    }
+    false
+}
+
+/// Mark a place that a train is trying to get near.
+pub fn land_goal(mut l: Land, place: u64) {
+    for k in 0..448u64 { if l.sides[k] != 0 && is_near(k, place) { l.goal[k] = 1 } }
+}
+
+pub fn land_no_goal(mut l: Land) { for k in 0..448u64 { l.goal[k] = 0 } }
+
+/// The best side to leave a junction by, for a train that came in by `from`. 9 when no way leads there.
+pub fn land_way(mut l: Land, i: u64, from: u64) -> u64 {
+    let best = OFF
+    let way: u64 = 9
+    for s in 0..4u64 {
+        if s == from || (l.sides[i] >> s) & 1 == 0 { continue }
+        if l.bridge[i] == 1 && s != opposite(from) { continue }
+        let far = explore(mut l, i, s)
+        if far < best { best = far; way = s }
+    }
+    way
+}
+
+/// Seconds a job may take before the arrows start helping: sooner on Easy.
+pub fn help_after(difficulty: u64) -> f64 {
+    match difficulty { 0 => 25.0, 1 => 60.0, _ => 120.0 }
+}
+
+// ---- What the page may call ----
+@export("yard_land_size") pub fn x_land_size() -> u32 { 65536 }
+@export("yard_land_clear") pub fn x_land_clear(mut l: Land, seed: u32) { land_clear(mut l, seed.to_u64()) }
+fn square(i: u32) -> u64 { std.num.min(i.to_u64(), 447) }
+@export("yard_land_track")
+pub fn x_land_track(mut l: Land, i: u32, sides: u32, bridge: u32) {
+    l.sides[square(i)] = sides.to_u64()
+    l.bridge[square(i)] = bridge.to_u64()
+}
+@export("yard_land_place")
+pub fn x_land_place(mut l: Land, i: u32, gives: u32, takes: u32) {
+    l.gives[square(i)] = std.num.min(gives.to_u64(), 63)
+    l.takes[square(i)] = takes.to_u64()
+}
+@export("yard_land_train") pub fn x_land_train(mut l: Land, i: u32, side: u32) { land_train(mut l, square(i), side.to_u64()) }
+/// The last job, so that it is not offered again straight away.
+@export("yard_land_last") pub fn x_land_last(mut l: Land, from: u32, to: u32) { l.from = from.to_u64(); l.to = to.to_u64() }
+@export("yard_land_offer") pub fn x_land_offer(mut l: Land) -> u32 { if land_offer(mut l) { 1 } else { 0 } }
+@export("yard_land_from") pub fn x_land_from(l: Land) -> u32 { l.from.to_u32() }
+@export("yard_land_to") pub fn x_land_to(l: Land) -> u32 { l.to.to_u32() }
+@export("yard_land_served") pub fn x_land_served(l: Land, i: u32) -> u32 { l.served[square(i)].to_u32() }
+@export("yard_land_goal") pub fn x_land_goal(mut l: Land, i: u32) { land_goal(mut l, square(i)) }
+@export("yard_land_no_goal") pub fn x_land_no_goal(mut l: Land) { land_no_goal(mut l) }
+@export("yard_land_way") pub fn x_land_way(mut l: Land, i: u32, from: u32) -> u32 { land_way(mut l, square(i), from.to_u64()).to_u32() }
+@export("yard_near") pub fn x_near(a: u32, b: u32) -> u32 { if is_near(a.to_u64(), b.to_u64()) { 1 } else { 0 } }
+@export("yard_help_after") pub fn x_help_after(difficulty: u32) -> f64 { help_after(difficulty.to_u64()) }

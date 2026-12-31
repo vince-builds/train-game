@@ -1,0 +1,21 @@
+/// Which arrow a stuck child might tap next. Goes with hint_tests.blood and addons/50-tidy-arrow-hint.js.
+namespace yard
+
+/// The switch the leading train is about to take the wrong way, once it is a third of the way there.
+/// `NONE` when all is well.
+pub fn wrong_switch(g: Game) -> u64 {
+    for i in 0..MAX_TRAINS {
+        let t = g.trains[i]
+        if t.id == 0 || !is_switch(g, t.node) || t.along < g.len[t.node] * 0.33 { continue }
+        let first = true
+        for j in 0..MAX_TRAINS {
+            let o = g.trains[j]
+            if o.id != 0 && o.node == t.node && o.along > t.along { first = false }
+        }
+        if first && leads_to(g, t.node, t.target) && !leads_to(g, chosen(g, t.node), t.target) { return t.node }
+    }
+    NONE
+}
+
+// ---- What the page may call ----
+@export("yard_hint") pub fn x_hint(g: Game) -> u32 { wrong_switch(g).to_u32() }

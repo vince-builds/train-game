@@ -1,0 +1,26 @@
+namespace yard
+
+test "rescue: the right car clears the way, and nothing mends a bridge" {
+    for cars in 0..64u64 {
+        assert can_pass(OPEN, cars) && !can_pass(BROKEN_BRIDGE, cars) && !can_pass(NO_WAY, cars)
+        assert can_pass(FALLEN_TREE, cars) == ((cars / 4) % 2 == 1)
+        assert can_pass(DEEP_SNOW, cars) == (cars >= 32)
+    }
+}
+
+test "rescue: every car a call needs must be there" {
+    assert can_help(LADDER, LADDER) && can_help(LADDER + MEDIC + LIGHTS, LADDER + LIGHTS)
+    assert !can_help(WATER, LADDER) && !can_help(LADDER, LADDER + WATER) && !can_help(0, PLOUGH)
+}
+
+test "rescue: every call is worth one, two or three stars" {
+    assert call_stars(5, 5, false, false) == 3
+    assert call_stars(6, 5, false, false) == 2 && call_stars(5, 5, true, false) == 2 && call_stars(5, 5, false, true) == 2
+    assert call_stars(60, 5, true, true) == 1
+}
+
+test "rescue: ranks come at 9, 24, 45 and 75 stars, and never go down" {
+    assert rank_of(0) == 0 && rank_of(8) == 0 && rank_of(9) == 1 && rank_of(23) == 1 && rank_of(24) == 2
+    assert rank_of(44) == 2 && rank_of(45) == 3 && rank_of(74) == 3 && rank_of(75) == 4 && rank_of(100000) == 4
+    for s in 0..100u64 { assert rank_of(s + 1) >= rank_of(s) }
+}

@@ -1,0 +1,82 @@
+namespace yard
+
+fn blank_land() -> Land {
+    Land {
+        rng: 5, from: OFF, to: OFF, trains: 0
+        sides: [0; 448], bridge: [0; 448], gives: [0; 448], takes: [0; 448]
+        served: [0; 448], goal: [0; 448], seen: [0; 448], queue: [0; 1792], far: [0; 1792]
+    }
+}
+
+/// A straight line of track along row `r`, from column `a` to column `b`.
+fn line(mut l: Land, r: u64, a: u64, b: u64) {
+    for c in a..b {
+        l.sides[r * LAND_W + c] = l.sides[r * LAND_W + c] | 2
+        l.sides[r * LAND_W + c + 1] = l.sides[r * LAND_W + c + 1] | 8
+    }
+}
+
+test "a job joins two places the same train can get to" {
+    let l = blank_land()
+    line(mut l, 5, 2, 20)
+    l.gives[4 * LAND_W + 3] = 1
+    l.takes[4 * LAND_W + 18] = 2
+    // Nothing stops at a place far from the track.
+    l.takes[12 * LAND_W + 10] = 3
+    land_train(mut l, 5 * LAND_W + 10, 1)
+    assert land_offer(mut l)
+    assert l.from == 4 * LAND_W + 3 && l.to == 4 * LAND_W + 18
+}
+
+test "no trains, no track or nowhere to go means no job" {
+    let l = blank_land()
+    assert !land_offer(mut l)
+    l.gives[30] = 1
+    l.takes[40] = 2
+    assert !land_offer(mut l)
+    land_train(mut l, 35, 1)
+    assert !land_offer(mut l)
+}
+
+test "two railways that do not meet share no job" {
+    let l = blank_land()
+    line(mut l, 2, 2, 8)
+    line(mut l, 12, 2, 8)
+    l.gives[1 * LAND_W + 3] = 1
+    l.takes[13 * LAND_W + 7] = 2
+    land_train(mut l, 2 * LAND_W + 4, 1)
+    land_train(mut l, 12 * LAND_W + 4, 1)
+    assert !land_offer(mut l)
+}
+
+test "the arrows help towards the goal" {
+    let l = blank_land()
+    line(mut l, 5, 2, 20)
+    // A branch goes down from column 10.
+    for r in 5..10u64 {
+        l.sides[r * LAND_W + 10] = l.sides[r * LAND_W + 10] | 4
+        l.sides[(r + 1) * LAND_W + 10] = l.sides[(r + 1) * LAND_W + 10] | 1
+    }
+    land_goal(mut l, 11 * LAND_W + 10)
+    assert land_way(mut l, 5 * LAND_W + 10, 3) == 2
+    land_no_goal(mut l)
+    land_goal(mut l, 4 * LAND_W + 20)
+    assert land_way(mut l, 5 * LAND_W + 10, 3) == 1
+}
+
+test "a bridge is crossed straight" {
+    let l = blank_land()
+    let x = 5 * LAND_W + 10
+    line(mut l, 5, 8, 12)
+    for r in 3..7u64 {
+        l.sides[r * LAND_W + 10] = l.sides[r * LAND_W + 10] | 4
+        l.sides[(r + 1) * LAND_W + 10] = l.sides[(r + 1) * LAND_W + 10] | 1
+    }
+    l.bridge[x] = 1
+    assert land_way(mut l, x, 3) == 9
+    land_goal(mut l, 1 * LAND_W + 10)
+    assert land_way(mut l, x, 3) == 9
+    assert land_way(mut l, x, 2) == 0
+}
+
+test "help comes soonest on Easy" { assert help_after(0) < help_after(1) && help_after(1) < help_after(2) }

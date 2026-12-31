@@ -1,0 +1,118 @@
+/// Freight yard: load each car, then hook the cars up in the order shown in the picture.
+/// Delete this file, freight_tests.blood and addons/30-freight.js to remove it.
+namespace yard
+
+pub const MAX_CARS: u64 = 5
+pub const CARGOES: u64 = 8
+
+/// `order` is the picture. `dock` is the cargo waiting in each place, `siding` what each car is for,
+/// `loaded` and `coupled` whether it has it and is on the train. `slips` counts tries that did not
+/// fit since the last one that did.
+@repr(C)
+pub struct Freight {
+    rng: u64
+    round: u64
+    difficulty: u64
+    cars: u64
+    hooked: u64
+    slips: u64
+    order: [u64; 5]
+    dock: [u64; 5]
+    siding: [u64; 5]
+    loaded: [u64; 5]
+    coupled: [u64; 5]
+}
+
+@overflow(wrap)
+fn freight_roll(mut f: Freight, n: u64) -> u64 {
+    f.rng = f.rng * 6364136223846793005 + 1442695040888963407
+    (f.rng >> 33) % n
+}
+
+/// Two cars to begin with, then one more each time, up to three on Easy, four on Medium, five on Hard.
+pub fn cars_in(round: u64, difficulty: u64) -> u64 { std.num.min(2 + round, 3 + std.num.min(difficulty, 2)) }
+
+fn mix(mut f: Freight, mut a: [u64; 5]) {
+    let i = f.cars
+    while i > 1 {
+        let j = freight_roll(mut f, i)
+        i -= 1
+        let was = a[i]
+        a[i] = a[j]
+        a[j] = was
+    }
+}
+
+pub fn new_freight(mut f: Freight, round: u64, difficulty: u64, seed: u64) {
+    f.rng = seed
+    f.round = round
+    f.difficulty = difficulty
+    f.cars = cars_in(round, difficulty)
+    f.hooked = 0
+    f.slips = 0
+    let used: u64 = 0
+    let list: [u64; 5] = [0; 5]
+    for i in 0..MAX_CARS {
+        let k = freight_roll(mut f, CARGOES)
+        while (used >> k) & 1 == 1 { k = (k + 1) % CARGOES }
+        used = used | (1u64 << k)
+        list[i] = k
+        f.loaded[i] = 0
+        f.coupled[i] = 0
+    }
+    f.order = list
+    mix(mut f, mut list)
+    f.dock = list
+    mix(mut f, mut list)
+    // The cars must not already stand in the order of the picture.
+    let same = true
+    for i in 0..f.cars { if list[i] != f.order[i] { same = false } }
+    if same { let was = list[0]; list[0] = list[1]; list[1] = was }
+    f.siding = list
+}
+
+pub fn is_loaded(f: Freight) -> bool {
+    for i in 0..f.cars { if f.loaded[i] == 0 { return false } }
+    true
+}
+
+/// Put the cargo from one place on the dock into a car. It goes in only if the car is for it.
+pub fn load_car(mut f: Freight, place: u64, car: u64) -> bool {
+    if place >= f.cars || car >= f.cars || f.loaded[car] == 1 { return false }
+    if f.dock[place] != f.siding[car] { f.slips += 1; return false }
+    f.loaded[car] = 1
+    f.slips = 0
+    true
+}
+
+/// Hook a car on behind the train. Only the next one in the picture will do.
+pub fn hook_car(mut f: Freight, car: u64) -> bool {
+    if !is_loaded(f) || car >= f.cars || f.coupled[car] == 1 { return false }
+    if f.siding[car] != f.order[f.hooked] { f.slips += 1; return false }
+    f.coupled[car] = 1
+    f.hooked += 1
+    f.slips = 0
+    true
+}
+
+pub fn is_made_up(f: Freight) -> bool { f.hooked == f.cars }
+
+/// Whether to point at the right answer: after one miss on Easy, two on Medium, three on Hard.
+pub fn needs_pointing(f: Freight) -> bool { f.slips > std.num.min(f.difficulty, 2) }
+
+// ---- What the page may call ----
+fn car(i: u32) -> u64 { std.num.min(i.to_u64(), MAX_CARS - 1) }
+@export("yard_freight_new")
+pub fn x_freight_new(mut f: Freight, round: u32, difficulty: u32, seed: u32) { new_freight(mut f, round.to_u64(), difficulty.to_u64(), seed.to_u64()) }
+@export("yard_freight_cars") pub fn x_freight_cars(f: Freight) -> u32 { f.cars.to_u32() }
+@export("yard_freight_order") pub fn x_freight_order(f: Freight, i: u32) -> u32 { f.order[car(i)].to_u32() }
+@export("yard_freight_dock") pub fn x_freight_dock(f: Freight, i: u32) -> u32 { f.dock[car(i)].to_u32() }
+@export("yard_freight_siding") pub fn x_freight_siding(f: Freight, i: u32) -> u32 { f.siding[car(i)].to_u32() }
+@export("yard_freight_loaded") pub fn x_freight_loaded(f: Freight, i: u32) -> u32 { f.loaded[car(i)].to_u32() }
+@export("yard_freight_coupled") pub fn x_freight_coupled(f: Freight, i: u32) -> u32 { f.coupled[car(i)].to_u32() }
+@export("yard_freight_hooked") pub fn x_freight_hooked(f: Freight) -> u32 { f.hooked.to_u32() }
+@export("yard_freight_load") pub fn x_freight_load(mut f: Freight, place: u32, i: u32) -> u32 { if load_car(mut f, place.to_u64(), i.to_u64()) { 1 } else { 0 } }
+@export("yard_freight_hook") pub fn x_freight_hook(mut f: Freight, i: u32) -> u32 { if hook_car(mut f, i.to_u64()) { 1 } else { 0 } }
+@export("yard_freight_all_loaded") pub fn x_freight_all_loaded(f: Freight) -> u32 { if is_loaded(f) { 1 } else { 0 } }
+@export("yard_freight_done") pub fn x_freight_done(f: Freight) -> u32 { if is_made_up(f) { 1 } else { 0 } }
+@export("yard_freight_point") pub fn x_freight_point(f: Freight) -> u32 { if needs_pointing(f) { 1 } else { 0 } }

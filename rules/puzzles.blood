@@ -1,0 +1,186 @@
+/// Track puzzles: where each train goes when Go is pressed, and whether that solves the puzzle.
+/// puzzles.js does the same sums itself while it draws. This is the checked reference: every puzzle's answer, and
+/// thousands of wrong ones, have been played through both and agree.
+/// Delete this file, puzzles_tests.blood, puzzles.js and addons/20-puzzles-and-rescue.js to remove it.
+namespace yard
+
+/// The biggest board is 8 by 6, or 6 by 8 on a tall screen.
+pub const SQUARES: u64 = 48
+/// Sides of a square: 0 up, 1 right, 2 down, 3 left. A track is the sum of 1, 2, 4 and 8 for the sides it joins.
+pub const BRIDGE: u64 = 15
+
+/// How a train's journey ends.
+pub const GOING: u64 = 0
+pub const AT_HOME: u64 = 1
+pub const WRONG_SIDE: u64 = 2
+pub const OTHER_STATION: u64 = 3
+pub const BLOCKED: u64 = 4
+pub const OFF_THE_EDGE: u64 = 5
+pub const NO_TRACK: u64 = 6
+pub const TRACK_TURNED: u64 = 7
+
+/// `track` is what lies in each square and `flat` whether a crossing is flat, not a bridge. `parcel` is 0 for none,
+/// 1 for any train, 2 and up for one train only. A train starts at `at` facing `faces`, and must reach `home`
+/// by its open side. `end`, `last`, `bump` and `got` are filled in by `run_puzzle`.
+@repr(C)
+pub struct Puzzle {
+    w: u64
+    h: u64
+    trains: u64
+    track: [u64; 48]
+    flat: [u64; 48]
+    thing: [u64; 48]
+    parcel: [u64; 48]
+    got: [u64; 48]
+    at: [u64; 3]
+    faces: [u64; 3]
+    home: [u64; 3]
+    open: [u64; 3]
+    end: [u64; 3]
+    last: [u64; 3]
+    bump: u64
+}
+
+/// A train in a square: in by side `from`, out by side `out`. `end` says why there is no such square any more.
+@derive(Copy)
+pub struct Spot { cell: u64, from: u64, out: u64, end: u64 }
+
+pub fn new_puzzle(mut p: Puzzle, w: u64, h: u64) {
+    p.w = std.num.max(1, std.num.min(w, 8))
+    p.h = std.num.max(1, std.num.min(h, SQUARES / p.w))
+    p.trains = 0
+    p.bump = NONE
+    for i in 0..SQUARES {
+        p.track[i] = 0
+        p.flat[i] = 0
+        p.thing[i] = 0
+        p.parcel[i] = 0
+        p.got[i] = 0
+    }
+    for i in 0..3u64 { p.end[i] = GOING; p.last[i] = NONE }
+}
+
+pub fn add_train(mut p: Puzzle, at: u64, faces: u64, home: u64, open: u64) {
+    if p.trains >= 3 { return }
+    let i = p.trains
+    p.at[i] = at
+    p.faces[i] = faces
+    p.home[i] = home
+    p.open[i] = open
+    p.trains += 1
+}
+
+/// The square next door, or `NONE` over the edge.
+pub fn square_beside(p: Puzzle, cell: u64, side: u64) -> u64 {
+    let x = cell % p.w
+    let y = cell / p.w
+    match side {
+        0 => if y == 0 { NONE } else { cell - p.w },
+        1 => if x + 1 >= p.w { NONE } else { cell + 1 },
+        2 => if y + 1 >= p.h { NONE } else { cell + p.w },
+        _ => if x == 0 { NONE } else { cell - 1 },
+    }
+}
+
+/// The side a train leaves by when it comes in by `from`, or `NONE` when the track does not reach that side.
+pub fn way_out(track: u64, from: u64) -> u64 {
+    if (track >> from) & 1 == 0 { return NONE }
+    if track == BRIDGE { return (from + 2) % 4 }
+    for s in 0..4u64 { if s != from && (track >> s) & 1 == 1 { return s } }
+    NONE
+}
+
+fn stopped(cell: u64, from: u64, end: u64) -> Spot { Spot { cell: cell, from: from, out: 0, end: end } }
+
+/// Where train `i` is one square further on.
+fn onward(p: Puzzle, i: u64, was: Spot) -> Spot {
+    if was.end != GOING { return was }
+    let cell = square_beside(p, was.cell, was.out)
+    let from = (was.out + 2) % 4
+    if cell == NONE { return stopped(cell, from, OFF_THE_EDGE) }
+    for j in 0..p.trains {
+        if p.home[j] == cell {
+            if j != i { return stopped(cell, from, OTHER_STATION) }
+            return stopped(cell, from, if from == p.open[i] { AT_HOME } else { WRONG_SIDE })
+        }
+    }
+    for j in 0..p.trains { if p.at[j] == cell { return stopped(cell, from, BLOCKED) } }
+    if p.thing[cell] == 1 { return stopped(cell, from, BLOCKED) }
+    if p.track[cell] == 0 { return stopped(cell, from, NO_TRACK) }
+    let out = way_out(p.track[cell], from)
+    if out == NONE { return stopped(cell, from, TRACK_TURNED) }
+    Spot { cell: cell, from: from, out: out, end: GOING }
+}
+
+/// Two trains in one square at the same moment bump, unless one is on the bridge and the other under it.
+/// So do two trains that change places.
+fn bumps(p: Puzzle, a: Spot, b: Spot, a2: Spot, b2: Spot) -> bool {
+    if a.end != GOING || b.end != GOING { return false }
+    if a.cell == b.cell {
+        let apart = p.track[a.cell] == BRIDGE && p.flat[a.cell] == 0 && a.from % 2 != b.from % 2
+        if !apart { return true }
+    }
+    a2.end == GOING && b2.end == GOING && a2.cell == b.cell && b2.cell == a.cell
+}
+
+/// Press Go: follow every train, one square at a time, until each has stopped.
+pub fn run_puzzle(mut p: Puzzle) {
+    p.bump = NONE
+    for i in 0..SQUARES { p.got[i] = 0 }
+    let now: [Spot; 3] = [Spot { cell: 0, from: 0, out: 0, end: BLOCKED }; 3]
+    for i in 0..p.trains {
+        now[i] = onward(p, i, Spot { cell: p.at[i], from: 0, out: p.faces[i], end: GOING })
+    }
+    // A track can be crossed twice at most, so no journey is longer than this.
+    for n in 0..(SQUARES * 2 + 2) {
+        let next = now
+        for i in 0..p.trains { next[i] = onward(p, i, now[i]) }
+        if p.bump == NONE {
+            for a in 0..p.trains {
+                for b in (a + 1)..p.trains {
+                    if p.bump == NONE && bumps(p, now[a], now[b], next[a], next[b]) { p.bump = now[a].cell }
+                }
+            }
+        }
+        if p.bump == NONE {
+            for i in 0..p.trains {
+                if now[i].end != GOING { continue }
+                let want = p.parcel[now[i].cell]
+                if want == 1 || want == i + 2 { p.got[now[i].cell] = 1 }
+            }
+        }
+        let moving = false
+        for i in 0..p.trains { if now[i].end == GOING { moving = true } }
+        now = next
+        if !moving { break }
+    }
+    for i in 0..p.trains { p.end[i] = now[i].end; p.last[i] = now[i].cell }
+}
+
+/// After `run_puzzle`: every train is home, none bumped, and no parcel was left behind.
+pub fn is_solved(p: Puzzle) -> bool {
+    if p.trains == 0 || p.bump != NONE { return false }
+    for i in 0..p.trains { if p.end[i] != AT_HOME { return false } }
+    for i in 0..SQUARES { if p.parcel[i] != 0 && p.got[i] == 0 { return false } }
+    true
+}
+
+/// Three stars, less one for each hint, but always at least one.
+pub fn puzzle_stars(hints: u64) -> u64 { if hints >= 2 { 1 } else { 3 - hints } }
+
+// ---- What the page may call ----
+fn puzzle_square(i: u32) -> u64 { std.num.min(i.to_u64(), SQUARES - 1) }
+fn or_none(v: u64) -> u32 { if v == NONE { 99 } else { v.to_u32() } }
+@export("yard_puzzle_new") pub fn x_puzzle_new(mut p: Puzzle, w: u32, h: u32) { new_puzzle(mut p, w.to_u64(), h.to_u64()) }
+@export("yard_puzzle_track")
+pub fn x_puzzle_track(mut p: Puzzle, i: u32, track: u32, flat: u32) { p.track[puzzle_square(i)] = track.to_u64(); p.flat[puzzle_square(i)] = flat.to_u64() }
+@export("yard_puzzle_thing") pub fn x_puzzle_thing(mut p: Puzzle, i: u32) { p.thing[puzzle_square(i)] = 1 }
+@export("yard_puzzle_parcel") pub fn x_puzzle_parcel(mut p: Puzzle, i: u32, who: u32) { p.parcel[puzzle_square(i)] = who.to_u64() }
+@export("yard_puzzle_train")
+pub fn x_puzzle_train(mut p: Puzzle, at: u32, faces: u32, home: u32, open: u32) { add_train(mut p, puzzle_square(at), faces.to_u64() % 4, puzzle_square(home), open.to_u64() % 4) }
+@export("yard_puzzle_run") pub fn x_puzzle_run(mut p: Puzzle) -> u32 { run_puzzle(mut p); if is_solved(p) { 1 } else { 0 } }
+@export("yard_puzzle_end") pub fn x_puzzle_end(p: Puzzle, i: u32) -> u32 { p.end[std.num.min(i.to_u64(), 2)].to_u32() }
+@export("yard_puzzle_last") pub fn x_puzzle_last(p: Puzzle, i: u32) -> u32 { or_none(p.last[std.num.min(i.to_u64(), 2)]) }
+@export("yard_puzzle_bump") pub fn x_puzzle_bump(p: Puzzle) -> u32 { or_none(p.bump) }
+@export("yard_puzzle_got") pub fn x_puzzle_got(p: Puzzle, i: u32) -> u32 { p.got[puzzle_square(i)].to_u32() }
+@export("yard_puzzle_stars") pub fn x_puzzle_stars(hints: u32) -> u32 { puzzle_stars(hints.to_u64()).to_u32() }

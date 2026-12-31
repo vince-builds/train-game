@@ -1,0 +1,48 @@
+/// What the page may call. A `Game` lives in memory the page allocates and passes back each time.
+namespace yard
+
+/// Bytes to allocate for a `Game`, with room to spare.
+@export("yard_size") pub fn x_size() -> u32 { 4096 }
+
+@export("yard_new")
+pub fn x_new(mut g: Game, level: u32, difficulty: u32, seed: u32) {
+    g = new_game(level.to_u64(), difficulty.to_u64(), seed.to_u64())
+}
+@export("yard_set_length") pub fn x_set_length(mut g: Game, i: u32, len: f64) { set_length(mut g, i.to_u64(), len) }
+@export("yard_set_progress")
+pub fn x_set_progress(mut g: Game, done: u32, mistakes: u32) { set_progress(mut g, done.to_u64(), mistakes.to_u64()) }
+
+/// 0 nothing, 100 + station for a train home, 200 + station for a wrong station.
+@export("yard_step")
+pub fn x_step(mut g: Game, dt: f64) -> u32 {
+    match step(mut g, dt) {
+        .Nothing => 0,
+        .Home(s) => 100 + s.to_u32(),
+        .Wrong(s) => 200 + s.to_u32(),
+    }
+}
+@export("yard_flip") pub fn x_flip(mut g: Game, i: u32) -> u32 { if flip(mut g, i.to_u64()) { 1 } else { 0 } }
+@export("yard_on") pub fn x_on(g: Game, i: u32) -> u32 { g.on[spot(i)].to_u32() }
+@export("yard_lit") pub fn x_lit(g: Game, i: u32) -> u32 { if is_lit(g, i.to_u64()) { 1 } else { 0 } }
+@export("yard_done") pub fn x_done(g: Game) -> u32 { g.done.to_u32() }
+@export("yard_mistakes") pub fn x_mistakes(g: Game) -> u32 { g.mistakes.to_u32() }
+@export("yard_goal") pub fn x_goal(g: Game) -> u32 { g.goal.to_u32() }
+@export("yard_cleared") pub fn x_cleared(g: Game) -> u32 { if is_cleared(g) { 1 } else { 0 } }
+@export("yard_stars") pub fn x_stars(g: Game) -> u32 { stars(g).to_u32() }
+
+fn spot(i: u32) -> u64 { std.num.min(i.to_u64(), MAX_NODES - 1) }
+@export("yard_nodes") pub fn x_nodes(g: Game) -> u32 { g.count.to_u32() }
+@export("yard_node_up") pub fn x_node_up(g: Game, i: u32) -> u32 { g.nodes[spot(i)].up.to_u32() }
+@export("yard_node_station") pub fn x_node_station(g: Game, i: u32) -> u32 {
+    let s = g.nodes[spot(i)].station
+    // The colour the station has now. It only ever changes in Expert.
+    if s == NONE { s.to_u32() } else { g.colour[s].to_u32() }
+}
+@export("yard_node_a") pub fn x_node_a(g: Game, i: u32) -> f64 { g.nodes[spot(i)].a }
+@export("yard_node_b") pub fn x_node_b(g: Game, i: u32) -> f64 { g.nodes[spot(i)].b }
+
+fn slot(g: Game, i: u32) -> Train { g.trains[std.num.min(i.to_u64(), MAX_TRAINS - 1)] }
+@export("yard_train_id") pub fn x_train_id(g: Game, i: u32) -> u32 { slot(g, i).id.to_u32() }
+@export("yard_train_target") pub fn x_train_target(g: Game, i: u32) -> u32 { slot(g, i).target.to_u32() }
+@export("yard_train_node") pub fn x_train_node(g: Game, i: u32) -> u32 { slot(g, i).node.to_u32() }
+@export("yard_train_travelled") pub fn x_train_travelled(g: Game, i: u32) -> f64 { travelled(g, slot(g, i)) }

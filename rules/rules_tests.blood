@@ -1,0 +1,130 @@
+namespace yard
+
+/// Play with every switch set for (or, for the first `slips` trains, against) the leading train.
+fn play(level: u64, difficulty: u64, seed: u64, slips: u64) -> Game {
+    let g = new_game(level, difficulty, seed)
+    for i in 1..g.count { set_length(mut g, i, 220.0) }
+    for tick in 0..60000u64 {
+        for i in 0..MAX_TRAINS {
+            let t = g.trains[i]
+            if t.id == 0 || !is_switch(g, t.node) { continue }
+            // Only the train nearest a switch decides it.
+            let first = true
+            for j in 0..MAX_TRAINS {
+                let o = g.trains[j]
+                if o.id != 0 && o.node == t.node && o.along > t.along { first = false }
+            }
+            if !first { continue }
+            let right = leads_to(g, g.nodes[t.node].right, t.target)
+            let want: u64 = if right != (g.mistakes < slips) { 1 } else { 0 }
+            if g.on[t.node] != want { let _ = flip(mut g, t.node) }
+        }
+        let _ = step(mut g, 0.05)
+        assert choosing(g) <= most_choosing(g)
+        if is_cleared(g) { break }
+    }
+    g
+}
+
+test "every shape is a tree that reaches all its stations" {
+    for level in 0..LEVELS {
+        let g = new_game(level, 0, 1)
+        assert g.stations >= 2 && g.stations <= 7 && g.count == g.stations * 2
+        for i in 1..g.count {
+            let n = g.nodes[i]
+            assert g.nodes[n.up].left == i || g.nodes[n.up].right == i
+            if n.station == NONE {
+                assert g.nodes[n.left].up == i && g.nodes[n.right].up == i && n.left != n.right
+                assert n.a > g.nodes[n.up].a
+            }
+        }
+        for s in 0..g.stations { assert leads_to(g, 1, s) }
+    }
+}
+
+test "switches are far enough apart to tap" {
+    for level in 0..LEVELS {
+        let g = new_game(level, 0, 1)
+        for i in 1..g.count {
+            for j in i + 1..g.count {
+                if !is_switch(g, i) || !is_switch(g, j) { continue }
+                let x = g.nodes[i].a - g.nodes[j].a
+                let y = g.nodes[i].b - g.nodes[j].b
+                assert x * x + y * y > 11.5 * 11.5
+            }
+        }
+    }
+}
+
+test "good steering clears every level at every difficulty with three stars" {
+    for level in 0..LEVELS {
+        if level % 4 == 3 { continue }
+        for difficulty in 0..3u64 {
+            let g = play(level, difficulty, 11 + level, 0)
+            assert is_cleared(g) && g.mistakes == 0 && stars(g) == 3
+        }
+    }
+}
+
+test "mistakes never end the game and still earn a star" {
+    for difficulty in 0..3u64 {
+        let g = play(9, difficulty, 5, 4)
+        assert is_cleared(g) && g.mistakes >= 4 && stars(g) == 1
+    }
+    let h = play(0, 0, 5, 1)
+    assert h.mistakes == 1 && stars(h) == 2
+}
+
+test "the fourth stop of each map goes on forever" {
+    for map in 0..6u64 {
+        assert level_of(map * 4 + 3).goal == 0
+        for stop in 0..3u64 { assert level_of(map * 4 + stop).goal > 0 }
+    }
+    let g = play(23, 2, 9, 0)
+    assert !is_cleared(g) && g.done > 100 && stars(g) == 0
+}
+
+test "a train sent the wrong way comes back in the same colour" {
+    let g = new_game(0, 0, 3)
+    let _ = step(mut g, 0.4)
+    let target = g.trains[0].target
+    g.on[1] = target ^ 1
+    while g.again == NONE { let _ = step(mut g, 0.05) }
+    assert g.again == target && g.done == 0 && g.mistakes == 1
+    while g.again != NONE { let _ = step(mut g, 0.05) }
+    let seen = false
+    for i in 0..MAX_TRAINS { if g.trains[i].id == 2 { seen = g.trains[i].target == target } }
+    assert seen
+}
+
+test "easy leaves at least nine seconds before the first choice" {
+    for level in 0..LEVELS {
+        let g = new_game(level, 0, 1)
+        assert (g.nodes[1].a - 3.0) * 10.0 / pace_of(0).speed > 9.0
+    }
+    assert pace_of(0).speed < pace_of(1).speed && pace_of(1).speed < pace_of(2).speed
+}
+
+test "resizing keeps a train's place" {
+    let g = new_game(0, 0, 1)
+    set_length(mut g, 1, 400.0)
+    let _ = step(mut g, 0.4)
+    g.trains[0].along = 100.0
+    set_length(mut g, 1, 200.0)
+    assert g.trains[0].along == 50.0
+}
+
+test "only the way the arrows point is lit" {
+    let g = new_game(0, 0, 1)
+    g.on[1] = 0
+    assert is_lit(g, 1) && is_lit(g, 2) && !is_lit(g, 3)
+    assert flip(mut g, 1)
+    assert is_lit(g, 3) && !is_lit(g, 2)
+    assert !flip(mut g, 2) && !flip(mut g, 0) && !flip(mut g, 50)
+}
+
+test "carrying on never finishes a level by itself" {
+    let g = new_game(0, 0, 1)
+    set_progress(mut g, 50, 2)
+    assert g.done == 4 && g.mistakes == 2 && !is_cleared(g)
+}

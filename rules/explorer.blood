@@ -1,0 +1,117 @@
+/// The 3D explorer, Drive the train: how fast the train wants to go, where it waits, what is in the way
+/// between two lands, and what finding something is worth.
+/// explorer.js does the same sums itself while it draws. This is the checked reference: the two are compared step by step.
+/// Delete this file, explorer_tests.blood, explorer.js and addons/85-explorer.js to remove it.
+namespace yard
+
+pub const WORLD_LANDS: u64 = 11
+pub const WORLD_LINKS: u64 = 14
+pub const WORLD_PLACES: u64 = 22
+
+/// What a danger needs: tap it three times, blow the whistle, or go fast.
+pub const TAP_IT: u64 = 1
+pub const WHISTLE: u64 = 2
+pub const OUTRUN: u64 = 3
+
+/// A way between two lands, and what may be on it.
+@derive(Copy)
+pub struct Link { from: u64, to: u64, danger: u64 }
+
+pub fn world_link(i: u64) -> Link {
+    match i {
+        0 => Link { from: 0, to: 6, danger: TAP_IT },
+        1 => Link { from: 0, to: 1, danger: WHISTLE },
+        2 => Link { from: 0, to: 10, danger: TAP_IT },
+        3 => Link { from: 0, to: 7, danger: WHISTLE },
+        4 => Link { from: 1, to: 9, danger: WHISTLE },
+        5 => Link { from: 1, to: 2, danger: TAP_IT },
+        6 => Link { from: 2, to: 4, danger: OUTRUN },
+        7 => Link { from: 4, to: 5, danger: WHISTLE },
+        8 => Link { from: 10, to: 5, danger: TAP_IT },
+        9 => Link { from: 7, to: 3, danger: OUTRUN },
+        10 => Link { from: 3, to: 5, danger: TAP_IT },
+        11 => Link { from: 6, to: 8, danger: OUTRUN },
+        12 => Link { from: 8, to: 3, danger: TAP_IT },
+        _ => Link { from: 10, to: 2, danger: TAP_IT },
+    }
+}
+
+/// What the train knows as it goes. A distance below 0 means there is no such thing ahead.
+pub struct Ahead {
+    go: bool
+    fast: bool
+    pushed: bool
+    /// The engine upgrade from the workshop, 0 to 1.
+    engine: f64
+    /// To a fork where nobody has chosen yet.
+    fork: f64
+    /// To the end of a dead end.
+    dead: f64
+    /// Near a place, and whether it is still to be found.
+    place: bool
+    found: bool
+    /// To something that is waiting to be tapped away.
+    block: f64
+}
+
+fn least(a: f64, b: f64) -> f64 { if a < b { a } else { b } }
+fn most(a: f64, b: f64) -> f64 { if a > b { a } else { b } }
+
+/// The speed the train wants. It slows down by itself for a fork, a dead end, a place, and anything in the way.
+pub fn world_want(a: Ahead) -> f64 {
+    let want: f64 = if a.pushed { 24.0 } else if !a.go { 0.0 } else if a.fast { 19.0 + 4.0 * a.engine } else { 11.0 + 4.0 * a.engine }
+    if a.fork >= 0.0 && a.fork < 34.0 { want = least(want, most(0.0, (a.fork - 1.5) * 0.55)) }
+    if a.dead >= 0.0 { want = least(want, most(1.2, a.dead * 0.5)) }
+    if a.place { want = least(want, if a.found { 12.0 } else { 7.5 }) }
+    if a.block > 13.0 { want = least(9.0, 1.0 + (a.block - 13.0) * 0.5) }
+    want
+}
+
+/// The speed a moment later. It brakes harder than it speeds up.
+pub fn world_speed(v: f64, want: f64, dt: f64) -> f64 {
+    let next: f64 = if want >= v { least(want, v + 7.0 * dt) } else { most(want, v - 13.0 * dt) }
+    if next < 0.02 && want == 0.0 { 0.0 } else { next }
+}
+
+/// How near a star must be to be picked up. The magnet upgrade, 0 to 1, reaches further.
+pub fn world_reach(magnet: f64) -> f64 { 3.0 + 7.0 * magnet }
+/// How fast a bump throws the train back, and for how many seconds. The springs upgrade, 0 to 1, softens it.
+pub fn world_bump_speed(springs: f64) -> f64 { 7.0 - 4.5 * springs }
+pub fn world_bump_time(springs: f64) -> f64 { 0.9 - 0.45 * springs }
+
+/// Extra stars for getting past a danger: 5 without a bump, 2 after one. So never none.
+pub fn world_danger_stars(bumped: bool) -> u64 { if bumped { 2 } else { 5 } }
+/// Extra stars for a place or a friend.
+pub fn world_find_stars() -> u64 { 10 }
+
+/// Which of a fork's ways is further left, for a train going (x, z) and two ways (ax, az) and (bx, bz) out of it.
+/// The side is worked out without angles: a way's place on a square round the fork goes up as it turns.
+pub fn world_left_first(x: f64, z: f64, ax: f64, az: f64, bx: f64, bz: f64) -> bool {
+    round_square(x * az - z * ax, x * ax + z * az) < round_square(x * bz - z * bx, x * bx + z * bz)
+}
+fn round_square(side: f64, on: f64) -> f64 {
+    let s: f64 = if side < 0.0 { 0.0 - side } else { side }
+    let o: f64 = if on < 0.0 { 0.0 - on } else { on }
+    if s + o == 0.0 { return 0.0 }
+    let turn = 1.0 - on / (s + o)
+    if side < 0.0 { 0.0 - turn } else { turn }
+}
+
+// ---- What the page may call ----
+@export("yard_world_want")
+pub fn x_world_want(go: u32, fast: u32, pushed: u32, engine: f64, fork: f64, dead: f64, place: u32, found: u32, block: f64) -> f64 {
+    world_want(Ahead { go: go != 0, fast: fast != 0, pushed: pushed != 0, engine: engine, fork: fork, dead: dead, place: place != 0, found: found != 0, block: block })
+}
+@export("yard_world_speed") pub fn x_world_speed(v: f64, want: f64, dt: f64) -> f64 { world_speed(v, want, dt) }
+@export("yard_world_reach") pub fn x_world_reach(magnet: f64) -> f64 { world_reach(magnet) }
+@export("yard_world_bump") pub fn x_world_bump(springs: f64) -> f64 { world_bump_speed(springs) }
+@export("yard_world_bump_time") pub fn x_world_bump_time(springs: f64) -> f64 { world_bump_time(springs) }
+@export("yard_world_link") pub fn x_world_link(i: u32) -> u32 {
+    let l = world_link(i.to_u64())
+    (l.from * 10000 + l.to * 100 + l.danger).to_u32()
+}
+@export("yard_world_stars") pub fn x_world_stars(what: u32) -> u32 {
+    if what == 2 { world_find_stars().to_u32() } else { world_danger_stars(what == 1).to_u32() }
+}
+@export("yard_world_left")
+pub fn x_world_left(x: f64, z: f64, ax: f64, az: f64, bx: f64, bz: f64) -> u32 { if world_left_first(x, z, ax, az, bx, bz) { 1 } else { 0 } }

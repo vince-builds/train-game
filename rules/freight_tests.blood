@@ -1,0 +1,30 @@
+namespace yard
+
+fn empty_freight() -> Freight {
+    Freight { rng: 0, round: 0, difficulty: 0, cars: 0, hooked: 0, slips: 0, order: [0; 5], dock: [0; 5], siding: [0; 5], loaded: [0; 5], coupled: [0; 5] }
+}
+
+test "every order can be filled, and never by just going left to right" {
+    let f = empty_freight()
+    for seed in 0..60u64 {
+        new_freight(mut f, seed % 6, seed % 3, seed)
+        assert f.cars >= 2 && f.cars <= 3 + seed % 3
+        let straight = true
+        for i in 0..f.cars { if f.order[i] != f.siding[i] { straight = false } }
+        assert !straight && !hook_car(mut f, 0)
+        for p in 0..f.cars { for c in 0..f.cars { if f.dock[p] == f.siding[c] { assert load_car(mut f, p, c) } } }
+        assert is_loaded(f)
+        for i in 0..f.cars { for c in 0..f.cars { if f.siding[c] == f.order[i] { assert hook_car(mut f, c) } } }
+        assert is_made_up(f)
+    }
+}
+
+test "a wrong try changes nothing, and help follows" {
+    let f = empty_freight()
+    new_freight(mut f, 0, 0, 8)
+    let wrong: u64 = if f.dock[0] == f.siding[0] { 1 } else { 0 }
+    assert !needs_pointing(f)
+    assert !load_car(mut f, 0, wrong) && f.loaded[wrong] == 0
+    assert needs_pointing(f)
+    assert load_car(mut f, 0, 1 - wrong) && !needs_pointing(f)
+}

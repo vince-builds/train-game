@@ -1,0 +1,4 @@
+/* Tidy-up: buttons that were small for a six-year-old's finger are bigger, and so is the smallest writing.
+   To remove for good: delete this file, then build. */
+plus.css('.t-big #acts button{min-height:48px}.t-big #bench2 #tools button{font-size:16px}.t-big #thanks a{display:inline-block;padding:10px 4px}@media(max-width:640px){.t-big #bench2 #tools button{font-size:15px}.t-big #lens button{width:54px;height:54px}.t-big #faces{grid-template-columns:repeat(5,minmax(0,1fr))}.t-big #faces button{min-height:56px}.t-big #jobcard{max-width:calc(100% - 200px)}.t-big #wrecks button{width:92px;height:62px}}@media(max-height:520px){.t-big #tools button{font-size:15px}}');
+plus.add({id:'big',tidy:true,name:'Bigger buttons',about:'Small buttons and small writing are bigger',set:on=>document.body.classList.toggle('t-big',on)});

@@ -1,0 +1,57 @@
+/// Ray's big railway in 3D, the one on the start page: how fast the train wants to go, where it waits, and its stars.
+/// railway.js does the same sums itself while it draws. This is the checked reference: the two are compared step by step.
+/// Delete this file, railway_tests.blood, railway.js and addons/86-big-railway.js to remove it.
+namespace yard
+
+/// What the train knows as it goes.
+pub struct Track {
+    go: bool
+    fast: bool
+    /// To the end of this piece of track.
+    gap: f64
+    /// More than one way on, and nobody has chosen.
+    asking: bool
+    /// The turntable is next, or the train is on it.
+    table_next: bool
+    on_table: bool
+    /// The turntable is still going round for a train in a hurry.
+    turning: bool
+    /// How steep it is: up is above 0.
+    slope: f64
+}
+
+fn rail_least(a: f64, b: f64) -> f64 { if a < b { a } else { b } }
+
+/// The speed the train wants. It creeps up to a fork and waits there for as long as it takes.
+pub fn rail_want(t: Track) -> f64 {
+    let want: f64 = if !t.go { 0.0 } else if t.fast { 17.0 } else { 9.5 }
+    let near: f64 = if t.gap > 1.0 { (t.gap - 1.0) * 0.6 } else { 0.0 }
+    if t.asking && t.gap < 26.0 { want = rail_least(want, near) }
+    if t.table_next && t.gap < 14.0 { want = rail_least(want, if t.turning { near } else { 6.5 }) }
+    if t.on_table { want = rail_least(want, 6.5) }
+    let steep: f64 = if t.slope > 0.3 { 0.3 } else if t.slope < -0.3 { -0.3 } else { t.slope }
+    want * (1.0 - steep * 0.9)
+}
+
+/// The speed a moment later. It brakes harder than it speeds up.
+pub fn rail_speed(v: f64, want: f64, dt: f64) -> f64 {
+    let up: f64 = v + 5.0 * dt
+    let down: f64 = v - 12.0 * dt
+    let next: f64 = if want >= v { rail_least(want, up) } else if want > down { want } else { down }
+    if next < 0.02 && want == 0.0 { 0.0 } else { next }
+}
+
+/// Is a star near enough to be picked up? Stars hang over the track.
+pub fn rail_star(dx: f64, dy: f64, dz: f64) -> bool {
+    let up = dy - 2.4
+    dx * dx + dz * dz < 7.0 && up < 2.5 && up > -2.5
+}
+/// With every star picked up, they all come back for another round. Nothing is ever taken away before that.
+pub fn rail_round_done(got: u64, all: u64) -> bool { all > 0 && got >= all }
+
+// ---- What the page may call ----
+@export("yard_rail_want")
+pub fn x_rail_want(go: u32, fast: u32, gap: f64, asking: u32, table_next: u32, on_table: u32, turning: u32, slope: f64) -> f64 {
+    rail_want(Track { go: go != 0, fast: fast != 0, gap: gap, asking: asking != 0, table_next: table_next != 0, on_table: on_table != 0, turning: turning != 0, slope: slope })
+}
+@export("yard_rail_speed") pub fn x_rail_speed(v: f64, want: f64, dt: f64) -> f64 { rail_speed(v, want, dt) }
