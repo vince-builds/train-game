@@ -20,7 +20,7 @@
   const me=()=>!over,api={load:()=>JSON.parse(JSON.stringify(g.get())),save:o=>{g.put(o);save()},
    // Only lines with a recording are spoken. No words means: be quiet.
    talk:t=>{if(!me())return;if(plus.narrator?.pieces(t))talk(t);else plus.narrator?.say('')},
-   knock:plus.knock,clunk:plus.clunk,good:plus.good,hooray:plus.hooray,strike:plus.strike,air:plus.air,chuff,toot,brakes,prize:plus.prize,meet,calm:calm.matches,
+   knock:plus.knock,clunk:plus.clunk,good:plus.good,hooray:plus.hooray,strike:plus.strike,air:plus.air,chuff,toot,kind:look[mine].kind,brakes,prize:plus.prize,meet,calm:calm.matches,
    done:()=>end(),home:()=>{end();plus.screens2.menu()}};
   fetch2(k).then(()=>{if(over)return;document.body.append(host);const w=window[g.part];if(!w.open(host,api)){end(`${g.name} can't open on this tablet.`);return}const s=document.createElement('style');s.textContent=LOOK;w.now.root.append(s);wait.remove();w.now.root.querySelector('#back')?.focus({preventScroll:true})}).catch(e=>{console.warn(e);end(`${g.name} is not here just now. Try again soon!`)});
  }

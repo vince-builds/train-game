@@ -67,7 +67,7 @@
   Y.cars[i].slot=k;Y.moving=i;plus.air('lowpass',300,.8,.12,.1,.7,.3);marks();
  }
  function bar(){document.body.classList.toggle('notelow',Y.phase==='load'||Y.phase==='hook');$('fy-bar').innerHTML=Y.phase==='ready'?'<button data-tap="off" class="yes hint">Go!</button>':Y.phase==='done'?'<button data-tap="enough">All done</button><button data-tap="next" class="yes">Next train</button>':''}
- function setOff2(){if(Y.phase!=='ready')return;Y.phase='off';Y.t=0;toot(look[mine].horn);bar()}
+ function setOff2(){if(Y.phase!=='ready')return;Y.phase='off';Y.t=0;hoot(look[mine]);bar()}
  function move(dt){
   const fast=calm.matches?1e6:1;
   if(Y.jobs.length){
@@ -83,8 +83,8 @@
    const c=Y.cars[Y.moving],to=home3(c.slot),d=Math.hypot(to.x-c.x,to.y-c.y),step=430*dt*fast;if(d<=step){Object.assign(c,to);const last=R.yard_freight_done(mem2);Y.moving=undefined;plus.clunk();plus.strike(523+hooked()*90,.05,.5,.1,'wood');Y.phase=last?'ready':'hook';paint();if(last)say('Just like the picture! Press Go!');else talk('Now the next one!')}else{c.x+=(to.x-c.x)/d*step;c.y+=(to.y-c.y)/d*step;place3()}return;
   }
   if(Y.phase==='off'){
-   Y.t+=dt;$('fy-train').classList.add('run');$('fy-cars').classList.add('run');Y.v=Math.min(420,(Y.v||0)+120*dt);Y.out+=Y.v*dt;const b=Y.out/46|0;if(b!==Y.beat){Y.beat=b;chuff(b)}
-   if((puff-=dt)<=0){puff=.4;const l=long();if(!calm.matches)steam(l.x+40*l.z-Y.out,F.up-140*l.z,look[mine].steam,$('fy-fx'))}place3();
+   Y.t+=dt;$('fy-train').classList.add('run');$('fy-cars').classList.add('run');Y.v=Math.min(420,(Y.v||0)+120*dt);Y.out+=Y.v*dt;const b=Y.out/46|0;if(b!==Y.beat){Y.beat=b;roll(b,look[mine])}
+   if((puff-=dt)<=0){puff=.4;const l=long();if(!calm.matches)steam(l.x+40*l.z-Y.out,F.up-140*l.z,smokes(look[mine]),$('fy-fx'))}place3();
    if(Y.out>F.W+300){Y.phase='done';plus.prize(Y.n>3?2:1);plus.hooray();const q=$('fy-fx');q.innerHTML=`<g transform="translate(${F.W/2} ${F.up+30})"><rect x="-190" y="-60" width="380" height="104" rx="26" fill="#fff" stroke="${INK}" stroke-width="4"/><text y="-28" style="font-size:32px" fill="${INK}">Great job!</text><g transform="translate(-36 14)scale(1.7)">${COG}</g><text x="26" y="16" style="font-size:30px" fill="${INK}">+ ${Y.n>3?2:1}</text></g>`;plus.party(q,F.W/2,F.up-40,170);say(`Great job! You won ${Y.n>3?'2 gears':'a gear'}!`);bar();$('fy-bar').lastChild.focus({preventScroll:true})}
   }
  }

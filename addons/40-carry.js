@@ -38,14 +38,16 @@ plus.css(`#carry h4{margin:18px 0 2px;font-size:20px}#carry p{margin:0 0 8px}#ca
   o.won=[0,1,2,3].map(i=>top(a.won?.[i],b.won?.[i]));o.met=top(a.met,b.met);o.scores={};for(const g of['abc','num','two'])o.scores[g]=Array.from({length:6},(_,i)=>Math.max(a.scores?.[g]?.[i]||0,b.scores?.[g]?.[i]||0));
   o.best=Math.max(a.best||0,b.best||0);o.gears=Math.max(a.gears||0,b.gears||0);o.boosts=COL.map((_,i)=>[0,1,2].map(j=>Math.max(a.boosts?.[i]?.[j]||0,b.boosts?.[i]?.[j]||0)));
   o.puzzles={stars:top(a.puzzles?.stars,b.puzzles?.stars)};o.rescue=top(a.rescue,b.rescue);o.explorer={bonus:Math.max(a.explorer?.bonus||0,b.explorer?.bonus||0)};for(const g of['places','friends','happy','lands','seen','edges','stars'])o.explorer[g]=top(a.explorer?.[g],b.explorer?.[g]);o.explorer.off={...a.explorer?.off};for(const i in b.explorer?.off||{})if(!a.explorer?.friends?.[i])o.explorer.off[i]=b.explorer.off[i];o.railway={rounds:Math.max(a.railway?.rounds||0,b.railway?.rounds||0),got:top(a.railway?.got,b.railway?.got)};
-  o.look=COL.map((_,i)=>{const mine2={...PLAIN(i),...a.look?.[i]},new2={...PLAIN(i),...b.look?.[i]},plain=Object.keys(MOST).every(k=>new2[k]===PLAIN(i)[k]);return{...(plain?mine2:new2),name:new2.name||mine2.name||''}});
+  o.look=COL.map((_,i)=>{const full=l=>({...PLAIN(i),...(l&&l.kind===undefined&&dressed(l,i)?{kind:0}:{}),...l}),mine2=full(a.look?.[i]),new2=full(b.look?.[i]),plain=Object.keys(MOST).every(k=>new2[k]===PLAIN(i)[k]);return{...(plain?mine2:new2),name:new2.name||mine2.name||''}});
   const have=tracks(a).map(built),list=Array.from({length:SHEDS},(_,i)=>a.lands?.[i]||null);
   for(const t of tracks(b)){if(have.includes(built(t)))continue;const i=list.findIndex(bare);if(i<0)left++;else list[i]=t}
   o.lands=list;
   // The new railways the same way: every one that is not there already goes into an empty place.
   const mine7=a.rugs?.slots||[],flat7=r=>JSON.stringify([r.lines,r.toys,r.water||[]]),got7=mine7.filter(Boolean).map(flat7),new7=Array.from({length:12},(_,i)=>mine7[i]||null);
   for(const r of drawn(b)){if(got7.includes(flat7(r)))continue;const i=new7.indexOf(null);if(i<0)left++;else new7[i]=r}
-  o.rugs={at:a.rugs?.at||0,slots:new7,moved:[...new Set([...a.rugs?.moved||[],...b.rugs?.moved||[]])]};return{o,left};
+  o.rugs={at:a.rugs?.at||0,slots:new7,moved:[...new Set([...a.rugs?.moved||[],...b.rugs?.moved||[]])]};
+  // Levels: the furthest and the most stars. The rugs come from whichever got further.
+  {const p=a.rugs?.lev,q=b.rugs?.lev;if(p||q){const far=!p||q&&q.open>p.open?q:p;o.rugs.lev={...far,open:Math.max(p?.open||0,q?.open||0),stars:Array.from({length:Math.max(p?.stars?.length||0,q?.stars?.length||0)},(_,i)=>Math.max(p?.stars?.[i]||0,q?.stars?.[i]||0))}}}return{o,left};
  }
  function think(d){
   save();const list=JSON.parse(JSON.stringify(players)),notes=[];let left=0,fresh=0;

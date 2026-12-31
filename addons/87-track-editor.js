@@ -7,7 +7,7 @@
  const old7=build,copy7=b=>JSON.parse(JSON.stringify(b));
  const edit=plus.opener({id:'b',file:'builder.js',name:'RayBuilder',words:'Getting the rug ready',old:()=>old7(),gone:()=>old7(),
   more:(end,over)=>({
-   cry:i=>ZOO[i]&&cry(ZOO[i][0]),meet,prize:plus.prize,air:plus.air,load:()=>copy7(rugs),save:o=>{if(over())return;rugs=readRugs(o);save()},
+   chuff,diesel,electric,horn:(k,c)=>hoot({...look[c]||look[mine],kind:k}),cry:i=>ZOO[i]&&cry(ZOO[i][0]),meet,prize:plus.prize,air:plus.air,load:()=>copy7(rugs),save:o=>{if(over())return;rugs=readRugs(o);save()},
    old:lands.map((b,i)=>{const k=keepLand(b);return bare(k)?null:{...copy7(k),name:`Railway ${i+1}`}}).filter(Boolean),
    // Ray's own first.
    ready:READY.map((q,i)=>({...copy7(readyLand(i)),name:q.n})).sort((a,b)=>/^Ray/.test(b.name)-/^Ray/.test(a.name))})});

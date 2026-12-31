@@ -22,7 +22,7 @@
    // Only lines with a recording are spoken. No words means: be quiet.
    talk:t=>{if(over)return;if(plus.narrator?.pieces(t))talk(t);else plus.narrator?.say('')},
    // The whistle is the one this train has from the workshop.
-   toot:()=>toot(look[mine].horn),knock:plus.knock,clunk:plus.clunk,good:plus.good,hooray:plus.hooray,strike:plus.strike,air:plus.air,chuff,brakes,cry,prize:plus.prize,meet,
+   toot:()=>hoot(look[mine]),knock:plus.knock,clunk:plus.clunk,good:plus.good,hooray:plus.hooray,strike:plus.strike,air:plus.air,chuff:b=>roll(b,look[mine]),kind:look[mine].kind,kinds:look.map(s=>s.kind),brakes,cry,prize:plus.prize,meet,
    calm:calm.matches,color:PAINT[mine],
    // This train's upgrades from the workshop, each from 0 to 1. Three levels is the most.
    up:{engine:boosts[mine][0]/3,magnet:boosts[mine][1]/3,springs:boosts[mine][2]/3},done:why=>why==='no3d'?old():end(),home:()=>{end();plus.screens2.menu()}};

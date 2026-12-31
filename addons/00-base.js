@@ -63,14 +63,28 @@ const SIDE_ST=`stroke="${INK}" stroke-width="3.500" stroke-linejoin="round"`;
 plus.wheels=(xs,r=15)=>xs.map(x=>`<g transform="translate(${x} ${-r})"><g class="hub"><circle r="${r}" fill="#33373d" stroke="${INK}" stroke-width="3"/><circle r="${r*.5}" fill="#9aa1a8"/><path d="M0 ${-r*.8}V${r*.8}M${-r*.8} 0H${r*.8}" stroke="#d5dade" stroke-width="3"/></g></g>`).join('');
 // An engine, 190 long. flip: facing left, with its letter still the right way round.
 plus.engine=(i,flip=false)=>{
- const[l,c,k]=COL[i],s=look[i],t=TRIM[s.trim];
- return`<g transform="${flip?'scale(-1 1)':''}"><rect x="-92" y="-40" width="178" height="13" rx="3" fill="#2b2e33" ${SIDE_ST}/><path d="M82 -38L104 -6H80Z" fill="${t}" ${SIDE_ST}/>
- <path d="M56 -96L51 -128H79L74 -96Z" fill="#33373d" ${SIDE_ST}/><rect x="46" y="-136" width="38" height="11" rx="4" fill="${t}" ${SIDE_ST}/><path d="M6 -92Q6 -112 20 -112T34 -92Z" fill="${s.trim?t:'#e2b548'}" ${SIDE_ST}/>
+ if(look[i].kind>1)return plus.engineK(i,flip,look[i].kind);
+ const[l,c,k]=COL[i],s=look[i],t=TRIM[s.trim],west=s.kind===1;
+ return`<g transform="${flip?'scale(-1 1)':''}"><rect x="-92" y="-40" width="178" height="13" rx="3" fill="#2b2e33" ${SIDE_ST}/><path d="M82 -38L104 -6H80Z" fill="${west?'#d3203a':t}" ${SIDE_ST}/>
+ <path d="M56 -96L51 -128H79L74 -96Z" fill="#33373d" ${SIDE_ST}/>${west?`<path d="M57 -112L44 -136Q65 -148 86 -136L73 -112Z" fill="#33373d" ${SIDE_ST}/><path d="M45 -134H85" stroke="${t}" stroke-width="6" stroke-linecap="round"/>`:`<rect x="46" y="-136" width="38" height="11" rx="4" fill="${t}" ${SIDE_ST}/>`}<path d="M6 -92Q6 -112 20 -112T34 -92Z" fill="${s.trim?t:'#e2b548'}" ${SIDE_ST}/>
  <rect x="-22" y="-94" width="76" height="54" fill="${c}" ${SIDE_ST}/><rect x="-22" y="-94" width="76" height="54" fill="url(#tube)"/><rect x="0" y="-94" width="6" height="54" fill="${t}"/><rect x="36" y="-94" width="6" height="54" fill="${t}"/>
  <rect x="50" y="-98" width="36" height="60" rx="7" fill="#33373d" ${SIDE_ST}/><circle cx="92" cy="-80" r="8" fill="#fff6c9" ${SIDE_ST}/>
- <path d="M-90 -40V-118H-20V-40Z" fill="${c}" ${SIDE_ST}/><path d="M-100 -114Q-55 -136 -10 -114V-108H-100Z" fill="#2b2e33" ${SIDE_ST}/><rect x="-76" y="-104" width="42" height="24" rx="4" fill="#bfe6f5" ${SIDE_ST}/>
+ <path d="M-90 -40V-118H-20V-40Z" fill="${west?'#a5623c':c}" ${SIDE_ST}/><path d="M-100 -114Q-55 -136 -10 -114V-108H-100Z" fill="#2b2e33" ${SIDE_ST}/><rect x="-76" y="-104" width="42" height="24" rx="4" fill="#bfe6f5" ${SIDE_ST}/>
  <circle cx="-55" cy="-59" r="16" fill="${c}" stroke="${k}" stroke-width="3"/><g transform="translate(-55 -58)${flip?'scale(-1 1)':''}"><text style="font-size:24px" fill="${k}">${l}</text></g>
  ${plus.wheels([-66,-22,22],20)}${plus.wheels([64],13)}</g>`};
+// The body of every other kind of train from the side: above the frame, from x -92 to 86 and y -114 to -40.
+plus.body=(n,c,t)=>{
+ const st=`stroke="${INK}" stroke-width="3.500" stroke-linejoin="round"`,R2=(x,y,w,h,f,r=4,o=st)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${o}/>`,no='',p=c==='#ffffff'?'#d3203a':c,sky='#bfe6f5',grid=(xs,y=-88,h=34,w=8)=>xs.map(x=>R2(x,y,w,h,'#2b2e33',2,no)).join(''),panes=(xs,y,w,h,f=sky)=>xs.map(x=>R2(x,y,w,h,f,4,`stroke="${INK}" stroke-width="2.500"`)).join('');
+ return{2:()=>R2(-90,-98,92,58,c)+R2(-90,-66,92,7,t,0,no)+grid([-24,-12])+R2(38,-90,46,50,c,9)+R2(40,-66,43,7,t,0,no)+R2(0,-112,42,72,c)+R2(-6,-118,52,10,'#2b2e33',5)+panes([20],-102,17,24)+R2(-70,-108,14,11,'#2b2e33',2)+R2(-46,-108,14,11,'#2b2e33',2),
+ 3:()=>`<path d="M-90 -40V-104Q-90 -112 -80 -112H30Q60 -110 76 -80Q88 -72 88 -40Z" fill="${c}" ${st}/><path d="M-88 -62H86" stroke="${t}" stroke-width="7"/><path d="M34 -102Q54 -100 66 -80H34Z" fill="${sky}" ${st}/>`+panes([-34,-10,14],-100,16,22)+R2(-72,-119,60,9,'#d7dde2',4),
+ 4:()=>`<path d="M-90 -40V-96Q-90 -106 -78 -106H8Q48 -104 98 -56Q104 -44 90 -40Z" fill="#f7f9fb" ${st}/><path d="M-88 -58H97Q104 -46 90 -42H-88Z" fill="${p}"/><path d="M26 -96Q48 -88 62 -76H26Z" fill="#25445c" ${st}/>`+panes([-36,-18,0],-94,11,16,'#25445c')+`<path d="M78 -66L90 -58" stroke="#ffe58a" stroke-width="6" stroke-linecap="round"/>`,
+ 5:()=>R2(-90,-108,176,68,c,8)+R2(-88,-66,172,8,t,0,no)+panes([56],-100,24,26)+grid([-22,-6,10,26],-100,28,9)+R2(-84,-115,150,9,'#d7dde2',4)+`<path d="M-6 -114L18 -128L-6 -142M-22 -142H14" fill="none" stroke="#3a3f46" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"/>`,
+ 6:()=>R2(-90,-114,178,74,CREAM2,14)+`<path d="M-90 -40V-74H88V-52Q88 -40 76 -40Z" fill="${c}" ${st}/><path d="M-88 -72H86" stroke="${t}" stroke-width="5"/>`+panes([-34,-8,18,44],-104,20,26)+R2(66,-104,16,26,sky,6)+R2(-86,-121,166,10,c,5)+`<path d="M0 -120L-52 -142" stroke="#3a3f46" stroke-width="4.500" stroke-linecap="round"/><circle cx="-52" cy="-142" r="5" fill="#e2b548"/>`,
+ 7:()=>R2(-90,-114,178,74,STEEL,6)+[-108,-52,-46].map(y=>R2(-88,y,174,2.5,'#8b959e',0,no)).join('')+R2(-88,-68,174,10,p,0,no)+panes([-12,62],-102,20,26,'#25445c')+[-34,20].map(x=>R2(x,-104,18,62,'#e9edf0',2,`stroke="${INK}" stroke-width="2.500"`)+R2(x+4,-98,10,22,'#25445c',2,no)).join(''),
+ 8:()=>R2(-20,-86,104,46,c,9)+grid([10,24,38],-78,26,8)+R2(-90,-116,72,76,c)+R2(-98,-122,88,11,'#2b2e33',5)+R2(-18,-60,100,6,t,0,no)+R2(56,-106,11,22,'#33373d',2)+`<circle cx="-54" cy="-128" r="7" fill="#ff9d2e" ${st}/>`+panes([-42],-106,18,26),
+ 9:()=>R2(-90,-102,96,62,c)+R2(-88,-66,92,7,t,0,no)+grid([-24,-12],-92)+R2(2,-114,48,74,'#f7f9fb')+R2(-4,-120,60,10,c,5)+panes([22],-104,22,26)+`<path d="M52 -84Q66 -40 108 -8H62L50 -40Z" fill="#ffb02e" ${st}/><path d="M62 -58Q72 -36 92 -18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>`}[n]()};
+plus.engineK=(i,flip,n)=>{const[l,c,k]=COL[i],s=look[i],t=TRIM[s.trim];
+ return`<g transform="${flip?'scale(-1 1)':''}"><rect x="-92" y="-42" width="178" height="15" rx="3" fill="#2b2e33" ${SIDE_ST}/>${plus.body(n,c,t)}<circle cx="-60" cy="-76" r="17" fill="${c}" stroke="${k}" stroke-width="3"/><g transform="translate(-60 -75)${flip?'scale(-1 1)':''}"><text style="font-size:24px" fill="${k}">${l}</text></g>${n===4||n===9?'':`<circle cx="87" cy="-54" r="6.500" fill="#fff6c9" ${SIDE_ST}/>`}${plus.wheels([-70,-38,34,64],14)}</g>`};
 // What a car can carry, in the order of the workshop's loads.
 plus.CARGO=['Coal','Logs','Presents','Ducks','Sweets','Gold','Pumpkins','Teddies'];
 plus.load=(i,z=1)=>`<g transform="scale(${z})">${LOADS[i]}</g>`;
