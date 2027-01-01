@@ -12,10 +12,10 @@
  let on=true;try{on=localStorage.getItem(KEY)!=='off'}catch{}
  let gate=null,gain=null,el=null,list='',want='',since=0,k='',until=0,low=0,bad=0,fade=0,busy=0;const turn={},left={},now=()=>performance.now()/1000;
  // Which game is open, or '' for the menus and maps, which have their own.
- const roots=()=>[window.RayExplorer?.now,window.RayBuilder?.now,window.RayRailway?.now,window.RayGarage?.now,window.RayPuzzles?.now,window.RayRescue?.now].map(w=>w&&(w.root||w.host?.shadowRoot)).filter(Boolean);
+ const roots=()=>[window.RayExplorer?.now,window.RayBuilder?.now,window.RayRailway?.now,window.RayGarage?.now,window.RayNight?.now,window.RayPuzzles?.now,window.RayRescue?.now].map(w=>w&&(w.root||w.host?.shadowRoot)).filter(Boolean);
  const place=()=>{
   if(plus.explorer?.now){const w=window.RayExplorer?.now;return w&&!plus.explorer.now.wait.isConnected?LANDS[w.X?.st?.land]||'sun':''}
-  const p=plus.part6?.();if(p)return p.wait.isConnected?'':{hostb:'rug',hostr:'rail',hostg:'work'}[p.host.id]||'rail';
+  const p=plus.part6?.();if(p)return p.wait.isConnected?'':{hostb:'rug',hostr:'rail',hostg:'work',hostn:'night'}[p.host.id]||'rail';
   const q=plus.parts?.now;if(q)return q.wait.isConnected?'':q.k==='puzzles'?'think':'work';
  
   const s=plus.now?.();return s?GAME[s.id]||'':'';

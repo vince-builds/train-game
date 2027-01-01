@@ -1,6 +1,6 @@
 /* Special trains to win, and trophies for the biggest things anybody can do in this game, each with a surprise show.
    The 3D pictures of the trains are in kinds.js (inside garage.js, explorer.js, railway.js and builder.js); the flat ones are beside the other trains in index.html.
-   What was won is kept in the save, in `bank.prize`: k10 to k16 are trains, t1 to t13 trophies. Once won, always won.
+   What was won is kept in the save, in `bank.prize`: k10 to k16 are trains, t1 to t13 trophies (t14 is in 94-night.js). Once won, always won.
    Players from before this was here (`bank.old`) keep every train that was free then. New players win three of those back early.
    Needs 90-rewards.js, which hands the prizes over. */
 {
@@ -9,7 +9,7 @@
  const rw=plus.rewards,gold9=()=>rw.GAMES.filter(g=>Math.max(rw.badgeOf(g),bank.badge[g.id]||0)>2).length,mech9=()=>Object.values(bank.mech).reduce((a,n)=>a+n,0),tot=()=>rw.total();
  // id: [words, how many now, how many it takes]
  const TAKE={6:['Win 5 stars',tot,5],8:['Win 15 stars',tot,15],9:['Win 30 stars',tot,30],
-  10:['Buy Faster engine 3 times',()=>Math.max(...boosts.map(b=>b[0])),3],13:['Win 50 stars',tot,50],14:['Win 15 Mechanic stars',mech9,15],11:['Win 120 stars',tot,120],15:['Visit all 11 lands',()=>cnt3(expl.lands),11],12:['Win 6 gold stickers',gold9,6],16:['Win 12 gold stickers',gold9,12]};
+  10:['Buy Faster engine 3 times',()=>Math.max(...boosts.map(b=>b[0])),3],13:['Win 50 stars',tot,50],14:['Win 15 Mechanic stars',mech9,15],11:['Win 120 stars',tot,120],16:['Visit all 11 lands',()=>cnt3(expl.lands),11],12:['Win 6 gold stickers',gold9,6],15:['Win 12 gold stickers',gold9,12]};
  const has9=k=>!TAKE[k]||k<10&&bank.old||bank.prize['k'+k];
  kindOk=v=>!!has9(v);
  {const was=lockWords;lockWords=(p,v)=>p==='kind'&&TAKE[v]?TAKE[v][0]:was(p,v)}
@@ -36,13 +36,13 @@
  /* ---- handing them over: 90-rewards.js asks what is due ---- */
  const trainPic=k=>crop('-46 -22 92 44',engine(COL[mine],{...look[mine],kind:k,chimney:0,top:0,front:0}));
  plus.rewards.more=()=>{const out=[];for(const k in TAKE)if(!has9(+k)&&TAKE[k][1]()>=TAKE[k][2])out.push({k:'train',v:+k,id:'k'+k,n:KINDN[k],pic:()=>trainPic(+k),g:0});
-  TRO.forEach((t,i)=>{if(!bank.prize['t'+(i+1)]&&t.f()>=t.at)out.push({k:'cup',id:'t'+(i+1),n:t.n,pic:()=>cup(t,1),g:10,show:t.show})});return out};
+  TRO.forEach((t,i)=>{if(!t.secret&&!bank.prize['t'+(i+1)]&&t.f()>=t.at)out.push({k:'cup',id:'t'+(i+1),n:t.n,pic:()=>cup(t,1),g:10,show:t.show})});return out};
 
  /* ---- the third page of the sticker book ---- */
- plus.rewards.page=()=>`<div id="tro9"><h3>Trains to win</h3><div class="row3">${[6,8,9,10,13,14,11,15,12,16].filter(k=>k>9||!bank.old).map(k=>{const ok=has9(k);return`<button data-k9="${k}" class="${ok?'':'no9'}" aria-label="${KINDN[k]}. ${ok?'You have it':TAKE[k][0]}">${trainPic(k)}<b>${KINDN[k]}</b><small>${ok?'You have it!':TAKE[k][0]+'<br>'+far9(TAKE[k])}</small></button>`}).join('')}</div><h3>Trophies</h3><div class="row3">${TRO.map((t,i)=>{const ok=bank.prize['t'+(i+1)];return`<button data-u9="${i}" aria-label="${t.n}. ${ok?'Won. Tap for the show':t.w}">${cup(t,ok)}<b>${t.n}</b><small>${ok?'Tap for a surprise!':t.w+'<br>'+far9(['',t.f,t.at])}</small></button>`}).join('')}</div></div>`;
+ plus.rewards.page=()=>`<div id="tro9"><h3>Trains to win</h3><div class="row3">${[6,8,9,10,13,14,11,16,12,15].filter(k=>k>9||!bank.old).map(k=>{const ok=has9(k);return`<button data-k9="${k}" class="${ok?'':'no9'}" aria-label="${KINDN[k]}. ${ok?'You have it':TAKE[k][0]}">${trainPic(k)}<b>${KINDN[k]}</b><small>${ok?'You have it!':TAKE[k][0]+'<br>'+far9(TAKE[k])}</small></button>`}).join('')}</div><h3>Trophies</h3><div class="row3">${TRO.map((t,i)=>{const ok=bank.prize['t'+(i+1)];if(t.secret&&!ok)return`<button data-u9="${i}" aria-label="A secret trophy">${cup({a:`<text y="6.500" text-anchor="middle" font-size="19" font-weight="900" fill="${INK}">?</text>`})}<b>???</b><small>It is a secret!</small></button>`;return`<button data-u9="${i}" aria-label="${t.n}. ${ok?'Won. Tap for the show':t.w}">${cup(t,ok)}<b>${t.n}</b><small>${ok?'Tap for a surprise!':t.w+'<br>'+far9(['',t.f,t.at])}</small></button>`}).join('')}</div></div>`;
  plus.rewards.tap=e=>{const a=e.target.closest('[data-k9]'),b=e.target.closest('[data-u9]');if(!a&&!b)return false;wake();plus.knock();
   if(a){const k=+a.dataset.k9;if(has9(k)){look[mine].kind=k;save();plus.garage?plus.garage.open('dress','kind'):workshop()}else talk(`${TAKE[k][0]}!`)}
-  else{const i=+b.dataset.u9,t=TRO[i];if(bank.prize['t'+(i+1)])show9(t.show);else talk(`${t.w}!`)}return true};
+  else{const i=+b.dataset.u9,t=TRO[i];if(t.secret)bank.prize['t'+(i+1)]?t.go():talk(t.hint()||'It is a secret!');else if(bank.prize['t'+(i+1)])show9(t.show);else talk(`${t.w}!`)}return true};
 
  /* ---- the shows: a parade of every train, the animals, fireworks, or golden rain. A tap ends them. ---- */
  let show3=null;
@@ -67,7 +67,7 @@
   const end=()=>{if(!show3)return;show3=null;cancelAnimationFrame(raf);removeEventListener('resize',fit);host.remove();from?.focus?.({preventScroll:true})};
   show3={host,end,kind};host.onclick=end;host.focus({preventScroll:true});raf=requestAnimationFrame(step)}
  addEventListener('keydown',e=>{if(show3&&(e.key==='Escape')){e.stopImmediatePropagation();show3.end()}},true);
- plus.rewards.show=show9;plus.special={TAKE,TRO,has:has9,show:show9,get on(){return show3}};
+ plus.rewards.show=show9;plus.special={TAKE,TRO,cup,has:has9,show:show9,get on(){return show3}};
  // The star chip wears a crown once every trophy is won.
  {const was=plus.rewards.chip;plus.rewards.crown=()=>!!bank.prize.t12}
  plus.css(`#show9{position:fixed;inset:0;z-index:80;padding:0;border-radius:0;background:radial-gradient(circle at 50% 110%,#3c3f86,#12143a 75%);overflow:hidden;display:block}#show9:hover{background:radial-gradient(circle at 50% 110%,#3c3f86,#12143a 75%)}#show9 canvas{position:absolute;inset:0;width:100%;height:100%}#show9>div{position:absolute;left:0;bottom:12%;width:100%;height:0}#show9 .car9:not(.hop9){bottom:-10px}#show9>div:after{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:repeating-linear-gradient(90deg,#8a5a33 0 16px,transparent 16px 34px),linear-gradient(#c7ced5,#c7ced5) 0 0/100% 5px no-repeat}#show9.sky9>div:after{display:none}.car9{position:absolute;left:0;bottom:0;will-change:transform}.car9 svg{display:block;width:100%;height:auto;overflow:visible;stroke:none;fill:initial}.hop9 svg{animation:hop9 .6s var(--d) ease-in-out infinite}@keyframes hop9{50%{transform:translateY(-22%) rotate(5deg)}}@media(prefers-reduced-motion:reduce){.hop9 svg{animation:none}}

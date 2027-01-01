@@ -145,3 +145,11 @@ The game page needs the `pics` folder and the files `ride3d.js`, `explorer.js`, 
 - `junction-rays`: which of Ray's railways have been opened before.
 - `junction-whistles`: which hidden whistles have been found on this device.
 - `junction-before-code`: the save from just before a code was used, for the "Put back" button.
+
+On the evening of 1 January 2027 the Rocket and Crystal trains swapped places: the Rocket takes 12 gold stickers, the Crystal train takes visiting all 11 lands. Trains already won stay won.
+
+- **The Rocket flies.** With all six upgrades it has a Blast off! button in Explore the world, Ray's big railway and built tracks (`explorer.js`, `railway.js`, `builder.js`, `addons/93-special-trains.js`).
+- **One last surprise** for a player who has won everything (`addons/94-night.js`, `night.js`, and small changes in `addons/45-narrator.js`, `84-opener.js`, `85-explorer.js` and `95-game-music.js`).
+- **Fixed:** Explore the world did not open for a train that carried the animals on its last car.
+- 11 new recordings in `voice/michael`.
+- **Wooden track that looks real.** The wooden track in the 3D games now looks like real pieces with pegs and holes. To undo only this, put back `explorer.js`, `railway.js` and `builder.js` from before (that also takes the flying away).

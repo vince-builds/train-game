@@ -29,14 +29,17 @@
     talk:t=>{if(over)return;if(plus.narrator?.pieces(t))talk(t);else plus.narrator?.say('')},
     // The whistle is the one this train has from the workshop.
     toot:()=>hoot(look[mine]),knock:plus.knock,clunk:plus.clunk,hooray:plus.hooray,strike:plus.strike,chuff:b=>roll(b,look[mine]),kind:look[mine].kind,kinds:look.map(s=>s.kind),brakes,
-    calm:calm.matches,color:PAINT6[mine],mine,boosts:JSON.parse(JSON.stringify(boosts)),air:plus.air,locked:KINDN.map((_,i)=>i).filter(i=>!kindOk(i)),done:(why,no)=>why==='no3d'||no==='no3d'?flat6():end(),home:()=>{end();plus.screens2.menu()},...more(end,()=>over)};
+    calm:calm.matches,color:PAINT6[mine],mine,boosts:JSON.parse(JSON.stringify(boosts)),air:plus.air,locked:KINDN.map((_,i)=>i).filter(i=>!kindOk(i)),done:(why,no)=>why==='no3d'||no==='no3d'?flat6():end(),moon:{left:()=>moon6()},space:i=>{end();plus.moon?.go(i)},home:()=>{end();plus.screens2.menu()},...more(end,()=>over)};
    // Let the words be drawn first: making the 3D takes a moment.
    fetch6().then(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60+rest)))).then(()=>{
     if(over)return;document.body.append(host);if(!window[name].open(host,api)){can=false;flat6();return}
     ran=true;const s=document.createElement('style');s.textContent='#nav #home{order:-1}';window[name].now.host.shadowRoot.append(s);wait.remove();
    }).catch(e=>{console.warn(e);if(over)return;try{window[name]?.close()}catch{}end();gone(e)});
   };
-  return()=>open6(0);
+  // warm() fetches the file early.
+  const first6=()=>open6(0);first6.warm=()=>{fetch6().catch(()=>{})};return first6;
  };
+ // How many trophies are still to win before the last surprise. It is fetched early once there are none.
+ const moon6=plus.moonLeft=()=>{const n=plus.moon?plus.moon.left():99;if(!n)plus.moon.warm();return n};
  plus.part6=()=>now6;
 }

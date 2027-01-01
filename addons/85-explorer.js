@@ -26,7 +26,7 @@
    whistles:()=>plus.whistles?.far()||[],whistle:i=>plus.whistles?.takeFar(i),
    calm:calm.matches,color:PAINT[mine],
    // This train's upgrades from the workshop, each from 0 to 1. Three levels is the most.
-   ups:boosts[mine].slice(),look:JSON.parse(JSON.stringify(look[mine])),mine,sidePic:v=>SIDE9[v]?.[1]||'',up:{engine:boosts[mine][0]/3,magnet:boosts[mine][1]/3,springs:boosts[mine][2]/3},done:why=>why==='no3d'?old():end(),home:()=>{end();plus.screens2.menu()}};
+   ups:boosts[mine].slice(),look:JSON.parse(JSON.stringify(look[mine])),mine,sidePic:v=>SIDE9[v]?.[1]||'',up:{engine:boosts[mine][0]/3,magnet:boosts[mine][1]/3,springs:boosts[mine][2]/3},done:why=>why==='no3d'?old():end(),moon:{left:()=>plus.moonLeft()},space:()=>{end();plus.moon?.go()},home:()=>{end();plus.screens2.menu()}};
   // Let the words be drawn first: making the world takes a moment.
   fetch5().then(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)))).then(()=>{
    if(over)return;document.body.append(host);if(!window.RayExplorer.open(host,api)){none=true;old();return}
