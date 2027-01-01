@@ -151,7 +151,7 @@ article h3{padding:10px 16px 0;font-size:25px}
 @media(max-width:900px){#tabs{grid-template-columns:repeat(5,minmax(0,1fr))}#maps,#pages{grid-template-columns:repeat(2,minmax(0,1fr))}#games{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){#wrecks{top:84px}#wrecks button{width:80px;height:54px}#bay{height:230px}#tray button{width:82px;height:82px}#todo{font-size:20px}#jobs button{flex-direction:column;gap:0;font-size:16px}#jobs b{position:absolute;top:-6px;right:-4px}#jobs svg{height:40px}#ups button{font-size:16px}#ups small{font-size:14px}#purse{font-size:18px}#afters button{padding:0 18px;font-size:20px}#sides button,#sheds nav button{font-size:20px;min-height:50px}#score{top:auto;bottom:116px}#fork button{width:132px;font-size:17px}#fork svg{height:56px}#lens{right:8px;bottom:8px;gap:6px}#lens button{width:46px;height:46px;min-height:46px;border-width:3px;border-radius:14px}#lens svg{width:26px;height:26px}#crew{grid-template-columns:repeat(3,minmax(0,1fr))}#cols{grid-template-columns:minmax(0,1fr)}#who{font-size:18px}header span{display:none}header button{padding:0 12px}h1{font-size:25px}#name{font-size:20px;white-space:normal}#trip{flex:none;font-size:18px}header{gap:8px 10px}#rail{display:none}#note{font-size:17px;padding:6px 14px;white-space:normal;width:max-content;max-width:calc(100% - 24px);text-align:center;line-height:1.15}#swap{top:auto;bottom:116px}#maps,#pages{grid-template-columns:minmax(0,1fr)}#games{grid-template-columns:repeat(2,minmax(0,1fr))}#bench2{flex-direction:column;padding:8px}#tools{grid-template-columns:repeat(5,minmax(0,1fr))}#tools button{min-height:54px;font-size:13px}#tools svg{height:27px}#acts{grid-template-columns:repeat(2,minmax(0,1fr));width:auto}#sheds div{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#sheds svg{aspect-ratio:1}#shelves{gap:4px}#shelves button{font-size:15px;min-height:44px;padding:0}#bench2 #tools{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(58px,1fr);height:190px;padding:3px}#bench2 #tools button{font-size:13px}#acts button{font-size:16px}#levers{gap:8px}#levers button{min-height:80px}#top h2{font-size:30px}#diff{width:100%}#diff button{padding:0 6px}#top p{flex-basis:100%}#visit{font-size:21px;padding:6px 14px}#pick{gap:5px}#pick button{min-height:48px;font-size:22px}#tabs{grid-template-columns:repeat(3,minmax(0,1fr))}#tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px}#tiles button{min-height:96px;font-size:16px}#tiles svg{height:54px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
+.fire9{transform-origin:0 0;animation:fire9 .28s ease-in-out infinite alternate}@keyframes fire9{from{transform:scale(.72,1.06)}to{transform:scale(1.16,.92)}}.zap9{animation:zap9 .9s steps(1) infinite}@keyframes zap9{0%,60%{opacity:1}30%,80%{opacity:.25}}.twk9{animation:twk9 1.9s ease-in-out infinite}@keyframes twk9{0%,100%{transform:scale(.1)}50%{transform:scale(1)}}@media(prefers-reduced-motion:reduce){.fire9,.zap9,.twk9{animation:none}}</style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="tube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset=".3" stop-color="#fff" stop-opacity=".36"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
 <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
@@ -227,14 +227,14 @@ let lv=0,diff=0,G,tall=false,sound=true,vol=80,sfx=80,last=0,noteT=0,puff=0,audi
 // What one child has done, kept in this browser. won[difficulty][level] is stars, or trains for a forever stop.
 let won=[{},{},{},{}];
 // How each train is dressed: a choice number for every part in the workshop. All zeros, with its own whistle, is the plain train.
-const PLAIN=i=>({top:0,side:0,kind:KIND0[i]??0,front:0,trim:0,load:0,car:0,steam:0,horn:i,chimney:0,wheels:0,lights:0,name:''}),MOST={top:13,side:12,kind:10,front:8,trim:8,load:8,car:10,steam:8,horn:10,chimney:5,wheels:5,lights:5};
+const PLAIN=i=>({top:0,side:0,kind:KIND0[i]??0,front:0,trim:0,load:0,car:0,steam:0,horn:i,chimney:0,wheels:0,lights:0,name:''}),MOST={top:13,side:12,kind:17,front:8,trim:8,load:8,car:10,steam:8,horn:10,chimney:5,wheels:5,lights:5};
 let look=COL.map((_,i)=>PLAIN(i));
 const dress=k=>{if(Array.isArray(k))look.forEach((s,i)=>{for(const p in MOST){const v=k[i]?.[p];if(Number.isInteger(v)&&v>=0&&v<MOST[p])s[p]=v}if(typeof k[i]?.name==='string')s.name=k[i].name.slice(0,12);if(k[i]&&k[i].kind===undefined&&dressed(k[i],i))s.kind=0})},dressed=(l,i)=>!!l.name||Object.keys(MOST).some(p=>p!=='kind'&&l[p]!==undefined&&l[p]!==PLAIN(i)[p]);
 // Each player has a name, an animal, and everything they have done. take makes one the current player.
 let puzz={stars:{}},resq={points:0,done:0}; // Track puzzles: 1 to 3 stars for each "world-number". Rescue train: stars won, and calls answered.
 // The 3D explorer: what has been found. Each group is a list of numbers, with 1 for found. bonus is extra stars.
 let expl={};
-const readExplorer=k=>{const o={};for(const[g,n]of[['places',22],['friends',11],['happy',11],['lands',11],['seen',400],['edges',600],['stars',3000]]){const m={};for(const i in k?.[g]||{})if(/^\d{1,4}$/.test(i)&&+i<n&&k[g][i])m[+i]=1;if(Object.keys(m).length)o[g]=m}if(k?.bonus>0)o.bonus=Math.min(1e6,k.bonus|0);
+const readExplorer=k=>{const o={};for(const[g,n]of[['places',22],['friends',11],['happy',11],['lands',11],['seen',400],['edges',600],['stars',3000],['gold',33]]){const m={};for(const i in k?.[g]||{})if(/^\d{1,4}$/.test(i)&&+i<n&&k[g][i])m[+i]=1;if(Object.keys(m).length)o[g]=m}{const m={};for(let i=0;i<33;i++)if(k?.jobs?.[i]>0)m[i]=Math.min(99,k.jobs[i]|0);if(Object.keys(m).length)o.jobs=m}if(k?.bonus>0)o.bonus=Math.min(1e6,k.bonus|0);
  // off: friends who got off the train, each with the place where they are, plus 1. happy: friends who have been to the place they wished for; all is set once everyone has.
  for(const i in k?.off||{})if(/^\d{1,2}$/.test(i)&&o.friends?.[+i]&&Number.isInteger(k.off[i])&&k.off[i]>0&&k.off[i]<23)(o.off||={})[+i]=k.off[i];if(k?.happy?.all&&o.happy)o.happy.all=1;return o};
 // The railways drawn in the new track editor: six places, each empty or a rug with lines of track, toys, and which line goes over at a crossing.
@@ -248,7 +248,7 @@ const readRugs=k=>{const num=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,spot2=p=>A
   for(const w of all('water',200)){const p=(Array.isArray(w?.p)?w.p:[]).filter(spot2).slice(0,2000).map(q=>[q[0],q[1]]);if(p.length)o.water.push({...(w.c?{c:1}:{}),p,...(num(w.w,.5,60)?{w:w.w}:{})})}
   // A railway from before there were trains has none written down: the editor gives it its first.
   if(Array.isArray(r.trains))o.trains=[];
-  for(const t of all('trains',6))if(Array.isArray(t)&&[0,1,2,3,4,5,6].includes(t[0])&&spot2([t[1],t[2]]))o.trains.push([t[0],t[1],t[2],num(t[3],-100,100)?t[3]:0,(Array.isArray(t[4])?t[4]:[]).filter(c=>Number.isInteger(c)&&c>=0&&c<13).slice(0,12),...(Number.isInteger(t[5])&&t[5]>=0&&t[5]<10?[t[5]]:[])]);
+  for(const t of all('trains',6))if(Array.isArray(t)&&[0,1,2,3,4,5,6].includes(t[0])&&spot2([t[1],t[2]]))o.trains.push([t[0],t[1],t[2],num(t[3],-100,100)?t[3]:0,(Array.isArray(t[4])?t[4]:[]).filter(c=>Number.isInteger(c)&&c>=0&&c<13).slice(0,12),...(Number.isInteger(t[5])&&t[5]>=0&&t[5]<17?[t[5]]:[])]);
   for(const q of all('pts',200))if(spot2(q)&&num(q[2],-100,100))o.pts.push([q[0],q[1],q[2]]);
   if(Number.isInteger(r.land)&&r.land>=0&&r.land<11)o.land=r.land;if(r.dark)o.dark=1;
   if(r.big)o.big=1;return o.lines.length||o.toys.length||o.water.length?o:null};
@@ -259,11 +259,17 @@ const lev7=(q,rug)=>{const n=(v,b)=>Number.isInteger(v)&&v>=0&&v<=b?v:0,list=(v,
 // The rewards that belong to every game together (addons/90-rewards.js): railway jobs and stickers already handed over, gears
 // already paid for stars, freight trains sent off, and the mechanic's best stars for each job.
 let bank={job:0,badge:{},paid:0,freight:0,mech:{}};
-const readBank=k=>{const n=(v,m)=>v>0?Math.min(m,v|0):0,o={job:n(k?.job,11),badge:{},paid:n(k?.paid,1e6),freight:n(k?.freight,1e5),mech:{}};for(const i in k?.badge||{})if(/^[a-z]{2,10}$/.test(i)&&!(i in{})&&[1,2,3].includes(k.badge[i]))o.badge[i]=k.badge[i];for(const i in k?.mech||{})if(/^\d{1,2}$/.test(i)&&[1,2,3].includes(k.mech[i]))o.mech[i]=k.mech[i];return o};
+const readBank=(k,was)=>{const n=(v,m)=>v>0?Math.min(m,v|0):0,o={job:n(k?.job,11),badge:{},paid:n(k?.paid,1e6),freight:n(k?.freight,1e5),mech:{}};for(const i in k?.badge||{})if(/^[a-z]{2,10}$/.test(i)&&!(i in{})&&[1,2,3].includes(k.badge[i]))o.badge[i]=k.badge[i];for(const i in k?.mech||{})if(/^\d{1,2}$/.test(i)&&[1,2,3].includes(k.mech[i]))o.mech[i]=k.mech[i];
+ // Trains and trophies that were won. old: this player is from before some trains had to be won, and keeps them all.
+ o.prize={};for(const i in k?.prize||{})if(/^[kt]\d{1,2}$/.test(i)&&k.prize[i])o.prize[i]=1;o.v=2;o.old=k?.v?k.old?1:0:k||was?1:0;return o};
 let bigr={rounds:0,got:{}};
 const readRailway=k=>{const o={rounds:k?.rounds>0?Math.min(1e5,k.rounds|0):0,got:{}};for(const i in k?.got||{})if(/^\d{1,3}$/.test(i)&&+i<400&&k.got[i])o.got[+i]=1;
  // The house: golden parts that were found, which gaps in the track are closed, and the train that was picked.
- o.parts={};for(let i=0;i<15;i++)if(k?.parts?.['p'+i])o.parts['p'+i]=1;o.open=k?.open>0?(k.open|0)&31:0;o.pick=typeof k?.pick==='string'&&/^(l[0-6]|black|b\d\/\d{1,2}\/[\d,]{1,40})$/.test(k.pick)?k.pick:'';return o};
+ o.parts={};for(let i=0;i<15;i++)if(k?.parts?.['p'+i])o.parts['p'+i]=1;o.open=k?.open>0?(k.open|0)&31:0;o.pick=typeof k?.pick==='string'&&/^(l[0-6]|black|b\d\/\d{1,2}\/[\d,]{1,40})$/.test(k.pick)?k.pick:'';
+ // Bars of gold that were found in things that open.
+ o.gold={};for(let i=0;i<60;i++)if(k?.gold?.[i])o.gold[i]=1;
+ // Jobs done on foot: how many times each.
+ o.jobs={};for(let i=0;i<15;i++)if(k?.jobs?.[i]>0)o.jobs[i]=Math.min(99,k.jobs[i]|0);return o};
 let players=[],who=0,best=0,gears=0,boosts=[]; // gears are won by mending; boosts are each train's upgrades: speed, magnet, springs
 // // best: most points in one drive
 function take(k){
@@ -273,7 +279,7 @@ function take(k){
  for(const g in scores)for(let i=0;i<6;i++){const n=k.scores?.[g]?.[i];if(n>0&&n<4)scores[g][i]=n|0}
  lands=(Array.isArray(k.lands)?k.lands:[k.land]).slice(0,6);landAt=k.landAt>=0&&k.landAt<6?k.landAt|0:0;best=k.best>0?Math.min(1e6,k.best|0):0;gears=k.gears>0?Math.min(999,k.gears|0):0;boosts=COL.map((_,i)=>[0,1,2].map(j=>[1,2,3].includes(k.boosts?.[i]?.[j])?k.boosts[i][j]:0));
  puzz={stars:{}};for(const[i,n]of Object.entries(k.puzzles?.stars||{}))if(/^[0-6]-(\d|1[01])$/.test(i)&&[1,2,3].includes(n))puzz.stars[i]=n;
- resq={points:k.rescue?.points>0?Math.min(1e5,k.rescue.points|0):0,done:k.rescue?.done>0?Math.min(1e5,k.rescue.done|0):0};expl=readExplorer(k.explorer);bigr=readRailway(k.railway);rugs=readRugs(k.rugs);bank=readBank(k.bank);
+ resq={points:k.rescue?.points>0?Math.min(1e5,k.rescue.points|0):0,done:k.rescue?.done>0?Math.min(1e5,k.rescue.done|0):0};expl=readExplorer(k.explorer);bigr=readRailway(k.railway);rugs=readRugs(k.rugs);bank=readBank(k.bank,k.won);
 }
 {
  let s={};try{s=JSON.parse(localStorage.getItem('junction-save'))||{}}catch{}
@@ -460,9 +466,9 @@ const coach=(o,s=worn(o))=>coach0(o,s).replace(/<\/g>$/,sideOn(s,22)+'</g>'),coa
  ${box(-22,-9,44,18,c,'rx="3"')}${box(-22,-9,44,18,'url(#tube)','rx="3"')}${s.car===1?[-13,0,13].map(x=>`<path transform="translate(${x} 0)" d="${starPath(6.5)}" fill="${k}"/>`).join(''):s.car===2?[-18,-9,0,9].map(x=>box(x,-9,4.5,18,k,'opacity=".9"')).join(''):box(-17,-3,34,6,c,'rx="2" stroke="#1d1418" stroke-opacity=".45"')+box(-17,-3,34,6,'#fff','rx="2" opacity=".22"')+[-11,0,11].map(x=>`<circle cx="${x}" r="1.7" fill="#1d1418" opacity=".65"/>`).join('')}${LIGHTS[s.lights](22)}</g>`;
 const train=c=>[coach,tender,engine].map(f=>f(c).replace('<g>','<g>'+box(-30,-24,60,48,'transparent'))).join('');
 /* ---- Ten kinds of train, seen from above. 0 is the steam engine. The rest fit in the same space, so they run anywhere it does. ---- */
-const KINDN=['Steam train','Wild West','Diesel','Passenger','Bullet train','Electric','Tram','Subway','Little helper','Snow plow'];
+const KINDN=['Steam train','Wild West','Diesel','Passenger','Bullet train','Electric','Tram','Subway','Little helper','Snow plow','Fire train','Lightning train','Golden train','Stars and Stripes','Monster truck','Rocket train','Crystal train'];
 // What a train is until somebody chooses, one for each colour, so that every sort is seen. A train somebody has already dressed up stays a steam train.
-const SEATS=k=>k===3||k===4||k===6||k===7,STEAMY=k=>!k||k===1,OILY=k=>k===2||k===3||k>7;
+const SEATS=k=>k===3||k===4||k===6||k===7,STEAMY=k=>!k||k===1||k===10||k===12,OILY=k=>k===2||k===3||k===8||k===9||k===13||k===14;
 // Which steam comes out, or -1 for none: electric trains have none, and diesels only a little, unless a special steam was chosen.
 const smokes=s=>s.steam||STEAMY(s.kind)?s.steam:OILY(s.kind)&&Math.random()<.4?0:-1;
 const EDGE='stroke="#1d1418" stroke-width="1.6" stroke-linejoin="round"',GLASS2='#25445c',CREAM2='#fff3d6',STEEL='#c7ced5';
@@ -477,8 +483,24 @@ const BODYK={
  7:(c,t)=>`${box(-30,-12.5,60,25,STEEL,'rx="3" '+EDGE)}${[-7,-3.5,0,3.5,7].map(y=>box(-29,y-.4,57,.8,'#8b959e')).join('')}${both(s=>box(-29.2,s*10.8-1.4,58.4,2.8,c==='#ffffff'?'#d3203a':c))}${box(-5,-4.5,9,9,'#8b959e','rx="1.500"')}${box(9,-4.5,9,9,'#8b959e','rx="1.500"')}${[-3,-.5,2,11,13.5,16].map(x=>box(x-.4,-3.4,.9,6.8,'#5b6068')).join('')}${both(s=>[-6,10].map(x=>box(x,s*12-1,7,2,'#e9edf0')).join(''))}${box(26,-7,2.6,14,GLASS2,'rx="1"')}${box(22.5,-3,2.4,6,t,'rx="1"')}`,
  8:(c,t)=>`${box(-29,-12,56,24,'#3a3f46','rx="2" '+EDGE)}${box(-6,-7.5,30,15,c,'rx="3" stroke="#1d1418" stroke-width="1.1"')}${box(-6,-7.5,30,15,'url(#tube)','rx="3"')}${slats([-2,3,8],2.6)}${box(-30,-13.5,24,27,c,'rx="3" '+EDGE)}${box(-29.2,-12.7,22.4,25.4,'url(#roof)','rx="2.500"')}${both(s=>box(-28,s*10.6-.7,52,1.4,t))}<circle cx="17" r="3" fill="#121417" stroke="${t}" stroke-width="1.300"/><circle cx="-4" cy="-10" r="3.200" fill="#ff9d2e" stroke="#1d1418" stroke-width="1"/>`,
  9:(c,t)=>`${box(-30,-12,50,24,c,'rx="3" '+EDGE)}${box(-30,-12,50,24,'url(#roof)','rx="3"')}${both(s=>box(-29,s*9.8-.9,48,1.8,t))}${slats([-5.5,-.5])}${box(6,-12.5,11,25,'#f7f9fb','rx="2" '+EDGE)}${box(14.4,-9.5,2.6,19,GLASS2,'rx="1"')}<path d="M21 -17L38 0L21 17L18.500 12V-12Z" fill="#ffb02e" ${EDGE}/><path d="M24 -10L33 0L24 10" fill="none" stroke="#fff" stroke-width="2.200" stroke-linejoin="round" opacity=".85"/>`};
+// Seven special trains, from 10 up, that have to be won (addons/93-special-trains.js). First what they share: flames that flicker, sparks, big tyres, twinkles.
+const E9='stroke="#1d1418" stroke-width="1.600" stroke-linejoin="round"',e9='stroke="#1d1418" stroke-width="1" stroke-linejoin="round"',pale=c=>c==='#ffffff'?'#d3203a':c;
+ const star9=(x,y,r,f='#fff')=>`<path transform="translate(${x} ${y})" d="${starPath(r)}" fill="${f}"/>`,
+  // a flame lying down, pointing left from x
+  fireX=(x,y,l,w,q=0)=>`<g transform="translate(${x} ${y})"><g class="fire9" style="animation-delay:-${q}s"><path d="M0 ${-w}Q${-l*.5} ${-w*1.1} ${-l} 0Q${-l*.5} ${w*1.1} 0 ${w}Q${w*.7} 0 0 ${-w}Z" fill="#ff6a1f"/><path d="M0 ${-w*.55}Q${-l*.35} ${-w*.6} ${-l*.62} 0Q${-l*.35} ${w*.6} 0 ${w*.55}Z" fill="#ffd23f"/></g></g>`,
+  zapX=(d,w=2)=>`<path class="zap9" d="${d}" fill="none" stroke="#58c8ff" stroke-width="${w*2}" stroke-linejoin="round" opacity=".7"/><path class="zap9" d="${d}" fill="none" stroke="#f4fdff" stroke-width="${w}" stroke-linejoin="round"/>`,
+  tyre9=(x,y,w=17,h=9)=>box(x-w/2,y-h/2,w,h,'#1d1f23','rx="3" '+e9)+[-.32,-.08,.16].map(k=>box(x+k*w,y-h/2+.8,1.8,h-1.6,'#4a4f57')).join(''),twink=(x,y,r,q,f='#fffbe0')=>`<g transform="translate(${x} ${y})"><path class="twk9" style="animation-delay:-${q}s" d="M0 ${-r}Q0 0 ${r} 0Q0 0 0 ${r}Q0 0 ${-r} 0Q0 0 0 ${-r}Z" fill="${f}"/></g>`;
+// ---- from above: x from -30 to 31, y from -12.5 to 12.5, going right ----
+ Object.assign(BODYK,{
+ 10:(c,t)=>`${both(s=>fireX(-30,s*9,13,3.2,s>0?.2:.45))}${box(-29,-12.5,22,25,c,'rx="2" '+E9)}${box(-28,-11.5,20,23,'url(#roof)','rx="2"')}${box(-8,-9.5,36,19,c,'rx="4" stroke="#1d1418" stroke-width="1.1"')}${box(-8,-9.5,36,19,'url(#tube)','rx="4"')}${both(s=>`<path d="M27 ${s*3}Q14 ${s*3} 11 ${s*9}Q7 ${s*4} 1 ${s*8.500}Q-2 ${s*4} -7 ${s*6}Q-2 ${s*1} 8 ${s*1.500}Q18 ${s*.5} 27 ${s*.5}Z" fill="#ffb02e"/>`)}${box(25,-10.5,4,21,'#17181c','rx="1.500"')}<circle cx="18" r="5.400" fill="#17181c" stroke="#ff7a1f" stroke-width="1.600"/>${fireX(20,0,15,4.4,.1)}`,
+ 11:(c,t)=>`<path d="M-30 -12H4Q26 -10 36 0Q26 10 4 12H-30Z" fill="#1c2a4a" ${E9}/><path d="M-30 -12H4Q26 -10 36 0Q26 10 4 12H-30Z" fill="url(#roof)" opacity=".7"/>${both(s=>`<path d="M-29 ${s*9.300}H4Q20 ${s*8} 30 ${s*2.400}" fill="none" stroke="${c}" stroke-width="3.400"/>`)}<path d="M12 -6Q21 -4.500 24 0Q21 4.500 12 6Q15 0 12 -6Z" fill="#7fe3ff" ${e9}/>${[-22,4].map(x=>`<circle cx="${x}" r="5.600" fill="#c8702a" ${e9}/><circle cx="${x}" r="3.400" fill="#e8eef2"/>`).join('')}${zapX('M-19 -1L-14 4L-11 -4L-6 3L-3 -3L1 1')}${zapX('M5 -4L9 -7L7 -10L13 -14',1.400)}`,
+ 12:(c,t)=>`${box(-29,-12.5,22,25,'#f2b632','rx="2" '+E9)}${box(-28,-11.5,20,23,'url(#roof)','rx="2"')}${both(s=>box(-28,s*10.300-1.2,20,2.4,pale(c)))}${box(-8,-9.5,36,19,'#f2b632','rx="4" stroke="#1d1418" stroke-width="1.1"')}${box(-8,-9.5,36,19,'url(#tube)','rx="4"')}${[-4,10].map(x=>box(x,-9.5,3.6,19,pale(c))).join('')}${box(25,-10.5,4,21,'#ffd966','rx="1.500" '+e9)}<circle cx="18.500" r="5.200" fill="#a8741a" stroke="#ffe58a" stroke-width="2"/>${twink(-24,-8,5,.2)}${twink(6,5,5,.9)}${twink(25,-7,5,1.5)}`,
+ 13:(c,t)=>`<path d="M-30 -12.500H12Q29 -11 31 0Q29 11 12 12.500H-30Z" fill="#f7f5ef" ${E9}/>${[-11.5,-6,-.9,4.200,9.400].map(y=>box(-29,y,34,2.3,'#c9252f')).join('')}<path d="M4 -12H12Q28.500 -10.500 30.200 0Q28.500 10.500 12 12H4Z" fill="#25408f"/><path d="M-30 -12.500H12Q29 -11 31 0Q29 11 12 12.500H-30Z" fill="url(#roof)" opacity=".8"/>${[[9,-7],[9,0],[9,7],[15,-4],[15,4]].map(([x,y])=>star9(x,y,2.900)).join('')}<path d="M18 -7Q24 -5 24.500 0Q24 5 18 7Q21 0 18 -7Z" fill="${GLASS2}" ${e9}/>${both(s=>box(-29,s*12-.8,40,1.6,pale(c)))}`,
+ 14:(c,t)=>`${both(s=>tyre9(-17,s*13.500)+tyre9(17,s*13.500))}${box(-28,-10,56,20,c,'rx="4" '+E9)}${box(-28,-10,56,20,'url(#roof)','rx="4"')}${box(-25,-7,20,14,'#2b2e33','rx="1.500" '+e9)}${box(-4,-8.500,17,17,c,'rx="3" '+e9)}${box(-4,-8.500,17,17,'url(#roof)','rx="3"')}${box(10.500,-7.500,3.600,15,GLASS2,'rx="1.500"')}${both(s=>`<path d="M26 ${s*7}Q20 ${s*7.500} 15 ${s*9.400}V${s*6.500}Q20 ${s*3} 26 ${s*3.500}Z" fill="${c==='#ffd23f'||c==='#ff9d2e'?'#d3203a':'#ffb02e'}"/>`)}${[-5,-1.700,1.700,5].map(y=>`<circle cx="-1" cy="${y}" r="1.400" fill="#fff6c9" stroke="#8a6114" stroke-width=".6"/>`).join('')}${both(s=>`<circle cx="-6.500" cy="${s*8}" r="2.200" fill="#c7ced5" ${e9}/>`)}`,
+ 15:(c,t)=>`${fireX(-29,0,15,5.5,.15)}${both(s=>fireX(-22,s*13,10,2.800,s>0?.3:.55)+box(-22,s*13-2.600,24,5.2,'#dfe6ec','rx="2.600" '+e9)+`<path d="M-26 ${s*9}L-29 ${s*17}H-20L-10 ${s*9}Z" fill="${pale(c)}" ${e9}/>`)}<path d="M-28 -9.500H12Q28 -8 37 0Q28 8 12 9.500H-28Z" fill="#f4f6f8" ${E9}/><path d="M14 -9.300Q28 -7.500 36 0Q28 7.500 14 9.300Q18 0 14 -9.300Z" fill="${pale(c)}"/>${box(-26,-9.300,5,18.600,pale(c))}<path d="M-28 -9.500H12Q28 -8 37 0Q28 8 12 9.500H-28Z" fill="url(#tube)" opacity=".7"/>${[-4,6].map(x=>`<circle cx="${x}" r="3.800" fill="#5cc8ff" stroke="#8b959e" stroke-width="1.500"/>`).join('')}`,
+ 16:(c,t)=>`${box(-30,-12.5,56,25,pale(c),'rx="3" '+E9)}<path d="M-27 -9L-20 -11H8L27 -4V4L8 11H-20L-27 9Z" fill="#dff0ff" ${e9}/><path d="M-20 -11L-15 0L8 -11Z" fill="#ffc2dd"/><path d="M8 -11L12 0L27 -4Z" fill="#c9f5d8"/><path d="M-15 0L8 11L12 0Z" fill="#d9c8ff"/><path d="M-15 0L-20 11L8 11Z" fill="#bfe6ff"/><path d="M-15 0L8 -11L12 0Z" fill="#fff"/><path d="M12 0L27 -4V4Z" fill="#fff3b0"/><path d="M8 11L12 0L27 4Z" fill="#ffb3d2"/>${[['#ff86bd',-8,-5],['#5cc8ff',2,4],['#4fdc84',-3,-1]].map(([f,x,y])=>`<path d="M${x-5} ${y}L${x} ${y-3.500}L${x+6} ${y}L${x} ${y+3.500}Z" fill="${f}" ${e9}/>`).join('')}${twink(-22,-7,5,.1,'#fff')}${twink(17,3,5,.8,'#fff')}${twink(2,-8,4,1.4,'#fff')}`});
 const engK=(o,s,[l,c,k]=o,n=s.kind,t=TRIM[s.trim])=>`<g>${box(-25,-9,56,28,S,'rx="6" opacity=".3"')}${wheels([[-21,8],[-12,8],[10,8],[19,8]],s)}<g class="rod"></g>${both(e=>box(28,e*8-2.5,3.5,5,'#454b52','rx="1.500"'))}
- ${BODYK[n](c,t)}${s.chimney?`<g transform="translate(${OILY(n)&&n!==3?0:-15} 0)">${CHIMNEY[s.chimney](t,s)}</g>`:''}
+ ${BODYK[n](c,t)}${s.chimney?`<g transform="translate(${OILY(n)&&n!==3&&n!==13||STEAMY(n)?0:-15} 0)">${CHIMNEY[s.chimney](t,s)}</g>`:''}
  <g class="up" transform="translate(-18.5 0)"><circle r="9.500" fill="${c}" stroke="${k}" stroke-width="1.600"/><text style="font-size:17px" y="1.200" fill="${k}">${l}</text></g>${FRONT[s.front](t)}</g>`;
 // The car behind a train for people has seats in it, until somebody picks a load.
 const seatsK=(o,s,[,c]=o,n=s.kind,p=c==='#ffffff'?'#d3203a':c,t=TRIM[s.trim])=>`<g>${box(-19,-8,46,27,S,'rx="4" opacity=".3"')}${hook}${wheels([[-13,8],[13,8]],s)}${n===6?box(-21,-12.5,42,25,c,'rx="6" '+EDGE)+box(-18,-9.5,36,19,CREAM2,'rx="4" stroke="#1d1418" stroke-opacity=".4"')+box(-12,-5,24,10,c,'rx="3"')+box(-12,-5,24,10,'url(#tube)','rx="3"')
@@ -1419,9 +1441,9 @@ const FIRST=[['car',3],['front',2],['steam',2],['load',3],['horn',2],['trim',2],
  SECOND=[['chimney',2],['lights',2],['wheels',2],['car',7],['front',6],['steam',5],['load',7],['horn',7],['chimney',3],['lights',3],['trim',5],['front',5],['car',9],['steam',7],['load',5],['wheels',3],['horn',9],['car',8],['chimney',4],['front',7],['load',6],['steam',6],['trim',6],['lights',4],['wheels',4],['horn',8],['trim',7]],
  GIFTS=SECOND.flatMap((g,i)=>FIRST[i]?[FIRST[i],g]:[g]);
 // allStars counts every game, once addons/90-rewards.js is there. Until then, and without it, only the maps count.
-let allStars=null,roofOk=()=>true,sideAt=()=>0,lockWords=()=>null;
+let allStars=null,roofOk=()=>true,sideAt=()=>0,lockWords=()=>null,kindOk=()=>true;
 const price=i=>1+i,earned=()=>allStars?allStars():mapStars(),mapStars=()=>won.reduce((s,w)=>{for(let l=0;l<LEVELS;l++)if(l%4<3)s+=Math.min(3,w[l]||0);return s},0),gifts=n=>Math.min(GIFTS.length,n);
-const cost=(p,v)=>{if(p==='top')return roofOk(v)?0:1;if(p==='side')return sideAt(v)>earned()?sideAt(v):0;const i=GIFTS.findIndex(g=>g[0]===p&&g[1]===v);return i<0||p==='horn'&&v===mine||price(i)<=earned()?0:price(i)};
+const cost=(p,v)=>{if(p==='top')return roofOk(v)?0:1;if(p==='side')return sideAt(v)>earned()?sideAt(v):0;if(p==='kind')return kindOk(v)?0:1;const i=GIFTS.findIndex(g=>g[0]===p&&g[1]===v);return i<0||p==='horn'&&v===mine||price(i)<=earned()?0:price(i)};
 const more=()=>{const n=GIFTS.length-gifts(earned());return n?`The next star wins a new train part. ${n} still to find!`:'You have every train part!'};
 function workshop(from='home'){
  $('gwall').innerHTML=WALL;
@@ -1814,7 +1836,7 @@ function toot(c){
 }
 /* Trains that are not steam trains. Their horns are the same recording of a real whistle, slowed to the notes of a real train horn, two at a time, with a little brass in it.
    The Tram has a bell. Which whistle was chosen in the workshop still decides how many blasts there are and how deep. */
-const HORNK={2:[.52,.655],3:[.6,.75],4:[.95,1.2],5:[.72,.9],7:[.68,.68],8:[1.02,1.28],9:[.46,.58]};
+const HORNK={2:[.52,.655],3:[.6,.75],4:[.95,1.2],5:[.72,.9],7:[.68,.68],8:[1.02,1.28],9:[.46,.58],11:[.8,1.01],13:[.56,.7],14:[.4,.53],15:[.9,1.13],16:[1.1,1.38]};
 let brass;
 function hoot(s){
  const n=s.kind||0;if(STEAMY(n))return toot(s.horn);if(!sound||!sfx||!audio)return;
@@ -1887,9 +1909,9 @@ const ICON={wheel:()=>hubs(0,0,19,{wheels:1}),leak:()=>`<path d="M-15 6Q-26 4 -2
  water:()=>'<path d="M0 -19Q17 4 0 17Q-17 4 0 -19Z" fill="#37a9e9" stroke="#2a1520" stroke-width="2.500"/><path d="M-6 5Q-5 11 0 12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
  dents:()=>`<g transform="rotate(-40)"><rect x="-3" y="-8" width="6" height="28" rx="2" fill="#bd8856" stroke="${INK}" stroke-width="2.500"/><rect x="-14" y="-18" width="28" height="13" rx="3" fill="#8d969e" stroke="${INK}" stroke-width="2.500"/></g>`,
  bolts:()=>nut(16,15)};
-const UPS=[['Faster engine','Zoom along!',`<path d="M-24 8Q-10 -16 12 -12L24 0L12 12Q-6 16 -24 8Z" fill="#ff7a2e" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/><path d="M-14 5Q-4 -7 11 -5L17 0L11 5Q-2 8 -14 5Z" fill="#ffd23f"/>`],
- ['Star magnet','Pulls prizes in!',`<path d="M-15 -16V0A15 15 0 0 0 15 0V-16H5V0A5 5 0 0 1 -5 0V-16Z" fill="#e8433c" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/><path d="M-15 -16H-5V-8H-15ZM5 -16H15V-8H5Z" fill="#fff" stroke="${INK}" stroke-width="2.500"/>`],
- ['Super springs','Softer bumps!',`<path d="M-13 17H13M-13 -17H13" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-10 13L10 8L-10 3L10 -2L-10 -7L10 -12" fill="none" stroke="${INK}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-10 13L10 8L-10 3L10 -2L-10 -7L10 -12" fill="none" stroke="#3fc27a" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"/>`]],upPrice=n=>2+n*2;
+const UPS=[['Faster engine','Much faster, with flames!',`<path d="M-24 8Q-10 -16 12 -12L24 0L12 12Q-6 16 -24 8Z" fill="#ff7a2e" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/><path d="M-14 5Q-4 -7 11 -5L17 0L11 5Q-2 8 -14 5Z" fill="#ffd23f"/>`],
+ ['Star magnet','Stars fly to your train!',`<path d="M-15 -16V0A15 15 0 0 0 15 0V-16H5V0A5 5 0 0 1 -5 0V-16Z" fill="#e8433c" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/><path d="M-15 -16H-5V-8H-15ZM5 -16H15V-8H5Z" fill="#fff" stroke="${INK}" stroke-width="2.500"/>`],
+ ['Super springs','Now your train can jump!',`<path d="M-13 17H13M-13 -17H13" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-10 13L10 8L-10 3L10 -2L-10 -7L10 -12" fill="none" stroke="${INK}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-10 13L10 8L-10 3L10 -2L-10 -7L10 -12" fill="none" stroke="#3fc27a" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"/>`]],upPrice=n=>2+n*2;
 const start2=k=>({k,p:0,left:JOBS[k].at.map(()=>JOBS[k].taps),done:false,mix:k==='wheel'?mixUp([26,42,58]):mixUp(['round','star','square']),fit:['round','star','square'][Math.random()*3|0]});
 function mixUp(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 const fixList=()=>repairs[mine]||=((Object.keys(repairs).length?mixUp(Object.keys(JOBS)):['wheel','leak','wash']).slice(0,3).map(start2)),jobNow=()=>{const l=fixList();return l.find(j=>j.on&&!j.done)||l.find(j=>!j.done)};
@@ -2155,6 +2177,20 @@ plus.body=(n,c,t)=>{
  9:()=>R2(-90,-102,96,62,c)+R2(-88,-66,92,7,t,0,no)+grid([-24,-12],-92)+R2(2,-114,48,74,'#f7f9fb')+R2(-4,-120,60,10,c,5)+panes([22],-104,22,26)+`<path d="M52 -84Q66 -40 108 -8H62L50 -40Z" fill="#ffb02e" ${st}/><path d="M62 -58Q72 -36 92 -18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>`}[n]()};
 plus.engineK=(i,flip,n)=>{const[l,c,k]=COL[i],s=look[i],t=TRIM[s.trim];
  return`<g transform="${flip?'scale(-1 1)':''}"><rect x="-92" y="-42" width="178" height="15" rx="3" fill="#2b2e33" ${SIDE_ST}/>${plus.body(n,c,t)}<circle cx="-60" cy="-76" r="17" fill="${c}" stroke="${k}" stroke-width="3"/><g transform="translate(-60 -75)${flip?'scale(-1 1)':''}"><text style="font-size:24px" fill="${k}">${l}</text></g>${n===4||n===9?'':`<circle cx="87" cy="-54" r="6.500" fill="#fff6c9" ${SIDE_ST}/>`}${plus.wheels([-70,-38,34,64],14)}</g>`};
+{
+ // The monster truck has its own wheels, so the little ones go.
+ {const was=plus.engineK;plus.engineK=(i,flip,n)=>{const s=was(i,flip,n);return n===14?s.replace(plus.wheels([-70,-38,34,64],14),''):s}}
+ const wasBody=plus.body;plus.body=(n,c,t)=>{if(n<10)return wasBody(n,c,t);
+  const st=`stroke="${INK}" stroke-width="3.500" stroke-linejoin="round"`,s2=`stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"`,R2=(x,y,w,h,f,r=4,o=st)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${o}/>`,p=pale(c),up=(x,y,k=1,q=0)=>`<g transform="translate(${x} ${y})rotate(90)scale(${k})">${fireX(0,0,30,9,q)}</g>`,
+   loco=(b,band)=>R2(-24,-96,100,56,b,16)+R2(64,-100,20,60,'#17181c',6)+[-12,14,40].map(x=>R2(x,-97,8,57,band,0,s2)).join('')+R2(-92,-108,68,68,b)+R2(-98,-118,80,13,'#17181c',5)+R2(-78,-100,32,26,'#bfe6f5',4,s2)+`<path d="M44 -96V-118L38 -126H66L60 -118V-96Z" fill="${band}" ${st}/>`;
+  return{10:()=>loco(c,'#17181c').replaceAll('#bfe6f5','#ffe9a8')+`<path d="M62 -52Q20 -48 8 -84Q0 -60 -18 -76Q-22 -56 -60 -66Q-40 -44 0 -44H62Z" fill="#ffb02e" ${s2}/>`+up(52,-124,1.25,.1)+R2(-96,-44,120,7,'#c7ced5',3,s2)+fireX(-96,-40,30,7,.4),
+  11:()=>`<path d="M-90 -40V-96Q-90 -106 -78 -106H8Q48 -104 98 -56Q104 -44 90 -40Z" fill="#1c2a4a" ${st}/><path d="M-88 -56H97Q104 -46 90 -42H-88Z" fill="${p}"/><path d="M26 -96Q48 -88 62 -76H26Z" fill="#7fe3ff" ${s2}/><path d="M-4 -98L-34 -72H-14L-26 -54L10 -80H-10Z" fill="#ffe23f" ${s2}/>${[-66,0].map(x=>R2(x-9,-122,18,18,'#c8702a',4,s2)+`<circle cx="${x}" cy="-130" r="11" fill="#e8eef2" ${s2}/>`).join('')}${zapX('M-56 -132L-44 -122L-38 -140L-26 -124L-20 -138L-10 -130',4)}`,
+  12:()=>loco('#f2b632',p).replaceAll('#17181c','#d99a1c')+`<path d="M-76 -118L-80 -144L-68 -132L-58 -150L-48 -132L-36 -144L-40 -118Z" fill="#ffd23f" ${s2}/><circle cx="-58" cy="-126" r="4" fill="#d3203a"/>${twink(-34,-104,14,.2)}${twink(30,-92,12,1)}${twink(72,-96,12,1.6)}`,
+  13:()=>`<path d="M-90 -40V-104Q-90 -112 -80 -112H30Q60 -110 76 -80Q88 -72 88 -40Z" fill="#f7f5ef" ${st}/>${[-104,-88,-72,-56].map(y=>`<rect x="-88" y="${y}" width="98" height="8" fill="#c9252f"/>`).join('')}<path d="M10 -110.500H30Q59 -108 74.500 -79Q86 -71 86 -42H10Z" fill="#25408f"/>${[[22,-98],[22,-76],[22,-54],[42,-64],[62,-54]].map(([x,y])=>star9(x,y,8)).join('')}<path d="M36 -102Q54 -100 66 -80H36Z" fill="#bfe6f5" ${s2}/><path d="M-80 -112V-150" stroke="#8a5a33" stroke-width="5" stroke-linecap="round"/><path d="M-80 -150H-36V-122H-80Z" fill="#f7f5ef" ${s2}/><path d="M-79 -146H-37M-79 -136H-37M-79 -126H-37" stroke="#c9252f" stroke-width="4.500"/><rect x="-79" y="-149" width="18" height="15" fill="#25408f"/><path d="M-88 -43H84" stroke="${p}" stroke-width="5"/>`,
+  14:()=>R2(-88,-92,176,30,c,8)+R2(-30,-126,62,38,c,10)+R2(-20,-120,24,22,'#bfe6f5',4,s2)+R2(8,-120,18,22,'#bfe6f5',4,s2)+R2(-88,-104,58,16,c,4)+`<path d="M86 -84Q50 -92 14 -74Q40 -74 52 -66H86Z" fill="#ffb02e" ${s2}/>`+[-36].map(x=>R2(x-5,-146,10,44,'#c7ced5',3,s2)).join('')+up(-36,-144,.8,.3)+[-14,2,18].map(x=>`<circle cx="${x}" cy="-131" r="5.500" fill="#fff6c9" ${s2}/>`).join('')+R2(-60,-62,120,12,'#33373d',4)+[-54,54].map(x=>`<circle cx="${x}" cy="-36" r="35" fill="#1d1f23" ${st}/><circle cx="${x}" cy="-36" r="35" fill="none" stroke="#5b6068" stroke-width="6" stroke-dasharray="6 7"/><circle cx="${x}" cy="-36" r="19" fill="#e6ebef" ${s2}/><circle cx="${x}" cy="-36" r="11" fill="#d3203a"/><circle cx="${x}" cy="-36" r="4.500" fill="#ffd23f"/>`).join(''),
+  15:()=>fireX(-88,-76,38,15,.2)+`<path d="M-88 -102H26Q74 -100 100 -74Q74 -48 26 -46H-88Z" fill="#f4f6f8" ${st}/><path d="M34 -101Q76 -98 99 -74Q76 -50 34 -47Q46 -74 34 -101Z" fill="${p}" ${s2}/><path d="M-84 -102L-98 -138H-66L-36 -102Z" fill="${p}" ${st}/><rect x="-84" y="-101" width="14" height="54" fill="${p}"/>${[-34,2].map(x=>`<circle cx="${x}" cy="-78" r="13" fill="#5cc8ff" stroke="#8b959e" stroke-width="5"/>`).join('')}`+R2(-70,-58,70,17,'#dfe6ec',8,s2)+fireX(-70,-49,24,6,.5),
+  16:()=>R2(-90,-62,176,22,p,5)+`<path d="M-84 -62L-74 -104H30L72 -62Z" fill="#dff0ff" ${st}/><path d="M-74 -104L-48 -62L-20 -104Z" fill="#ffc2dd"/><path d="M-20 -104L-48 -62H10Z" fill="#fff"/><path d="M-20 -104L10 -62L30 -104Z" fill="#d9c8ff"/><path d="M30 -104L10 -62H70Z" fill="#c9f5d8"/>${[['#ff86bd',-58,26],['#5cc8ff',-26,38],['#4fdc84',4,28],['#ffe06b',28,20]].map(([f,x,h])=>`<path d="M${x-10} -104L${x} ${-104-h}L${x+10} -104Z" fill="${f}" ${s2}/>`).join('')}${twink(-52,-92,14,.1,'#fff')}${twink(20,-88,12,.9,'#fff')}`}[n]()};
+}
 // What a car can carry, in the order of the workshop's loads.
 plus.CARGO=['Coal','Logs','Presents','Ducks','Sweets','Gold','Pumpkins','Teddies'];
 plus.load=(i,z=1)=>`<g transform="scale(${z})">${LOADS[i]}</g>`;
@@ -2453,8 +2489,8 @@ plus.css(`#carry h4{margin:18px 0 2px;font-size:20px}#carry p{margin:0 0 8px}#ca
   const o=JSON.parse(JSON.stringify(a)),top=(x={},y={})=>{const r={...x};for(const k in y)r[k]=Math.max(+r[k]||0,+y[k]||0);return r};let left=0;
   o.won=[0,1,2,3].map(i=>top(a.won?.[i],b.won?.[i]));o.met=top(a.met,b.met);o.scores={};for(const[g,m]of[['abc',36],['num',36],['two',6],['freight',24]])o.scores[g]=Array.from({length:m},(_,i)=>Math.max(a.scores?.[g]?.[i]||0,b.scores?.[g]?.[i]||0));
   o.best=Math.max(a.best||0,b.best||0);o.gears=Math.max(a.gears||0,b.gears||0);o.boosts=COL.map((_,i)=>[0,1,2].map(j=>Math.max(a.boosts?.[i]?.[j]||0,b.boosts?.[i]?.[j]||0)));
-  o.puzzles={stars:top(a.puzzles?.stars,b.puzzles?.stars)};o.rescue=top(a.rescue,b.rescue);o.explorer={bonus:Math.max(a.explorer?.bonus||0,b.explorer?.bonus||0)};for(const g of['places','friends','happy','lands','seen','edges','stars'])o.explorer[g]=top(a.explorer?.[g],b.explorer?.[g]);o.explorer.off={...a.explorer?.off};for(const i in b.explorer?.off||{})if(!a.explorer?.friends?.[i])o.explorer.off[i]=b.explorer.off[i];o.railway={rounds:Math.max(a.railway?.rounds||0,b.railway?.rounds||0),got:top(a.railway?.got,b.railway?.got),parts:top(a.railway?.parts,b.railway?.parts),open:(a.railway?.open|0)|(b.railway?.open|0),pick:a.railway?.pick||b.railway?.pick||''};
-  {const p=a.bank||{},q=b.bank||{},m=k=>Math.max(p[k]||0,q[k]||0);o.bank={job:m('job'),badge:top(p.badge,q.badge),paid:m('paid'),freight:m('freight'),mech:top(p.mech,q.mech)}}
+  o.puzzles={stars:top(a.puzzles?.stars,b.puzzles?.stars)};o.rescue=top(a.rescue,b.rescue);o.explorer={bonus:Math.max(a.explorer?.bonus||0,b.explorer?.bonus||0)};for(const g of['places','friends','happy','lands','seen','edges','stars','gold','jobs'])o.explorer[g]=top(a.explorer?.[g],b.explorer?.[g]);o.explorer.off={...a.explorer?.off};for(const i in b.explorer?.off||{})if(!a.explorer?.friends?.[i])o.explorer.off[i]=b.explorer.off[i];o.railway={rounds:Math.max(a.railway?.rounds||0,b.railway?.rounds||0),got:top(a.railway?.got,b.railway?.got),parts:top(a.railway?.parts,b.railway?.parts),open:(a.railway?.open|0)|(b.railway?.open|0),pick:a.railway?.pick||b.railway?.pick||'',gold:top(a.railway?.gold,b.railway?.gold),jobs:top(a.railway?.jobs,b.railway?.jobs)};
+  {const p=a.bank||{},q=b.bank||{},m=k=>Math.max(p[k]||0,q[k]||0);o.bank={job:m('job'),badge:top(p.badge,q.badge),paid:m('paid'),freight:m('freight'),mech:top(p.mech,q.mech),prize:top(p.prize,q.prize),v:2,old:p.old||q.old||!p.v&&a.won||!q.v&&b.won?1:0}}
   o.look=COL.map((_,i)=>{const full=l=>({...PLAIN(i),...(l&&l.kind===undefined&&dressed(l,i)?{kind:0}:{}),...l}),mine2=full(a.look?.[i]),new2=full(b.look?.[i]),plain=Object.keys(MOST).every(k=>new2[k]===PLAIN(i)[k]);return{...(plain?mine2:new2),name:new2.name||mine2.name||''}});
   const have=tracks(a).map(built),list=Array.from({length:SHEDS},(_,i)=>a.lands?.[i]||null);
   for(const t of tracks(b)){if(have.includes(built(t)))continue;const i=list.findIndex(bare);if(i<0)left++;else list[i]=t}
@@ -3601,7 +3637,7 @@ try{
     talk:t=>{if(over)return;if(plus.narrator?.pieces(t))talk(t);else plus.narrator?.say('')},
     // The whistle is the one this train has from the workshop.
     toot:()=>hoot(look[mine]),knock:plus.knock,clunk:plus.clunk,hooray:plus.hooray,strike:plus.strike,chuff:b=>roll(b,look[mine]),kind:look[mine].kind,kinds:look.map(s=>s.kind),brakes,
-    calm:calm.matches,color:PAINT6[mine],done:(why,no)=>why==='no3d'||no==='no3d'?flat6():end(),home:()=>{end();plus.screens2.menu()},...more(end,()=>over)};
+    calm:calm.matches,color:PAINT6[mine],mine,boosts:JSON.parse(JSON.stringify(boosts)),air:plus.air,locked:KINDN.map((_,i)=>i).filter(i=>!kindOk(i)),done:(why,no)=>why==='no3d'||no==='no3d'?flat6():end(),home:()=>{end();plus.screens2.menu()},...more(end,()=>over)};
    // Let the words be drawn first: making the 3D takes a moment.
    fetch6().then(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)))).then(()=>{
     if(over)return;document.body.append(host);if(!window[name].open(host,api)){can=false;flat6();return}
@@ -3717,8 +3753,8 @@ try{
     what goes on the roof, and its picture (about 22 across). Little stars picked up along a track count one for every twenty. */
  const GAMES9=[
   {id:'maps',n:'Train maps',s:()=>mapStars(),at:[3,30,90],top:'Green flag',a:`<path d="M-7 11V-10" stroke="#8a5a33" stroke-width="3" stroke-linecap="round"/><path d="M-6 -10H9L5 -5L9 0H-6Z" fill="#3fc27a" ${st9}/>`},
-  {id:'world',n:'Explore the world',s:()=>cnt(expl.places)+cnt(expl.friends)+cnt(expl.happy)+(cnt(expl.stars)/SMALL9|0),at:[5,20,45],top:'Globe',a:`<circle r="10" fill="#4aa3e0" ${st9}/><path d="M-7 -5Q-3 -9 1 -7Q2 -3 -2 -1Q-3 3 -6 2Q-9 -1 -7 -5ZM3 1Q8 -1 8 3Q6 8 2 8Q1 4 3 1Z" fill="#5fc46a"/>`},
-  {id:'rail',n:'Ray’s big railway',s:()=>(bigr.rounds||0)*3+(cnt(bigr.got)/SMALL9|0),at:[1,3,9],top:'Lantern',a:`<path d="M-5 -7Q0 -14 5 -7" fill="none" ${st9}/><path d="M-7 -6H7L5 -3V7H-5V-3Z" fill="#fff1a8" ${st9}/><path d="M-7 7H7V10H-7Z" fill="#d3203a" ${st9}/><circle cy="2" r="2.600" fill="#ff9d2e"/>`},
+  {id:'world',n:'Explore the world',s:()=>cnt(expl.places)+cnt(expl.friends)+cnt(expl.happy)+(cnt(expl.stars)/SMALL9|0)+cnt(expl.gold)+cnt(expl.jobs),at:[5,20,45],top:'Globe',a:`<circle r="10" fill="#4aa3e0" ${st9}/><path d="M-7 -5Q-3 -9 1 -7Q2 -3 -2 -1Q-3 3 -6 2Q-9 -1 -7 -5ZM3 1Q8 -1 8 3Q6 8 2 8Q1 4 3 1Z" fill="#5fc46a"/>`},
+  {id:'rail',n:'Ray’s big railway',s:()=>(bigr.rounds||0)*3+(cnt(bigr.got)/SMALL9|0)+cnt(bigr.gold)+cnt(bigr.jobs),at:[1,3,9],top:'Lantern',a:`<path d="M-5 -7Q0 -14 5 -7" fill="none" ${st9}/><path d="M-7 -6H7L5 -3V7H-5V-3Z" fill="#fff1a8" ${st9}/><path d="M-7 7H7V10H-7Z" fill="#d3203a" ${st9}/><circle cy="2" r="2.600" fill="#ff9d2e"/>`},
   {id:'build',n:'Build a track',s:()=>add9(rugs.lev?.stars),at:[3,15,45],top:'Little house',a:`<path d="M-7 0H7V10H-7Z" fill="#fff3d6" ${st9}/><path d="M-11 1L0 -10L11 1Z" fill="#d9432f" ${st9}/><path d="M-2 4H3V10H-2Z" fill="#6b3f1f"/>`},
   {id:'puzzles',n:'Track puzzles',s:()=>add9(puzz.stars),at:[3,40,150],top:'Puzzle piece',a:`<path d="M-9 -7H-3Q-5 -12 0 -12T3 -7H9V-1Q13 -3 13 1.500T9 4V10H-9V4Q-5 5 -5 1.500T-9 -1Z" fill="#a66bdb" ${st9}/>`},
   {id:'rescue',n:'Rescue train',s:()=>resq.points||0,at:[3,24,75],top:'Rescue light',a:`<path d="M-7 6V0A7 7 0 0 1 7 0V6Z" fill="#3aa0ff" ${st9}/><path d="M-10 6H10V10H-10Z" fill="#33373d" ${st9}/><path d="M-3 1A3.500 3.500 0 0 1 0 -3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-10 -6L-13 -9M0 -10V-14M10 -6L13 -9" stroke="#3aa0ff" stroke-width="2.500" stroke-linecap="round"/>`},
@@ -3749,6 +3785,7 @@ try{
   const jobs=[];for(let i=bank.job+1;i<=j;i++)jobs.push(i);
   if(jobs.length)out.push({k:'job',jobs,pay});
   for(const g of GAMES9){const b=badgeOf(g);if(b>(bank.badge[g.id]||0))out.push({k:'badge',g,b,first:!bank.badge[g.id]})}
+  out.push(...(plus.rewards?.more?.()||[]));
   return{out,pay};
  }
  function check9(){
@@ -3762,29 +3799,31 @@ try{
  const sticker9=(g,b)=>`<svg viewBox="-24 -24 48 48" aria-hidden="true"><circle r="22" fill="#fff"/><circle r="19.500" fill="${b?ring9[b-1]:'#ddd3d6'}" ${b?`stroke="${INK}" stroke-width="1.200"`:''}/><circle r="15" fill="${b?'#fffbe9':'#eee6e8'}"/><g ${b?'':'style="filter:brightness(0);opacity:.2"'}>${g.a}</g>${b>1?`<path transform="translate(13 -13)" d="${starPath(6)}" fill="${b>2?'#ffd23f':'#fff'}" stroke="${INK}" stroke-width="1"/>`:''}</svg>`;
  const side9=v=>crop('-27 -18 56 36',coach(COL[mine],{...look[mine],car:0,lights:0,side:v})),roof9=v=>crop('-33 -20 78 40',engine(COL[mine],{...look[mine],top:v}));
  function float9(n){if(calm.matches)return;const e=document.createElement('div');e.className='float9';e.innerHTML=`+${n}${cog9()}`;$('yard').append(e);setTimeout(()=>e.remove(),2000);plus.strike(784,.04,.6);plus.strike(1047,.04,.8,.12)}
+ const q9=o=>(o.k==='all'?o.out.find(q=>q.k==='train')||o.out[0]:o).k;
  function present(o){
   pop9=o;const host=document.createElement('div');host.id='gift9';host.setAttribute('role','dialog');host.setAttribute('aria-label','A present');
   const back=v=>{for(const e of[document.querySelector('header'),$('yard')])e.inert=v};back(true);
-  host.innerHTML=`<div class="card9"><h2>${o.k==='badge'?'A new sticker!':'A present for you!'}</h2><button class="box9" aria-label="Open the present"><svg viewBox="-60 -62 120 116"><g class="lid9"><path d="M0 -34C-10 -58 -34 -56 -30 -42Q-26 -34 0 -34C10 -58 34 -56 30 -42Q26 -34 0 -34Z" fill="#ffd23f" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><rect x="-50" y="-36" width="100" height="24" rx="6" fill="#e8433c" stroke="${INK}" stroke-width="4"/><rect x="-10" y="-36" width="20" height="24" fill="#ffd23f"/></g><rect x="-44" y="-12" width="88" height="60" rx="6" fill="#d3203a" stroke="${INK}" stroke-width="4"/><rect x="-10" y="-10" width="20" height="56" fill="#ffd23f"/></svg></button><p>Tap to open it!</p></div>`;
-  document.body.append(host);talk(o.k==='badge'?'A new sticker!':'A present for you!');plus.good();host.querySelector('button').focus({preventScroll:true});
+  host.innerHTML=`<div class="card9"><h2>${o.k==='badge'?'A new sticker!':o.k==='train'?'A new train!':o.k==='cup'?'A trophy!':'A present for you!'}</h2><button class="box9" aria-label="Open the present"><svg viewBox="-60 -62 120 116"><g class="lid9"><path d="M0 -34C-10 -58 -34 -56 -30 -42Q-26 -34 0 -34C10 -58 34 -56 30 -42Q26 -34 0 -34Z" fill="#ffd23f" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><rect x="-50" y="-36" width="100" height="24" rx="6" fill="#e8433c" stroke="${INK}" stroke-width="4"/><rect x="-10" y="-36" width="20" height="24" fill="#ffd23f"/></g><rect x="-44" y="-12" width="88" height="60" rx="6" fill="#d3203a" stroke="${INK}" stroke-width="4"/><rect x="-10" y="-10" width="20" height="56" fill="#ffd23f"/></svg></button><p>Tap to open it!</p></div>`;
+  document.body.append(host);talk(o.k==='badge'?'A new sticker!':o.k==='train'?'You won a new train!':o.k==='cup'?'You won a trophy!':'A present for you!');plus.good();host.querySelector('button').focus({preventScroll:true});
   host.querySelector('.box9').onclick=()=>{
    wake();let g=0;const show=[];
    for(const q of o.k==='all'?o.out:[o]){
     if(q.k==='job'){const top=q.jobs.at(-1);for(const i of q.jobs){g+=giftGears(i)}show.unshift(`<div class="wide9"><b>${JOBS9[top][0]}!</b><small>Your new railway job</small></div>`,...q.jobs.map(i=>`<div>${side9(i)}<small>${SIDE9[i][0]}</small></div>`));bank.job=Math.max(bank.job,top)}
+    else if(q.k==='train'||q.k==='cup'){show.unshift(`<div class="big9">${q.pic()}<small>${q.n}</small></div>`);g+=q.g;bank.prize[q.id]=1}
     else{if(!q.first||o.k==='badge')show.push(`<div>${sticker9(q.g,q.b)}<small>${q.g.n}</small></div>`);if(q.first)show.push(`<div>${roof9(GAMES9.indexOf(q.g)+1)}<small>${q.g.top}</small></div>`);g+=q.b>1?q.b:0;bank.badge[q.g.id]=q.b}
    }
    bank.paid+=o.pay||0;g+=o.pay||0;if(g){show.push(`<div>${cog9()}<small>${g} ${g===1?'gear':'gears'}</small></div>`);plus.prize(g)}else save();chip9();
-   const job=o.k==='badge'?'':JOBS9[bank.job][0],head=o.k==='badge'?`${WORD[o.b-1]}: ${o.g.n}`:job;
-   host.querySelector('.card9').innerHTML=`<h2>${o.k==='badge'?'Look what you won!':'Look what is inside!'}</h2><div class="got9 ${show.length>6?'many':''}">${show.join('')}</div><div class="row9"><button class="wear9">Put it on a train</button><button class="ok9">Thank you!</button></div>`;
-   plus.hooray();talk(o.k==='badge'?'Look what you won!':`You are ${/^[AEIO]/.test(job)?'an':'a'} ${job} now!`);void head;
+   const job=o.k!=='job'&&o.k!=='all'?'':JOBS9[bank.job][0],head=o.k==='badge'?`${WORD[o.b-1]}: ${o.g.n}`:job;
+   host.querySelector('.card9').innerHTML=`<h2>${o.k==='badge'||o.k==='cup'?'Look what you won!':o.k==='train'?'It is yours to drive!':'Look what is inside!'}</h2><div class="got9 ${show.length>6?'many':''}">${show.join('')}</div><div class="row9"><button class="wear9">${q9(o)==='cup'?'See the show':q9(o)==='train'?'Drive it':'Put it on a train'}</button><button class="ok9">Thank you!</button></div>`;
+   plus.hooray();talk(o.k==='train'?o.n+'!':o.k==='cup'?o.n+'!':o.k==='badge'||!o.out?.some(q=>q.k==='job')&&o.k==='all'?'Look what you won!':`You are ${/^[AEIO]/.test(job)?'an':'a'} ${job} now!`);void head;
    const end=()=>{host.remove();pop9=null;back(false);wait9=.6;if(!$('book').hidden)book();document.querySelector('#nmenu:not([hidden]) button')?.focus({preventScroll:true})};
    host.querySelector('.ok9').onclick=()=>{wake();plus.knock();end()};host.querySelector('.ok9').focus({preventScroll:true});
-   const q=o.k==='all'?o.out[0]:o,part9=q.k==='job'?'side':'top',v9=q.k==='job'?q.jobs.at(-1):GAMES9.indexOf(q.g)+1;
-   host.querySelector('.wear9').onclick=()=>{wake();plus.knock();look[mine][part9]=v9;save();end();part=PARTS.findIndex(x=>x[0]===part9);plus.garage?plus.garage.open('dress',part9):workshop()};
+   const q=o.k==='all'?o.out.find(q=>q.k==='train')||o.out[0]:o,part9=q.k==='job'?'side':q.k==='train'?'kind':'top',v9=q.k==='job'?q.jobs.at(-1):q.k==='train'?q.v:GAMES9.indexOf(q.g)+1;
+   host.querySelector('.wear9').onclick=()=>{wake();plus.knock();if(q.k==='cup'){end();plus.rewards.show(q.show||'fire');return}look[mine][part9]=v9;save();end();part=PARTS.findIndex(x=>x[0]===part9);plus.garage?plus.garage.open('dress',part9):workshop()};
   };
  }
  addEventListener('keydown',e=>{if(pop9&&e.key!=='Tab'&&e.key!=='Enter'&&e.key!==' ')e.stopImmediatePropagation()},true);
- plus.after.push(dt=>{if((wait9-=dt)<=0){wait9=1;if(free9())try{check9()}catch(e){console.error('rewards',e)}}});
+ plus.after.push(dt=>{if((wait9-=dt)<=0){wait9=1;if(free9()&&!plus.special?.on)try{check9()}catch(e){console.error('rewards',e)}}});
 
  /* ---- Counting the freight trains, which were not kept before ---- */
  {const was=plus.prize;plus.prize=n=>{if(plus.freight?.Y?.phase==='done'&&plus.freight.Y!==last9){last9=plus.freight.Y;bank.freight=Math.min(1e5,bank.freight+1)}was(n)}}
@@ -3792,13 +3831,14 @@ try{
 
  /* ---- The star chip on the main menu, and the sticker book's second page ---- */
  const chipb=document.createElement('button');chipb.id='stars9';$('who').after(chipb);
- function chip9(){const n=total9();chipb.hidden=!$('nmenu')||$('nmenu').hidden;chipb.innerHTML=`<svg viewBox="-13 -13 26 26" aria-hidden="true"><path d="${starPath(11)}" fill="#ffd23f" stroke="${INK}" stroke-width="1.500" stroke-linejoin="round"/></svg><b>${n}</b><span>${JOBS9[jobOf(n)][0]}</span>`;chipb.setAttribute('aria-label',`${n} stars. ${JOBS9[jobOf(n)][0]}. See your rewards`)}
+ function chip9(){const n=total9();chipb.hidden=!$('nmenu')||$('nmenu').hidden;chipb.innerHTML=`<svg viewBox="-13 -13 26 26" aria-hidden="true">${plus.rewards?.crown?.()?`<path d="M-7 -6L-8 -13L-3 -9L0 -13L3 -9L8 -13L7 -6Z" fill="#ffc933" stroke="${INK}"/>`:''}<path d="${starPath(11)}" fill="#ffd23f" stroke="${INK}" stroke-width="1.500" stroke-linejoin="round"/></svg><b>${n}</b><span>${JOBS9[jobOf(n)][0]}</span>`;chipb.setAttribute('aria-label',`${n} stars. ${JOBS9[jobOf(n)][0]}. See your rewards`)}
  {const was=only;only=function(id){was(id);chip9();wait9=Math.max(wait9,.7)}}
  let tab9=0;chipb.onclick=()=>{wake();plus.knock();tab9=1;book()};
  {const was=book;book=function(){
   was();const b=$('book'),n=total9(),j=jobOf(n),next=JOBS9[j+1],from=JOBS9[j][1];
-  const nav=`<div id="tabs9" role="group" aria-label="Which stickers?"><button data-t9="0" aria-pressed="${!tab9}">Animals</button><button data-t9="1" aria-pressed="${!!tab9}">Games</button></div>`;
+  const nav=`<div id="tabs9" role="group" aria-label="Which stickers?"><button data-t9="0" aria-pressed="${!tab9}">Animals</button><button data-t9="1" aria-pressed="${tab9===1}">Games</button><button data-t9="2" aria-pressed="${tab9===2}">Trophies</button></div>`;
   if(!tab9){b.insertAdjacentHTML('afterbegin',nav)}
+  else if(tab9===2)b.innerHTML=nav+plus.rewards.page();
   else b.innerHTML=nav+`<div id="job9"><div class="now9"><svg viewBox="-13 -13 26 26" aria-hidden="true"><path d="${starPath(11)}" fill="#ffd23f" stroke="${INK}" stroke-width="1.500" stroke-linejoin="round"/></svg><b>${n}</b><span>${JOBS9[j][0]}</span><i>${cog9()}${gears}</i></div><div class="bar9" role="img" aria-label="${next?`${next[1]-n} more stars to ${next[0]}`:'Every job is done'}"><u style="width:${next?Math.max(4,(n-from)/(next[1]-from)*100):100}%"></u></div><p>${next?`${next[1]-n} more ${next[1]-n===1?'star':'stars'} and you are a ${next[0]}!`:'You run the whole railway!'}</p></div>
    <div id="games9">${GAMES9.map((g,i)=>{const s=g.s(),k=Math.max(badgeOf(g,s),bank.badge[g.id]||0),to=g.at[k];return`<button data-g9="${i}" aria-label="${g.n}: ${k} of 3 stickers"><b>${g.n}</b><div>${[1,2,3].map(q=>sticker9(g,k>=q?q:0)).join('')}</div><small>${k>2?'All three!':g.free?`${s} of ${to}`:`<svg viewBox="-13 -13 26 26" aria-hidden="true"><path d="${starPath(11)}" fill="#f0a800"/></svg>${s} of ${to}`}</small></button>`}).join('')}</div>`;
   b.scrollTop=0;
@@ -3806,17 +3846,17 @@ try{
  {const was=$('book').onclick;$('book').onclick=e=>{const t=e.target.closest('[data-t9]'),g=e.target.closest('[data-g9]');
   if(t){wake();plus.knock();tab9=+t.dataset.t9;book();$('tabs9').children[tab9].focus({preventScroll:true});return}
   if(g){wake();const q=GAMES9[+g.dataset.g9];plus.knock();talk(q.n+'!');return}
-  if(e.target.closest('[data-i]'))was(e)}}
+  if(plus.rewards.tap?.(e))return;if(e.target.closest('[data-i]'))was(e)}}
  {const g=document.querySelector('#nmenu [data-g=pals]');g?.addEventListener('click',()=>{tab9=0},true)}
 
  plus.css(`#stars9{gap:7px;padding:0 14px 0 8px;font-size:21px;background:#fff;color:var(--ink);flex:0 1 auto;min-width:0;overflow:hidden;margin-right:auto}#stars9:hover{background:#fff3c4}#stars9 svg{width:32px;height:32px;stroke:none;fill:initial}#stars9 span{white-space:nowrap;font-size:18px;overflow:hidden;text-overflow:ellipsis}body:has(#stars9:not([hidden])) #who{margin-right:0}
 @media(max-width:760px){#stars9 span{display:none}#stars9{padding:0 10px 0 6px;font-size:19px;flex:none}body:has(#stars9:not([hidden])) #who b{display:none}#stars9 svg{width:26px;height:26px}}
 #gift9{position:fixed;inset:0;z-index:70;display:grid;place-items:safe center;padding:14px;background:#2a1520b8;overflow:auto}.card9{width:min(620px,100%);padding:clamp(14px,3.4vmin,28px);border-radius:28px;background:#fff6e4;color:var(--ink);text-align:center;display:grid;gap:clamp(8px,2vmin,16px);justify-items:center}.card9 h2{font-size:clamp(26px,5.6vmin,42px)}.card9 p{margin:0;font-size:clamp(19px,3.6vmin,26px);font-weight:800}
 .box9{width:min(48vmin,260px);height:auto;padding:0;background:none;animation:beat .9s ease-in-out infinite}.box9:hover{background:none}.box9 svg{width:100%;height:auto;stroke:none;fill:initial}
-.got9{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,1.8vmin,14px);width:100%}.got9>div{width:clamp(92px,21vmin,132px);display:grid;justify-items:center;align-content:end;gap:2px;padding:8px 6px;border-radius:18px;background:#fff}.got9 svg{width:100%;height:clamp(48px,10.500vmin,76px)}.got9 small{font-size:clamp(15px,2.600vmin,18px);line-height:1.05;font-weight:800}.got9 .wide9{width:100%;background:var(--signal)}.wide9 b{font-size:clamp(25px,5vmin,36px);line-height:1.05}.got9.many>div:not(.wide9){width:clamp(76px,15.500vmin,104px)}.got9.many svg{height:clamp(34px,7.400vmin,54px)}.got9.many{max-height:46vh;overflow:auto}
+.got9{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,1.8vmin,14px);width:100%}.got9>div{width:clamp(92px,21vmin,132px);display:grid;justify-items:center;align-content:end;gap:2px;padding:8px 6px;border-radius:18px;background:#fff}.got9 svg{width:100%;height:clamp(48px,10.500vmin,76px)}.got9 small{font-size:clamp(15px,2.600vmin,18px);line-height:1.05;font-weight:800}.got9 .big9{width:clamp(150px,38vmin,240px)}.got9 .big9 svg{height:clamp(84px,20vmin,140px)}.got9.many .big9{width:clamp(120px,26vmin,170px)!important}.got9.many .big9 svg{height:clamp(64px,14vmin,96px)}.got9 .big9 small{font-size:clamp(19px,3.400vmin,25px)}.got9 .wide9{width:100%;background:var(--signal)}.wide9 b{font-size:clamp(25px,5vmin,36px);line-height:1.05}.got9.many>div:not(.wide9){width:clamp(76px,15.500vmin,104px)}.got9.many svg{height:clamp(34px,7.400vmin,54px)}.got9.many{max-height:46vh;overflow:auto}
 .row9{display:flex;gap:12px;width:100%;position:sticky;bottom:0}.row9 button{flex:1;min-height:62px;font-size:clamp(18px,3.400vmin,24px);line-height:1.05;background:#fff;color:var(--ink);box-shadow:0 4px 0 #0002}.row9 .ok9{background:#5fdc78}.row9 .ok9:hover{background:#4fcf69}.row9 button:hover{background:#ffeaa3}
 .float9{position:absolute;left:50%;top:16%;translate:-50% 0;display:flex;align-items:center;gap:8px;padding:8px 22px;border-radius:22px;background:#fff;color:var(--ink);font-size:34px;font-weight:800;pointer-events:none;animation:float9 2s ease-out forwards;z-index:3}.float9 svg{width:42px;height:42px}@keyframes float9{0%{scale:.5;opacity:0}15%{scale:1.1;opacity:1}75%{opacity:1}to{translate:-50% -50px;opacity:0}}
-#tabs9{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(420px,100%);margin:0 auto 14px;padding:5px;border-radius:20px;background:#fff}#tabs9 button{background:none;color:var(--ink);font-size:21px;min-height:50px}#tabs9 button[aria-pressed=true]{background:var(--maroon);color:#fff}
+#tabs9{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;width:min(560px,100%);margin:0 auto 14px;padding:5px;border-radius:20px;background:#fff}#tabs9 button{background:none;color:var(--ink);font-size:21px;min-height:50px}#tabs9 button[aria-pressed=true]{background:var(--maroon);color:#fff}
 #job9{max-width:760px;margin:0 auto 16px;padding:12px 18px 10px;border-radius:22px;background:#fff;color:var(--ink)}.now9{display:flex;align-items:center;gap:10px;font-size:clamp(20px,3.600vmin,28px);font-weight:800;line-height:1.1}.now9 svg{width:40px;height:40px}.now9 b{font-size:1.25em}.now9 i{margin-left:auto;display:flex;align-items:center;gap:6px;font-style:normal}.bar9{height:18px;margin:8px 0 6px;border-radius:9px;background:#eadfce;overflow:hidden}.bar9 u{display:block;height:100%;border-radius:9px;background:#ffc21a}#job9 p{margin:0;font-size:19px;font-weight:800}
 #games9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#games9 button{flex-direction:column;gap:2px;padding:10px 8px;border-radius:20px;background:#fff;color:var(--ink);line-height:1.1}#games9 button:hover{background:#fff3c4}#games9 b{font-size:20px}#games9 div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%;max-width:270px}#games9 div svg{width:100%;height:auto;stroke:none;fill:initial}#games9 small{display:flex;align-items:center;gap:4px;font-size:17px}#games9 small svg{width:20px;height:20px;stroke:none}
 @media(max-width:760px){#games9{grid-template-columns:1fr 1fr;gap:9px}#games9 b{font-size:17px}}@media(prefers-reduced-motion:reduce){.box9{animation:none}}`);
@@ -3981,6 +4021,84 @@ try{
  plus.add({id:'gamemusic',name:'Quiet music in the games'});
 }
 }catch(e){console.error('95-game-music',e)}
+// ==== 93-special-trains.js ====
+try{
+/* Special trains to win, and trophies for the biggest things anybody can do in this game, each with a surprise show.
+   The 3D pictures of the trains are in kinds.js (inside garage.js, explorer.js, railway.js and builder.js); the flat ones are beside the other trains in index.html.
+   What was won is kept in the save, in `bank.prize`: k10 to k16 are trains, t1 to t12 trophies. Once won, always won.
+   Players from before this was here (`bank.old`) keep every train that was free then. New players win three of those back early.
+   Needs 90-rewards.js, which hands the prizes over. */
+{
+ const cnt3=o=>Object.values(o||{}).filter(Boolean).length;
+ /* ---- what each train takes ---- */
+ const rw=plus.rewards,gold9=()=>rw.GAMES.filter(g=>Math.max(rw.badgeOf(g),bank.badge[g.id]||0)>2).length,mech9=()=>Object.values(bank.mech).reduce((a,n)=>a+n,0),tot=()=>rw.total();
+ // id: [words, how many now, how many it takes]
+ const TAKE={6:['Win 5 stars',tot,5],8:['Win 15 stars',tot,15],9:['Win 30 stars',tot,30],
+  10:['Buy Faster engine 3 times',()=>Math.max(...boosts.map(b=>b[0])),3],13:['Win 50 stars',tot,50],14:['Win 15 Mechanic stars',mech9,15],11:['Win 120 stars',tot,120],15:['Visit all 11 lands',()=>cnt3(expl.lands),11],12:['Win 6 gold stickers',gold9,6],16:['Win 12 gold stickers',gold9,12]};
+ const has9=k=>!TAKE[k]||k<10&&bank.old||bank.prize['k'+k];
+ kindOk=v=>!!has9(v);
+ {const was=lockWords;lockWords=(p,v)=>p==='kind'&&TAKE[v]?TAKE[v][0]:was(p,v)}
+ const far9=([,f,n])=>`${Math.min(n,f())} of ${n}`;
+
+ /* ---- the trophies. pic is about 22 across; show says which surprise it has ---- */
+ const g9=`stroke="${INK}" stroke-width="1.300" stroke-linejoin="round" stroke-linecap="round"`,zooN=33;
+ const TRO=[
+  {n:'Map master',w:'3 stars at every stop',f:()=>Math.max(...won.map(w=>{let n=0;for(let l=0;l<LEVELS;l++)if(l%4<3&&w[l]>2)n++;return n})),at:33,show:'parade',a:`<path d="M-9 -6L-3 -8L3 -6L9 -8V6L3 8L-3 6L-9 8Z" fill="#8fe3a8" ${g9}/><path d="M-6 3Q-2 -5 1 0T7 -4" fill="none" stroke="#d3203a" stroke-width="2"/>`},
+  {n:'World explorer',w:'Find all 22 places',f:()=>cnt3(expl.places),at:22,show:'fire',a:`<circle r="9" fill="#4aa3e0" ${g9}/><path d="M-6 -4Q-2 -8 1 -6Q2 -2 -2 -1Q-3 3 -6 1ZM3 1Q8 0 6 5Q3 8 2 6Z" fill="#5fc46a"/>`},
+  {n:'Best friend',w:'Take all 11 friends home',f:()=>{let n=0;for(let i=0;i<11;i++)if(expl.happy?.[i])n++;return n},at:11,show:'zoo',a:`<path transform="scale(.8)" d="M0 11Q-14 1 -10 -6Q-5 -12 0 -5Q5 -12 10 -6Q14 1 0 11Z" fill="#ff5c8a" ${g9}/>`},
+  {n:'Gold finder',w:'Find 33 bars of gold',f:()=>cnt3(expl.gold),at:33,show:'gold',a:`<path d="M-10 6L-7 -3H3L6 6Z" fill="#ffc933" ${g9}/><path d="M-3 -3L-1 -9H7L10 -3Z" fill="#ffd966" ${g9}/>`},
+  {n:'Whistle finder',w:'Find every golden whistle',f:()=>plus.whistles?.count||0,at:plus.whistles?.total||78,show:'fire',a:`<path d="M-9 -4H9V0H3Q3 7 -3 7T-9 1Z" fill="#ffc933" ${g9}/><circle cx="-3" cy="1.500" r="2.200" fill="#a8741a"/>`},
+  {n:'Animal friend',w:'Meet all 33 animals',f:()=>cnt3(met),at:zooN,show:'zoo',a:`<g fill="#8a5a33" ${g9}><ellipse cy="4" rx="6" ry="5"/><circle cx="-7" cy="-3" r="2.600"/><circle cx="-2.500" cy="-7" r="2.600"/><circle cx="3" cy="-7" r="2.600"/><circle cx="7.500" cy="-3" r="2.600"/></g>`},
+  {n:'Master mechanic',w:'3 stars for all 24 jobs',f:()=>Object.entries(bank.mech).filter(([i,n])=>+i<24&&n>2).length,at:24,show:'parade',a:`<g transform="scale(.82)">${COG}</g>`},
+  {n:'Super train',w:'Buy every upgrade for a train',f:()=>Math.max(...boosts.map(b=>b[0]+b[1]+b[2])),at:9,show:'fire',a:`<path d="M-9 4Q-4 -8 9 -8Q8 4 -4 9L-4 4Z" fill="#ff7a2e" ${g9}/><circle cx="2" cy="-2" r="2.500" fill="#fff"/>`},
+  {n:'Track builder',w:'3 stars in all 11 levels',f:()=>(rugs.lev?.stars||[]).filter(n=>n>2).length,at:11,show:'parade',a:`<path d="M-9 -5Q0 -9 9 -5M-9 4Q0 0 9 4" fill="none" stroke="#a5713a" stroke-width="2.600"/><path d="M-6 -8V4M0 -9V3M6 -8V4" stroke="#6b431d" stroke-width="2"/>`},
+  {n:'House driver',w:'Every star on the big railway',f:()=>Math.min(1,bigr.rounds||0),at:1,show:'gold',a:`<path d="M-10 0L0 -9L10 0H7V8H-7V0Z" fill="#ffd966" ${g9}/><path d="M-2 8V3H3V8Z" fill="#8a5a33"/>`},
+  {n:'Railway boss',w:'Win 750 stars',f:tot,at:750,show:'fire',a:`<path d="${starPath(10)}" fill="#ffd23f" ${g9}/>`},
+  {n:'Train legend',w:'Win all the other trophies',f:()=>{let n=0;for(let i=1;i<12;i++)if(bank.prize['t'+i])n++;return n},at:11,show:'all',a:`<path d="M-10 7L-11 -6L-4 0L0 -10L4 0L11 -6L10 7Z" fill="#ffc933" ${g9}/><circle cy="3" r="2.200" fill="#d3203a"/>`}];
+ const cup=(t,ok)=>`<svg viewBox="-27 -30 54 60" aria-hidden="true" ${ok?'':'style="filter:grayscale(1) brightness(.72);opacity:.5"'}><path d="M-17 -22H-24Q-25 -6 -13 -3M17 -22H24Q25 -6 13 -3" fill="none" stroke="${INK}" stroke-width="6"/><path d="M-17 -22H-24Q-25 -6 -13 -3M17 -22H24Q25 -6 13 -3" fill="none" stroke="#ffc933" stroke-width="3"/><path d="M-18 -26H18Q18 4 4 7V16H-4V7Q-18 4 -18 -26Z" fill="#ffc933" stroke="${INK}" stroke-width="2"/><path d="M-13 -23Q-13 -8 -8 0" fill="none" stroke="#fff3b0" stroke-width="3" stroke-linecap="round"/><path d="M-12 16H12V25H-12Z" fill="#8a5a33" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><g transform="translate(0 -12)scale(.86)"><circle r="12.500" fill="#fffbe9" stroke="${INK}" stroke-width="1"/><g transform="scale(.88)">${t.a}</g></g></svg>`;
+
+ /* ---- handing them over: 90-rewards.js asks what is due ---- */
+ const trainPic=k=>crop('-46 -22 92 44',engine(COL[mine],{...look[mine],kind:k,chimney:0,top:0,front:0}));
+ plus.rewards.more=()=>{const out=[];for(const k in TAKE)if(!has9(+k)&&TAKE[k][1]()>=TAKE[k][2])out.push({k:'train',v:+k,id:'k'+k,n:KINDN[k],pic:()=>trainPic(+k),g:0});
+  TRO.forEach((t,i)=>{if(!bank.prize['t'+(i+1)]&&t.f()>=t.at)out.push({k:'cup',id:'t'+(i+1),n:t.n,pic:()=>cup(t,1),g:10,show:t.show})});return out};
+
+ /* ---- the third page of the sticker book ---- */
+ plus.rewards.page=()=>`<div id="tro9"><h3>Trains to win</h3><div class="row3">${[6,8,9,10,13,14,11,15,12,16].filter(k=>k>9||!bank.old).map(k=>{const ok=has9(k);return`<button data-k9="${k}" class="${ok?'':'no9'}" aria-label="${KINDN[k]}. ${ok?'You have it':TAKE[k][0]}">${trainPic(k)}<b>${KINDN[k]}</b><small>${ok?'You have it!':TAKE[k][0]+'<br>'+far9(TAKE[k])}</small></button>`}).join('')}</div><h3>Trophies</h3><div class="row3">${TRO.map((t,i)=>{const ok=bank.prize['t'+(i+1)];return`<button data-u9="${i}" aria-label="${t.n}. ${ok?'Won. Tap for the show':t.w}">${cup(t,ok)}<b>${t.n}</b><small>${ok?'Tap for a surprise!':t.w+'<br>'+far9(['',t.f,t.at])}</small></button>`}).join('')}</div></div>`;
+ plus.rewards.tap=e=>{const a=e.target.closest('[data-k9]'),b=e.target.closest('[data-u9]');if(!a&&!b)return false;wake();plus.knock();
+  if(a){const k=+a.dataset.k9;if(has9(k)){look[mine].kind=k;save();plus.garage?plus.garage.open('dress','kind'):workshop()}else talk(`${TAKE[k][0]}!`)}
+  else{const i=+b.dataset.u9,t=TRO[i];if(bank.prize['t'+(i+1)])show9(t.show);else talk(`${t.w}!`)}return true};
+
+ /* ---- the shows: a parade of every train, the animals, fireworks, or golden rain. A tap ends them. ---- */
+ let show3=null;
+ function show9(kind){
+  if(show3)return;const host=document.createElement('button');host.id='show9';if(kind==='fire'||kind==='gold')host.className='sky9';host.setAttribute('aria-label','The show. Tap to stop');host.innerHTML='<canvas></canvas><div></div>';document.body.append(host);const cv=host.firstChild,c=cv.getContext('2d'),dv=host.lastChild,dpr=Math.min(devicePixelRatio||1,1.5),from=document.activeElement;
+  let W=0,H=0;const fit=()=>{W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0)};fit();addEventListener('resize',fit);
+  const all=kind==='all',LONG=all?24:13,P=[],F=[],ROW=[],R=Math.random,HU=['#ff5c5c','#ffd23f','#5fdc78','#5cc8ff','#c58bff','#ff86bd','#fff'];let t=0,last=0,raf=0,nf=.3,ng=0;
+  const u=Math.min(W,H)/600;
+  if(kind==='parade'||all)[10,13,14,11,15,12,16,0,4].forEach((k,i)=>{const ci=i%7,l=look[ci],was=l.kind;let s;try{l.kind=k;s=k>1?plus.engineK(ci,false,k):null}finally{l.kind=was}const e=document.createElement('div');e.className='car9';e.innerHTML=s?`<svg viewBox="-130 -170 260 190">${s}</svg>`:`<svg viewBox="-36 -24 74 48">${engine(COL[ci],{...l,kind:k})}</svg>`;dv.append(e);ROW.push({e,w:260*u+60})});
+  if(kind==='zoo'||all){const a=mixUp([...Array(zooN).keys()]).slice(0,11);a.forEach((i,j)=>{const e=document.createElement('div');e.className='car9 hop9';e.style.setProperty('--d',`-${(j*.13)%0.6}s`);e.innerHTML=`<svg viewBox="-20 -28 40 40">${critter(15,i)}</svg>`;dv.append(e);ROW.push({e,w:120*u+50})})}
+  const boom=()=>{const x=W*(.15+R()*.7),y=H*(.12+R()*.38),h=HU[R()*HU.length|0],h2=HU[R()*HU.length|0],n=64,ty=R()*3|0;for(let i=0;i<n;i++){const a=i/n*6.283,s=(ty===1?(i%2?1:.55):ty===2?.5+.5*Math.abs(Math.sin(a*2.5)):.35+R()*.7)*330*u;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1.5+R()*.5,m:2,c:i%3?h:h2,r:4*u+1.2})}if(sound&&audio){gust('lowpass',190+R()*90,.6,.17,.004,.05,.5);gust('highpass',3800,.5,.014,.1,.25,.6,.12)}};
+  plus.hooray();
+  const step=now=>{raf=requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000||.016);last=now;if(document.hidden)return;t+=dt;c.clearRect(0,0,W,H);
+   if((kind==='fire'||all)&&t<LONG-2.2&&(nf-=dt)<0){nf=calm.matches?1.6:.4+R()*.4;const x=W*(.2+R()*.6);if(F.length<9)F.push(x);boom()}
+   if((kind==='gold'||all&&t>9)&&t<LONG-2&&(ng-=dt)<0){ng=.045;P.push({x:R()*W,y:-20,vx:(R()-.5)*40,vy:(120+R()*120)*u,l:5,m:5,c:R()<.75?'#ffc933':'#fff3b0',r:(7+R()*9)*u+2,s:1,a:R()*6,g:60});if(sound&&audio&&R()<.16)plus.strike([784,880,1047,1175,1319,1568][R()*6|0],.02,.5)}
+   for(let i=P.length-1;i>=0;i--){const p=P[i];p.l-=dt;if(p.l<0||p.y>H+40){P.splice(i,1);continue}p.vy+=(p.g??90)*u*dt;if(!p.s){p.vx*=1-dt*1.3;p.vy*=1-dt*1.1}p.x+=p.vx*dt;p.y+=p.vy*dt;c.globalAlpha=Math.min(1,p.l/p.m*2);c.fillStyle=p.c;c.beginPath();if(p.s){p.a+=dt*3;for(let j=0;j<10;j++){const a=p.a+j*.628,q=j%2?p.r*.45:p.r;c.lineTo(p.x+Math.cos(a)*q*Math.abs(Math.cos(p.a*.7)),p.y+Math.sin(a)*q)}}else{c.arc(p.x,p.y,p.r,0,7);c.strokeStyle=p.c;c.lineWidth=p.r*1.1;c.lineCap='round';c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*.11,p.y-p.vy*.11);c.stroke()}c.fill()}c.globalAlpha=1;
+   for(const q of ROW)q.e.style.transform=`translateX(${q.px=q.x0+t*sp9}px)`;
+   if(ROW.length?t>3&&ROW.every(q=>q.px>W)&&t>(all?16:0):t>LONG)end()};
+  // One behind another, all at the same speed, from off the left side.
+  let at9=0;for(const q of ROW){q.e.style.width=q.w+'px';at9+=q.w*1.04;q.x0=-at9;q.px=q.x0;q.e.style.transform=`translateX(${q.x0}px)`}const sp9=(W+at9)/(all?22:12);
+  if(kind!=='fire'&&kind!=='gold')[700,2600].forEach(d=>setTimeout(()=>{if(show3)hoot(look[mine])},d));
+  const end=()=>{if(!show3)return;show3=null;cancelAnimationFrame(raf);removeEventListener('resize',fit);host.remove();from?.focus?.({preventScroll:true})};
+  show3={host,end,kind};host.onclick=end;host.focus({preventScroll:true});raf=requestAnimationFrame(step)}
+ addEventListener('keydown',e=>{if(show3&&(e.key==='Escape')){e.stopImmediatePropagation();show3.end()}},true);
+ plus.rewards.show=show9;plus.special={TAKE,TRO,has:has9,show:show9,get on(){return show3}};
+ // The star chip wears a crown once every trophy is won.
+ {const was=plus.rewards.chip;plus.rewards.crown=()=>!!bank.prize.t12}
+ plus.css(`#show9{position:fixed;inset:0;z-index:80;padding:0;border-radius:0;background:radial-gradient(circle at 50% 110%,#3c3f86,#12143a 75%);overflow:hidden;display:block}#show9:hover{background:radial-gradient(circle at 50% 110%,#3c3f86,#12143a 75%)}#show9 canvas{position:absolute;inset:0;width:100%;height:100%}#show9>div{position:absolute;left:0;bottom:12%;width:100%;height:0}#show9 .car9:not(.hop9){bottom:-10px}#show9>div:after{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:repeating-linear-gradient(90deg,#8a5a33 0 16px,transparent 16px 34px),linear-gradient(#c7ced5,#c7ced5) 0 0/100% 5px no-repeat}#show9.sky9>div:after{display:none}.car9{position:absolute;left:0;bottom:0;will-change:transform}.car9 svg{display:block;width:100%;height:auto;overflow:visible;stroke:none;fill:initial}.hop9 svg{animation:hop9 .6s var(--d) ease-in-out infinite}@keyframes hop9{50%{transform:translateY(-22%) rotate(5deg)}}@media(prefers-reduced-motion:reduce){.hop9 svg{animation:none}}
+#tro9 h3{margin:14px 4px 8px;font-size:clamp(22px,4vmin,30px)}#tro9 .row3{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:11px}#tro9 button{flex-direction:column;justify-content:flex-start;gap:2px;padding:9px 7px 10px;border-radius:20px;background:#fff;color:var(--ink);line-height:1.1}#tro9 button:hover{background:#fff3c4}#tro9 svg{width:100%;height:82px;stroke:none;fill:initial}#tro9 b{font-size:19px}#tro9 small{font-size:16px;font-weight:700}#tro9 .no9{position:relative;background:#f3eadb}#tro9 .no9 svg{opacity:.72}#tro9 .no9:after{content:'';position:absolute;right:9px;top:9px;width:30px;height:30px;border-radius:50%;background:#2a1520 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3' fill='none' stroke='%23fff' stroke-width='2.400'/%3E%3Crect x='6' y='11' width='12' height='8' rx='2' fill='%23ffd23f'/%3E%3C/svg%3E")}@media(max-width:480px){#tro9 .row3{grid-template-columns:1fr 1fr}#tro9 svg{height:70px}}`);
+ plus.rewards.chip();plus.add({id:'special',name:'Special trains'});
+}
+}catch(e){console.error('93-special-trains',e)}
 //ADDONS END
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

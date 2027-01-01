@@ -12959,6 +12959,636 @@
    ],
    "big": false,
    "also": []
+  },
+  {
+   "id": "you-found-a-gold-bar",
+   "text": "You found a gold bar!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "you-found-all-the-gold",
+   "text": "You found all the gold!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "lets-go-for-a-walk",
+   "text": "Let's go for a walk!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "the-track-is-clear",
+   "text": "The track is clear!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "good-job",
+   "text": "Good job!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "you-did-every-job",
+   "text": "You did every job!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "somebody-needs-help-get-out",
+   "text": "Somebody needs help! Get out!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "get-out-and-pull-the-lever",
+   "text": "Get out and pull the lever!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "get-out-and-push",
+   "text": "Get out and push!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "something-is-on-the-track-get-out-and-push-it-away",
+   "text": "Something is on the track! Get out and push it away!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "carry-the-lamb-to-its-mom",
+   "text": "Carry the lamb to its mom!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "bring-the-fish-to-the-seal",
+   "text": "Bring the fish to the seal!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "bring-water-to-the-thirsty-camel",
+   "text": "Bring water to the thirsty camel!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "carry-the-baby-penguin-to-its-mom",
+   "text": "Carry the baby penguin to its mom!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "bring-the-cheese-to-the-mouse",
+   "text": "Bring the cheese to the mouse!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "bring-the-battery-to-the-robot",
+   "text": "Bring the battery to the robot!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "bring-the-banana-to-the-monkey",
+   "text": "Bring the banana to the monkey!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "carry-the-egg-to-the-dinosaur",
+   "text": "Carry the egg to the dinosaur!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "bring-the-candy-to-the-gingerbread-man",
+   "text": "Bring the candy to the gingerbread man!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "carry-the-baby-turtle-to-its-mom",
+   "text": "Carry the baby turtle to its mom!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "bring-the-bone-to-the-puppy",
+   "text": "Bring the bone to the puppy!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "carry-the-duckling-to-its-mom",
+   "text": "Carry the duckling to its mom!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "put-the-sock-in-the-laundry-basket",
+   "text": "Put the sock in the laundry basket!",
+   "where": [
+    "Jobs on foot and gold bars in the 3D games"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "3-stars-at-every-stop",
+   "text": "3 stars at every stop",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "3-stars-for-all-24-jobs",
+   "text": "3 stars for all 24 jobs",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "3-stars-in-all-11-levels",
+   "text": "3 stars in all 11 levels",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "animal-friend",
+   "text": "Animal friend",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "best-friend",
+   "text": "Best friend",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "boing-right-over-it",
+   "text": "Boing right over it!",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "buy-every-upgrade-for-a-train",
+   "text": "Buy every upgrade for a train",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "buy-faster-engine-3-times",
+   "text": "Buy Faster engine 3 times",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "crystal-train",
+   "text": "Crystal train",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "every-star-on-the-big-railway",
+   "text": "Every star on the big railway",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "find-33-bars-of-gold",
+   "text": "Find 33 bars of gold",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "find-all-22-places",
+   "text": "Find all 22 places",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "find-every-golden-whistle",
+   "text": "Find every golden whistle",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "fire-train",
+   "text": "Fire train",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "gold-finder",
+   "text": "Gold finder",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "golden-train",
+   "text": "Golden train",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "house-driver",
+   "text": "House driver",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "lightning-train",
+   "text": "Lightning train",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "map-master",
+   "text": "Map master",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "master-mechanic",
+   "text": "Master mechanic",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "meet-all-33-animals",
+   "text": "Meet all 33 animals",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "monster-truck",
+   "text": "Monster truck",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "much-faster-with-flames",
+   "text": "Much faster, with flames!",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "now-your-train-can-jump",
+   "text": "Now your train can jump!",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "railway-boss",
+   "text": "Railway boss",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "rocket-train",
+   "text": "Rocket train",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "stars-and-stripes",
+   "text": "Stars and Stripes",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "stars-fly-to-your-train",
+   "text": "Stars fly to your train!",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "super-train",
+   "text": "Super train",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "take-all-11-friends-home",
+   "text": "Take all 11 friends home",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "track-builder",
+   "text": "Track builder",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "train-legend",
+   "text": "Train legend",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "visit-all-11-lands",
+   "text": "Visit all 11 lands",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "whistle-finder",
+   "text": "Whistle finder",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "win-12-gold-stickers",
+   "text": "Win 12 gold stickers",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "win-120-stars",
+   "text": "Win 120 stars",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "win-15-mechanic-stars",
+   "text": "Win 15 Mechanic stars",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "win-15-stars",
+   "text": "Win 15 stars",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "win-30-stars",
+   "text": "Win 30 stars",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "win-5-stars",
+   "text": "Win 5 stars",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "win-50-stars",
+   "text": "Win 50 stars",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "win-6-gold-stickers",
+   "text": "Win 6 gold stickers",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "win-750-stars",
+   "text": "Win 750 stars",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "win-all-the-other-trophies",
+   "text": "Win all the other trophies",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "world-explorer",
+   "text": "World explorer",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "you-won-a-new-train",
+   "text": "You won a new train!",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "you-won-a-trophy",
+   "text": "You won a trophy!",
+   "where": [
+    "Special trains, upgrades and trophies"
+   ],
+   "big": false,
+   "also": []
   }
  ],
  "typed": [

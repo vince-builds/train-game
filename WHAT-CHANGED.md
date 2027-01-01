@@ -41,6 +41,8 @@ On 1 January 2027 quiet music was added to the games: nine tunes made for this g
 
 On 1 January 2027 Ray's big railway grew through the house (`railway.js`, opened by `addons/86-big-railway.js`): golden parts close the gaps in the track, and the way goes from the rug to the living room, the kitchen, the basement and the garden. The Trains button has the workshop's trains, the trains from Build a track, and the black express for the black track. In Build a track (`builder.js`) the track is made of separate wooden pieces again, with pegs and holes. To undo it, put the files from `Backups/changed-files-2027-01-01-before-house` back.
 
+On 1 January 2027 two parts came together. In the three 3D games (`explorer.js`, `railway.js`, `builder.js`) you can look around with the right mouse button or a finger, sit in the driver's cab, open things to find gold bars, get out and walk, and do jobs on foot: carry something, pull a lever, push something heavy. And there are seven special trains to win (fire, lightning, stars and stripes, rocket, golden, monster truck, crystal), upgrades you can see and feel, a Fast button that builds up, and twelve trophies (`garage.js`, `addons/93-special-trains.js`). To undo it, put the files from `Backups/changed-files-2027-01-01-before-trains-and-jobs` back.
+
 ## New things
 
 | Addition | What it does | Files |
