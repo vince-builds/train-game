@@ -57,6 +57,8 @@ On 1 January 2027 the game was made faster and smaller. It looks, sounds and pla
 - `build.ps1 -NoRules` builds without the Blood compiler, with the rules as they were last built.
 - `netlify/make.ps1` copies `garage.js`, `music/` and `voices/` too. `tablet/make.ps1` makes the one-file version for a tablet without internet. Run `build.ps1` first.
 
+On 1 January 2027 the game on the website learned to get new versions by itself (`addons/96-new-version.js`). On the main menu or the start page it asks the website whether there is a newer game, fetches it quietly, and opens it once nobody has tapped for three seconds. It never does this in a game, and saves are not touched. It is off in the one-file tablet game and inside claude.ai. To undo it, delete that file and build.
+
 ## New things
 
 | Addition | What it does | Files |
