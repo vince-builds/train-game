@@ -14,7 +14,7 @@
     gone: what to do when it cannot be fetched, after a second try, or does not start. again: open it once more when 3D stops. */
  plus.opener=({id,file,name,words,more,old,gone,again})=>{
   let load6=null,lost6=-1e9;
-  const try6=src=>new Promise((ok,no)=>{if(window[name])return ok();const s=document.createElement('script'),fail=()=>{clearTimeout(t);s.remove();no(Error(file))},t=setTimeout(fail,30000);s.src=src;s.onload=()=>{clearTimeout(t);window[name]?ok():fail()};s.onerror=fail;document.head.append(s)}),
+  const try6=file=>new Promise((ok,no)=>{if(window[name])return ok();const s=document.createElement('script'),fail=()=>{clearTimeout(t);s.remove();no(Error(file))},t=setTimeout(fail,120000);s.src=file;s.onload=()=>{clearTimeout(t);window[name]?ok():fail()};s.onerror=fail;document.head.append(s)}),
    // The second try asks the website itself, not the copy the browser kept.
    fetch6=()=>load6||=try6(file).catch(()=>try6(file+'?again='+Date.now())).catch(e=>{load6=null;throw e});
   const open6=rest=>{
@@ -34,7 +34,7 @@
    fetch6().then(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60+rest)))).then(()=>{
     if(over)return;document.body.append(host);if(!window[name].open(host,api)){can=false;flat6();return}
     ran=true;const s=document.createElement('style');s.textContent='#nav #home{order:-1}';window[name].now.host.shadowRoot.append(s);wait.remove();
-   }).catch(e=>{console.warn(e);if(over)return;try{window[name]?.close()}catch{}end();gone()});
+   }).catch(e=>{console.warn(e);if(over)return;try{window[name]?.close()}catch{}end();gone(e)});
   };
   return()=>open6(0);
  };

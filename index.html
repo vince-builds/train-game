@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>/* The lettering comes from the internet, and the game must never wait for it. */{const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap";document.head.append(l)}</script>
 <style>
+/* While the page is still arriving, and until the new screens are ready, only this shows: never half a page. */
+body:not(.n-on)>header,body:not(.n-on)>main{visibility:hidden}
+body:not(.n-on)::before{content:"Getting the trains ready\2026";position:fixed;inset:0;display:grid;place-content:center;padding:20px;background:#b9783c;color:#fff;font-size:clamp(25px,5vmin,40px);font-weight:800;text-align:center}
 :root{color-scheme:light;--maroon:#7a1830;--deep:#56101f;--signal:#ffd23f;--ink:#2a1520}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -175,7 +178,7 @@ article h3{padding:10px 16px 0;font-size:25px}
 <section id="start" aria-label="Start menu">
 <svg id="scene" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
 <h2><b>Ray’s</b> Train Game</h2>
-<div id="begin"><button id="play">Play</button><button data-g="drive">Drive the train</button><button data-g="lay">Build a track</button><button id="fix">Train workshop</button><button data-g="pals">Sticker book</button></div>
+<div id="begin"><button id="play">Play</button><button id="fix">Train workshop</button></div>
 <svg id="track" viewBox="0 0 260 92" aria-hidden="true"></svg>
 </section>
 <section id="home" hidden>
@@ -1168,7 +1171,7 @@ function openReady(i){
 }
 const pack=()=>cars2.map(t=>[t.c,key(t.x,t.y),t.extra]),keepIt=()=>{B.trains=pack();if(visitor)visitor=B;else lands[landAt]=B;save()};
 function build(){
- visit('build','Build a track');shedTab=0;openShed(landAt);say('Draw a railway with your finger!');
+ // The track editor opens here: addons/87-track-editor.js.
 }
 function openShed(i,guest=null){
  const last=guest||lands[i];landAt=i;visitor=guest;B=keepLand(last)||(i||lands.some(Boolean)?blank(i%MAPS.length):keepLand(starter()));undo=null;dragAt=null;$('sheds').hidden=true;
@@ -2301,120 +2304,6 @@ plus.rail=y=>`<rect x="-2000" y="${y}" width="5000" height="22" fill="#d8c6a5"/>
 plus.party=(host,x,y,l=110)=>{if(calm.matches)return;for(let i=0;i<18;i++){const g=document.createElementNS(NS,'g'),a=i*.7,r=l+i%4*30;g.setAttribute('transform',`translate(${x} ${y})`);g.setAttribute('pointer-events','none');g.innerHTML=`<path d="${starPath(12)}" fill="${HUE[i%5]}" stroke="#fff" stroke-width="1.500"/>`;host.append(g);g.firstChild.animate([{transform:'scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r*.8-40}px) rotate(${i*40}deg)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*r*1.2}px,${Math.sin(a)*r+50}px) rotate(${i*70}deg)`,opacity:0}],{duration:1600,easing:'ease-out',fill:'forwards'}).onfinish=()=>g.remove()}};
 plus.prize=n=>{gears=Math.min(999,gears+n);save()};
 window.yard.plus=plus;
-// ==== 10-alive.js ====
-try{
-/* Ray's railway comes alive: in Build a track, places near the line offer little jobs.
-   The rules (what can be reached, which job, which way to turn) are in rules/alive.blood.
-   To remove for good: delete this file, rules/alive.blood and rules/alive_tests.blood, then build. */
-plus.css(`#jobcard{position:absolute;left:10px;bottom:10px;display:flex;align-items:stretch;gap:6px;max-width:min(430px,calc(100% - 226px))}#jobcard button{border:4px solid var(--ink);border-radius:18px;background:#fff;color:var(--ink)}#jobcard button:hover{background:#ffeaa3}#jobgo{flex-direction:column;gap:2px;min-height:92px;padding:6px 10px;font-size:18px;line-height:1.1}#jobgo.new{background:var(--signal);animation:beat 1s ease-in-out infinite}#jobgo svg{width:150px;height:52px;stroke:none;fill:initial}#jobnext{flex-direction:column;gap:0;width:62px;padding:0;font-size:14px;line-height:1.05}#jobnext svg{width:28px;height:28px}
-@media(max-width:640px){#jobcard{left:8px;bottom:8px;max-width:calc(100% - 176px)}#jobgo{min-height:76px;font-size:15px;padding:4px 6px}#jobgo{min-width:0}#jobgo svg{width:104px;height:38px}#jobcard #jobnext{flex:none;width:48px}#jobnext span{display:none}}@media(max-height:520px){#jobgo{min-height:60px}#jobgo span{display:none}#jobnext span{display:none}}`);
-{
- // What a place is called, and what can be fetched from it. A place with nothing to fetch has a visitor who wants to go somewhere.
- const PLACE={stop:'station',house:'house',shop:'shop',tower:'tower',barn:'barn',windmill:'windmill',lighthouse:'lighthouse',castle:'castle',fountain:'fountain',ferris:'big wheel',circus:'circus',balloon:'balloon',rocket:'rocket',dome:'space dome',snowman:'snowman',pond:'pond',volcano:'volcano'},NAMES=Object.keys(PLACE),
-  GIVES={tree:1,pine:1,jungle:1,rock:0,volcano:0,shop:2,house:7,barn:6,pond:3,chest:5,cupcake:4,lolly:4,cane:4,gum:4},GUEST=50,ANIMAL=10,WISH=['castle','windmill','barn','shop','house','circus','ferris'];
- let mem2=0,job=null,home2=null,wish='',rest=3,check=0,told=0,steer='';
- const cellOf=k=>{const[c,r]=un(k);return r*GW+c},keyOf=i=>key(i%GW,i/GW|0),on=()=>plus.on('alive'),here=t=>t.y*GW+t.x;
- const card=document.createElement('div');card.id='jobcard';card.hidden=true;card.innerHTML='<button id="jobgo"></button><button id="jobnext" aria-label="A different job"><svg viewBox="0 0 24 24"><path d="M4 12A8 8 0 0 1 18 7M20 12A8 8 0 0 1 6 17M18 2V7H13M6 22V17H11"/></svg><span>Other job</span></button>';$('board').append(card);
- // The railway as the rules want it.
- function tell(){
-  if(!mem2)mem2=plus.room(R.yard_land_size());R.yard_land_clear(mem2,plus.seed());
-  for(const[k,e]of Object.entries(B.cells))R.yard_land_track(mem2,cellOf(k),e[0],isBridge(e)?1:0);
-  for(const[k,[n,c]]of Object.entries(B.things)){const g=n==='critter'?ANIMAL+c:n in GIVES?GIVES[n]+1:PLACE[n]&&n!=='stop'?GUEST:n==='stop'?GUEST+1:0,t=NAMES.indexOf(n);R.yard_land_place(mem2,cellOf(k),g,t<0?0:t+100)}
- }
- const low=n=>n==='T. rex'?n:n.toLowerCase(),pic=j=>j.who===undefined?`<g transform="translate(0 2)">${plus.load(j.load,1.25)}</g>`:face(ZOO[j.who]);
- const placePic=n=>{const q=KIT.find(e=>e[0]===n);return`<g transform="translate(0 2)">${ART[n](17,q[2])}</g>`};
- const words=j=>j.stage==='build'?`Build a ${PLACE[j.kind]} next to the track!`:`Take the ${j.who===undefined?plus.CARGO[j.load].toLowerCase():low(ZOO[j.who][0])} to the ${PLACE[j.kind]}!`;
- function offer(){
-  tell();for(const t of cars2)if(!(t.boom>0)){R.yard_land_train(mem2,here(t),t.to??t.from??0)}
-  if(home2)R.yard_land_last(mem2,...home2);
-  if(R.yard_land_offer(mem2)){
-   const from=R.yard_land_from(mem2),to=R.yard_land_to(mem2),[n,c]=B.things[keyOf(from)],j={stage:'offer',from,to,src:n,kind:B.things[keyOf(to)][0],b:B,t:0};
-   if(n==='critter')j.who=c;else if(n in GIVES)j.load=GIVES[n];else j.who=B.map*3+(Math.random()*3|0);
-   home2=[from,to];return j;
-  }
-  // Nothing to do yet: something to build instead, once there is a train to visit it.
-  if(!cars2.length||Object.keys(B.cells).length<4)return null;
-  const has=Object.values(B.things).map(e=>e[0]),want=WISH.filter(n=>!has.includes(n)&&n!==wish);if(!want.length)return null;
-  const kind=want[Math.random()*want.length|0];wish=kind;home2=null;return{stage:'build',kind,b:B,t:0};
- }
- function show2(){
-  card.hidden=!job||!on()||!$('sheds').hidden;if(card.hidden)return;const g=$('jobgo'),j=job;g.classList.toggle('new',j.stage==='offer');
-  const a=j.stage==='build'?'<path d="M-14 0H14M0 -14V14" stroke="#1c7a45" stroke-width="8" stroke-linecap="round"/>':pic(j),far=j.stage==='carry';
-  g.innerHTML=`<svg viewBox="-76 -27 152 54" aria-hidden="true"><g transform="translate(-48 2)">${a}</g><path d="M-18 0H14M4 -10L16 0L4 10" fill="none" stroke="${far?'#1c7a45':INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(50 2)">${placePic(j.kind)}</g></svg><span>${words(j)}</span>`;
-  $('jobnext').hidden=false;
- }
- const drop2=(wait=4)=>{job=null;steer='';rest=wait;show2();draw2()};
- // Fetch it, or take it on: tell the rules where the trains are trying to get.
- function aim2(){tell();if(job.stage==='fetch')R.yard_land_goal(mem2,job.from);else for(const[k,[n]]of Object.entries(B.things))if(n===job.kind)R.yard_land_goal(mem2,cellOf(k));steer=JSON.stringify(B.cells)}
- // Bring a place into the middle. hidden: only if it is off the screen or behind a button.
- function lookAt(i,hidden){
-  const k=keyOf(i);if(hidden){const m=$('plan').getScreenCTM(),p=new DOMPoint(...spot(k)).matrixTransform(m);if(document.elementFromPoint(p.x,p.y)?.closest('#plan'))return}
-  const[x,y]=mid(...un(k),null);aim={x,y,z:aim.z};moveEye();
- }
- function take(){
-  if(!job)return;wake();
-  if(job.stage==='build'){tool=job.kind;shelfAt=KITS.findIndex(([,l])=>l.some(e=>e[0]===job.kind));tools();plus.knock();say(`${words(job)} Tap the grass.`);return}
-  if(job.stage==='offer'){lookAt(job.from,true);job.stage='fetch';job.t=0;told=0;plus.good();if(!rolling){rolling=true;tools()}
-   const at=B.things[keyOf(job.from)]?.[0];say(job.src==='critter'?`${ZOO[job.who][0]} is waiting for a train!`:job.who!==undefined?`${ZOO[job.who][0]} is waiting at the ${PLACE[at]}!`:`The ${plus.CARGO[job.load].toLowerCase()} ${/s$/.test(plus.CARGO[job.load])?'are':'is'} waiting for a train!`);show2();draw2();return}
-  // Already under way: show where to look.
-  lookAt(job.stage==='fetch'?job.from:job.to);say(words(job));
- }
- $('jobgo').onclick=take;$('jobnext').onclick=()=>{wake();plus.knock();job=null;job=offer();rest=0;show2();draw2();if(job)talk(words(job));else rest=2};
- /* The pictures on the land: a bubble over what is waiting, a ring where it is going, and a bubble on the train that has it. */
- function draw2(){
-  const host=$('bsteam');if(!host)return;let g=$('bjobs');if(!g){g=document.createElementNS(NS,'g');g.id='bjobs';g.setAttribute('pointer-events','none');host.before(g)}
-  if(!job||!on()||job.stage==='build'){g.innerHTML='';return}
-  const ring=(k,c)=>{const[x,y]=spot(k);return`<circle class="ring" cx="${x}" cy="${y}" r="42" fill="none" stroke="${c}" stroke-width="8" stroke-dasharray="14 10"/>`},bubble=`<path d="M0 34L-10 20H10Z" fill="#fff" stroke="${INK}" stroke-width="3"/><circle r="27" fill="#fff" stroke="${INK}" stroke-width="3.500"/><path d="M-9 21H9L0 31Z" fill="#fff"/>${pic(job)}`;
-  const[x,y]=spot(keyOf(job.from));
-  g.innerHTML=(job.stage==='carry'?Object.entries(B.things).filter(([,e])=>e[0]===job.kind).map(([k])=>ring(k,'#5fdc78')).join(''):job.stage==='fetch'?ring(keyOf(job.from),'#ffd23f'):'')+(job.stage==='carry'?`<g id="bload"><g>${bubble}</g></g>`:`<g transform="translate(${x} ${y-54})"><g id="bsize"><g class="beast">${bubble}</g></g></g>`);
- }
- const big2=()=>Math.max(1,.75/eye.z);
- function arrive(t){
-  const j=job,[x,y]=spot(keyOf(j.to)),[X,Y]=t.nose;t.wait=Math.max(t.wait,1.8);
-  if(!calm.matches){bits(X,Y,pic(j),[{transform:'scale(1)'},{transform:`translate(${(x-X)/2}px,${(y-Y)/2-60}px) scale(1.5)`,offset:.5},{transform:`translate(${x-X}px,${y-Y}px) scale(1.2)`,offset:.85},{transform:`translate(${x-X}px,${y-Y}px) scale(.2)`,opacity:0}],1500);plus.party($('bsteam'),x,y)}
-  const fresh=j.who!==undefined&&meet(j.who);plus.prize(1);plus.hooray();if(j.who!==undefined)setTimeout(()=>cry(ZOO[j.who][0]),500);
-  say(j.who===undefined?`The ${PLACE[j.kind]} has its ${plus.CARGO[j.load].toLowerCase()}! You won a gear!`:fresh?`Hooray! New sticker: ${ZOO[j.who][0]}!`:`${ZOO[j.who][0]} is there! You won a gear!`);drop2(7);
- }
- function collect(t){
-  job.stage='carry';job.train=t;job.t=0;told=0;t.wait=Math.max(t.wait,1.8);brakes();if(job.who!==undefined)setTimeout(()=>job&&cry(ZOO[job.who][0]),400);else plus.clunk();
-  // The nearest place of that kind will do, wherever the train gets to first.
-  say(`All aboard! Now to the ${PLACE[job.kind]}!`);show2();draw2();aim2();
- }
- // A job goes back to waiting if its train is rubbed out or crashes. Nothing is ever lost.
- function mind(dt){
-  const j=job,at=B.things[keyOf(j.from)];
-  if(j.b!==B||j.stage!=='build'&&!Object.values(B.things).some(e=>e[0]===j.kind)||j.stage!=='build'&&j.stage!=='carry'&&at?.[0]!==j.src){drop2(1.5);return}
-  if(j.stage==='build'){if((check-=dt)<=0){check=.7;const k=Object.keys(B.things).find(k=>B.things[k][0]===j.kind&&Object.keys(B.cells).some(q=>R.yard_near(cellOf(q),cellOf(k))));if(k){plus.hooray();say(`What a lovely ${PLACE[j.kind]}!`);plus.party($('bsteam'),...spot(k));drop2(5)}}return}
-  if(j.stage==='offer')return;
-  if(j.stage==='carry'&&(!cars2.includes(j.train)||j.train.boom>0)){j.stage='fetch';j.t=0;j.train=null;say('Oh! Still waiting for a train.');show2();draw2()}
-  // A train with a passenger never crashes, so a long wait is not wasted.
-  if(j.stage==='carry')j.train.cool=Math.max(j.train.cool,.5);
-  if(!cars2.length){if((check-=dt)<=0){check=14;say(B.off.length?'Tap a train to put it back on the track!':'Put a train on the track!')}return}
-  if(!rolling){if((check-=dt)<=0){check=14;say('Press Go to start the trains!')}return}j.t+=dt;
-  for(const t of cars2){if(t.boom>0||t.hid)continue;
-   if(j.stage==='fetch'&&R.yard_near(here(t),j.from)){collect(t);return}
-   if(j.stage==='carry'&&t===j.train&&j.t>1.5){const k=Object.keys(B.things).find(k=>B.things[k][0]===j.kind&&cellOf(k)!==j.from&&R.yard_near(here(t),cellOf(k)));if(k){j.to=cellOf(k);arrive(t);return}}}
-  // Taking a while: turn the arrows to help, one junction at a time, just before the train gets there.
-  if(j.t<R.yard_help_after(diff))return;
-  if(steer!==JSON.stringify(B.cells))aim2();if(!told){told=1;say('I will turn the arrows to help!')}
-  for(const t of j.stage==='carry'?[j.train]:cars2){
-   if(t.to===null||t.boom>0||t.way2===`${here(t)},${t.to}`)continue;t.way2=`${here(t)},${t.to}`;
-   const[a,b]=SIDE[t.to],k=key(t.x+a,t.y+b),e=B.cells[k];if(!e||isBridge(e)||sidesOf(e[0]).length<3)continue;
-   const w=R.yard_land_way(mem2,cellOf(k),t.to+2&3);if(w<4&&w!==e[1]){e[1]=w;lay2();steer=JSON.stringify(B.cells)}}
-  // Nowhere to go from here, after all: let it go and think of something else.
-  if(j.t>R.yard_help_after(diff)+150)drop2(2);
- }
- const was=buildStep;buildStep=function(dt){
-  was(dt);if(!on()){if(!card.hidden)show2();return}if(!$('sheds').hidden){card.hidden=true;return}
-  if(job)mind(dt);else if((rest-=dt)<=0){rest=2;job=offer();if(job){show2();draw2();if(job.stage==='offer')plus.knock()}}
-  if(card.hidden===!!job)show2();if(job&&job.stage!=='build'&&!$('bjobs'))draw2();
-  $('bsize')?.setAttribute('transform',`scale(${big2().toFixed(2)})`);
-  const g=$('bload');if(g&&job?.train?.nose){const[x,y]=job.train.nose,s=big2();g.setAttribute('transform',`translate(${x.toFixed(1)} ${(y-50*s).toFixed(1)})scale(${s.toFixed(2)})`)}
- };
- plus.add({id:'alive',name:'Railway jobs',about:'Places in Build a track ask for little deliveries',set:v=>{if(!v){job=null;steer='';if(!$('build').hidden)draw2();card.hidden=true}rest=2}});
- plus.jobs={get job(){return job},set rest(v){rest=v},offer,take};
-}
-}catch(e){console.error('10-alive',e)}
 // ==== 20-puzzles-and-rescue.js ====
 try{
 /* Track puzzles and Rescue train, both in More games. Each is a file of its own beside index.html, puzzles.js and rescue.js,
@@ -2763,27 +2652,6 @@ try{
  plus.add({id:'again',tidy:true,name:'Start again works',about:'Start again and More repairs do what they say',set:on=>{card2.onclick=on?restart:was[0];fix2.onclick=on?repair:was[1]}});
 }
 }catch(e){console.error('51-tidy-start-again',e)}
-// ==== 52-tidy-keep-railway.js ====
-try{
-/* Tidy-up: "Start fresh" asks first, because one stray tap and one new line used to lose a whole railway.
-   To remove for good: delete this file, then build. */
-{
- plus.css('#sure2{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:12px;background:#2a152088}#sure2>div{display:grid;gap:14px;width:min(560px,100%);padding:18px;border-radius:26px;background:#fff;color:var(--ink);text-align:center}#sure2 h2{font-size:clamp(25px,5vw,34px)}#sure2 .xask{display:flex;gap:12px}#sure2 .xask button{font-size:clamp(19px,4vw,25px);line-height:1.1}#sure2 .yes{background:#5fdc78}');
- const box2=document.createElement('div');box2.id='sure2';box2.hidden=true;box2.setAttribute('role','dialog');box2.setAttribute('aria-label','Start a new railway?');box2.innerHTML='<div><h2>Take this railway away?</h2><div class="xask"><button class="yes">Keep my railway</button><button>Start fresh</button></div></div>';$('build').append(box2);
- const[keep,clear2]=box2.querySelectorAll('button');
- keep.onclick=()=>{wake();plus.good();box2.hidden=true};clear2.onclick=()=>{box2.hidden=true;fresh()};
- $('fresh').onclick=()=>{if(!plus.on('keep')||undo||bare(B))return fresh();wake();box2.hidden=false;talk('Take this railway away?');keep.focus({preventScroll:true})};
- const was=only;only=function(id){box2.hidden=true;was(id)};
- plus.add({id:'keep',tidy:true,name:'Ask before Start fresh',about:'A railway is not cleared by one stray tap'});
-}
-}catch(e){console.error('52-tidy-keep-railway',e)}
-// ==== 53-tidy-sideways.js ====
-try{
-/* Tidy-up: on a phone held sideways, Build a track had only a thin strip to draw on. The buttons now go
-   beside the land instead of under it. To remove for good: delete this file, then build. */
-plus.css('@media(max-height:520px) and (min-width:560px){.t-side #build{flex-direction:row}.t-side #board{flex:1 1 0}.t-side #bench2{flex:0 0 min(47%,400px);flex-direction:column;gap:6px;padding:6px 8px;min-height:0}.t-side #kit{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}.t-side #shelves{gap:4px}.t-side #shelves button{font-size:15px;min-height:44px;padding:0}.t-side #bench2 #tools{flex:1;height:auto;min-height:0;overflow-y:auto;padding:3px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(66px,1fr)}.t-side #acts{width:auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.t-side #acts button{font-size:14px;padding:0 3px;min-height:48px}.t-side #lens{right:8px;bottom:8px;gap:6px}.t-side #lens button{width:50px;height:50px}.t-side #wrecks{grid-auto-flow:column}.t-side #jobgo{min-height:56px;padding:2px 6px}.t-side #jobcard{left:8px;bottom:8px;max-width:calc(100% - 184px)}.t-side #jobgo svg{width:112px;height:42px}}');
-plus.add({id:'side',tidy:true,name:'Room to build sideways',about:'A phone held sideways gets a big space to build on',set:on=>{document.body.classList.toggle('t-side',on);if(!$('build').hidden&&B)seeAll()}});
-}catch(e){console.error('53-tidy-sideways',e)}
 // ==== 54-tidy-bigger-buttons.js ====
 try{
 /* Tidy-up: buttons that were small for a six-year-old's finger are bigger, and so is the smallest writing.
@@ -3726,47 +3594,6 @@ try{
  plus.add({id:'yardjobs',name:'More Freight yard'});
 }
 }catch(e){console.error('76-yard-jobs',e)}
-// ==== 80-ride-3d.js ====
-try{
-/* Drive it in 3D: a button in Build a track that opens the railway on the board as a toy railway to drive.
-   The 3D part is a file of its own, ride3d.js beside index.html, fetched the first time the button is tapped.
-   It gets a copy of the railway, so nothing in the ride can change it. The builder and its trains stand still meanwhile.
-   To remove for good: delete this file and ride3d.js, then build. */
-{
- let riding=false,script=null,pulse=0;
- plus.css(`#ride3{position:absolute;right:12px;bottom:84px;display:flex;align-items:center;gap:8px;height:74px;padding:0 16px 0 10px;border:5px solid var(--ink);border-radius:22px;background:var(--signal);color:var(--ink);font-size:21px;line-height:1;text-align:left}#ride3:hover{background:#ffdc66}#ride3 svg{width:74px;height:46px;stroke:none;fill:initial}#ride3.look{animation:nbeat .9s ease-in-out 6}
-@media(max-width:640px){#ride3{right:8px;bottom:72px;height:60px;border-width:4px;font-size:18px;padding:0 12px 0 6px}#ride3 svg{width:56px;height:36px}#ride3 span i{display:none}#ride3 span b{font-size:25px}}@media(max-height:520px){#ride3{height:56px;border-width:4px;bottom:80px;font-size:18px;padding:0 12px 0 6px}#ride3 svg{width:56px;height:36px}#ride3 span i{display:none}#ride3 span b{font-size:25px}}#ride3 i{font-style:normal}
-#host3{position:fixed;inset:0;z-index:60;background:#c99a68}#wait3{position:fixed;inset:0;z-index:61;display:grid;place-content:center;justify-items:center;gap:22px;padding:20px;background:#c99a68;color:#3a1f14;font-size:clamp(25px,5vmin,40px);font-weight:800;line-height:1.15;text-align:center}#wait3 svg{width:min(230px,50vw);height:auto;animation:rock3 .9s ease-in-out infinite alternate}@keyframes rock3{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}#wait3 button{min-height:60px;padding:0 28px;font-size:24px}`);
- const pic3=()=>`<svg viewBox="-33 -20 78 40" aria-hidden="true">${engine(COL[cars2[0]?.c??0])}</svg>`;
- const b=document.createElement('button');b.id='ride3';b.setAttribute('aria-label','Drive it in 3D');$('lens').before(b);
- const paint3=()=>{b.innerHTML=pic3()+'<span><i>Drive it<br>in </i><b>3D</b></span>'};paint3();
- {const was=tools;tools=function(){was();paint3()}}
- // The builder waits, just as it is, while the ride is open.
- {const was=buildStep;buildStep=function(dt){if(!riding)was(dt)}}
- addEventListener('keydown',e=>{if(riding&&e.key!=='Escape')e.stopImmediatePropagation()},true);
- // A few written words that are never read out by the device's own voice.
- const note3=t=>{$('note').textContent=t;$('note').classList.add('on');clearTimeout(noteT);noteT=setTimeout(()=>$('note').classList.remove('on'),4200)};
- const load3=()=>script||=new Promise((ok,no)=>{if(window.RayRide3D)return ok();const s=document.createElement('script'),t=setTimeout(()=>fail(),30000),fail=()=>{clearTimeout(t);script=null;s.remove();no(Error('ride3d.js'))};s.src='ride3d.js';s.onload=()=>{clearTimeout(t);window.RayRide3D?ok():fail()};s.onerror=fail;document.head.append(s)});
- const still=v=>{for(const e of[document.querySelector('header'),$('yard')])e.inert=v};
- b.onclick=()=>{
-  if(riding||!B)return;wake();b.classList.remove('look');if(!Object.keys(B.cells).length){say('Draw a railway with your finger!');return}
-  plus.knock();keepIt();const land=JSON.parse(JSON.stringify(B)),mood2=.4;riding=true;let over=false;
-  $('note').classList.remove('on');try{speechSynthesis.cancel()}catch{}
-  const wait=document.createElement('div'),host=document.createElement('div');wait.id='wait3';host.id='host3';wait.setAttribute('role','status');wait.innerHTML=pic3()+'<span>Getting the train ready…</span><button>Back</button>';document.body.append(wait);still(true);tune(0,B.map);
-  const end=(words='')=>{if(over)return;over=true;riding=false;wait.remove();host.remove();still(false);tune(mood2,B.map);paint3();b.focus({preventScroll:true});if(words)note3(words)};
-  wait.lastChild.onclick=()=>{plus.knock();end()};
-  const api={look,toot,chuff,brakes,cry,strike:plus.strike,knock:plus.knock,clunk:plus.clunk,
-   // Only lines with a recording are spoken.
-   talk:t=>{if(plus.narrator?.pieces(t))talk(t)},
-   done:why=>{try{talk2()}catch{}end(why==='no3d'?"This tablet can't show the 3D ride. You can still build!":'')}},talk2=()=>{speechSynthesis.cancel()};
-  // Let the words be drawn first: making the railway takes a moment.
-  load3().then(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)))).then(()=>{if(over)return;document.body.append(host);const r=window.RayRide3D.open(host,land,api);if(r)wait.remove();else end("This tablet can't show the 3D ride. You can still build!")}).catch(()=>end('The 3D ride is not here just now. Try again soon!'));
- };
- {const was=openReady;openReady=function(i){was(i);b.classList.remove('look');void b.offsetWidth;b.classList.add('look');clearTimeout(pulse);pulse=setTimeout(()=>b.classList.remove('look'),5600)}}
- plus.add({id:'ride3d',name:'Drive it in 3D'});
- plus.ride3={get open(){return riding}};
-}
-}catch(e){console.error('80-ride-3d',e)}
 // ==== 84-opener.js ====
 try{
 /* Opens a 3D part that is a file of its own beside index.html, the first time it is wanted: a "getting ready" page with a way
@@ -3785,7 +3612,7 @@ try{
     gone: what to do when it cannot be fetched, after a second try, or does not start. again: open it once more when 3D stops. */
  plus.opener=({id,file,name,words,more,old,gone,again})=>{
   let load6=null,lost6=-1e9;
-  const try6=src=>new Promise((ok,no)=>{if(window[name])return ok();const s=document.createElement('script'),fail=()=>{clearTimeout(t);s.remove();no(Error(file))},t=setTimeout(fail,30000);s.src=src;s.onload=()=>{clearTimeout(t);window[name]?ok():fail()};s.onerror=fail;document.head.append(s)}),
+  const try6=file=>new Promise((ok,no)=>{if(window[name])return ok();const s=document.createElement('script'),fail=()=>{clearTimeout(t);s.remove();no(Error(file))},t=setTimeout(fail,120000);s.src=file;s.onload=()=>{clearTimeout(t);window[name]?ok():fail()};s.onerror=fail;document.head.append(s)}),
    // The second try asks the website itself, not the copy the browser kept.
    fetch6=()=>load6||=try6(file).catch(()=>try6(file+'?again='+Date.now())).catch(e=>{load6=null;throw e});
   const open6=rest=>{
@@ -3805,7 +3632,7 @@ try{
    fetch6().then(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60+rest)))).then(()=>{
     if(over)return;document.body.append(host);if(!window[name].open(host,api)){can=false;flat6();return}
     ran=true;const s=document.createElement('style');s.textContent='#nav #home{order:-1}';window[name].now.host.shadowRoot.append(s);wait.remove();
-   }).catch(e=>{console.warn(e);if(over)return;try{window[name]?.close()}catch{}end();gone()});
+   }).catch(e=>{console.warn(e);if(over)return;try{window[name]?.close()}catch{}end();gone(e)});
   };
   return()=>open6(0);
  };
@@ -3883,20 +3710,29 @@ try{
 /* Build a track is now the new editor: draw curved wooden track with a finger, put toys down, and drive it.
    It is a file of its own beside index.html, builder.js, opened by 84-opener.js. Each player has twelve railways, kept in the
    save as `rugs`. The railways from the old builder stay where they were, as `lands`: the editor
-   moves a copy of each into an empty place, once (`moved` remembers which). The old builder only opens where the new one cannot, and says why.
+   moves a copy of each into an empty place, once (`moved` remembers which). The old builder is gone.
+   If the editor cannot open, a page says why, with a button to try again.
    To remove for good: delete this file and builder.js, then build. */
 {
- const old7=build,copy7=b=>JSON.parse(JSON.stringify(b));
- plus.css('#note.why7{white-space:normal;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;text-align:center;line-height:1.25}');
- const WHY7={no3d:'3D is off in this browser, so this is the old builder.',lost:'3D stopped, so this is the old builder. Go back to try again.',gone:'The new builder did not load, so this is the old one. Go back to try again.'};
- const old87=why=>{old7();const n=$('note');n.textContent=WHY7[why];n.classList.add('on','why7');clearTimeout(noteT);noteT=setTimeout(()=>n.classList.remove('on','why7'),9000)};
- const edit=plus.opener({id:'b',file:'builder.js',name:'RayBuilder',words:'Getting the rug ready',again:true,old:old87,gone:()=>old87('gone'),
+ const copy7=b=>JSON.parse(JSON.stringify(b));
+ plus.css('#why7 p{margin:0;font-size:clamp(18px,3.4vmin,24px);font-weight:600;max-width:30em}#why7 small{font-size:15px;font-weight:600;max-width:40em;overflow-wrap:anywhere}#why7 div{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}');
+ // What the browser itself says about 3D, for a grown-up to read.
+ const ask3=()=>{let said='';try{const c=document.createElement('canvas');c.addEventListener('webglcontextcreationerror',e=>said=e.statusMessage);const g=c.getContext('webgl2');if(g){g.getExtension('WEBGL_lose_context')?.loseContext();return'3D works here, but the builder could not use it'}
+   return`No WebGL 2${document.createElement('canvas').getContext('webgl')?', only WebGL 1':''}. ${said}`}catch(e){return String(e)}};
+ const WHY7={no3d:['3D is not working in this browser','Grown-ups: close the browser fully and open it again, or try another browser.'],lost:['The 3D stopped','Try again in a moment.'],gone:['The builder did not load','The internet may be slow. Try again in a moment.']};
+ const sorry=(why,e)=>{
+  $('why7')?.remove();const w=document.createElement('div'),from=document.activeElement,shut=()=>{w.remove();from?.focus?.({preventScroll:true})};w.id='why7';w.className='wait6';w.setAttribute('role','alertdialog');w.setAttribute('aria-label',WHY7[why][0]);
+  w.innerHTML=`<svg viewBox="-33 -20 78 40" aria-hidden="true">${engine(COL[mine])}</svg><span>${WHY7[why][0]}</span><p>${WHY7[why][1]}</p><div><button>Try again</button><button>Back</button></div><small></small>`;
+  w.querySelector('small').textContent=why==='gone'?String(e?.message||e||''):ask3();
+  const[again,back]=w.querySelectorAll('button');again.onclick=()=>{plus.knock();shut();edit()};back.onclick=()=>{plus.knock();shut()};w.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')shut()};
+  document.body.append(w);again.focus({preventScroll:true})};
+ const edit=plus.opener({id:'b',file:'builder.js',name:'RayBuilder',words:'Getting the rug ready',again:true,old:sorry,gone:e=>sorry('gone',e),
   more:(end,over)=>({
    chuff,diesel,electric,horn:(k,c)=>hoot({...look[c]||look[mine],kind:k}),cry:i=>ZOO[i]&&cry(ZOO[i][0]),meet,prize:plus.prize,air:plus.air,load:()=>copy7(rugs),save:o=>{if(over())return;rugs=readRugs(o);save()},
    old:lands.map((b,i)=>{const k=keepLand(b);return bare(k)?null:{...copy7(k),name:`Railway ${i+1}`}}).filter(Boolean),
    // Ray's own first.
    ready:READY.map((q,i)=>({...copy7(readyLand(i)),name:q.n})).sort((a,b)=>/^Ray/.test(b.name)-/^Ray/.test(a.name))})});
- build=function(){plus.can3()?edit():old87('no3d')};
+ build=function(){edit()};
  plus.add({id:'editor',name:'New track editor'});
 }
 }catch(e){console.error('87-track-editor',e)}
@@ -4217,7 +4053,7 @@ try{
   if(plus.explorer?.now){const w=window.RayExplorer?.now;return w&&!plus.explorer.now.wait.isConnected?LANDS[w.X?.st?.land]||'sun':''}
   const p=plus.part6?.();if(p)return p.wait.isConnected?'':{hostb:'rug',hostr:'rail',hostg:'work'}[p.host.id]||'rail';
   const q=plus.parts?.now;if(q)return q.wait.isConnected?'':q.k==='puzzles'?'think':'work';
-  if(plus.ride3?.open)return'rail';
+ 
   const s=plus.now?.();return s?GAME[s.id]||'':'';
  };
  const GAME=plus.musicScreens={freight:'work',yardjobs:'work'};

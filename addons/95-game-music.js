@@ -17,7 +17,7 @@
   if(plus.explorer?.now){const w=window.RayExplorer?.now;return w&&!plus.explorer.now.wait.isConnected?LANDS[w.X?.st?.land]||'sun':''}
   const p=plus.part6?.();if(p)return p.wait.isConnected?'':{hostb:'rug',hostr:'rail',hostg:'work'}[p.host.id]||'rail';
   const q=plus.parts?.now;if(q)return q.wait.isConnected?'':q.k==='puzzles'?'think':'work';
-  if(plus.ride3?.open)return'rail';
+ 
   const s=plus.now?.();return s?GAME[s.id]||'':'';
  };
  const GAME=plus.musicScreens={freight:'work',yardjobs:'work'};

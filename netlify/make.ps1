@@ -14,7 +14,7 @@ $page = Swap $page '<script>/* The lettering comes' '<link rel="manifest" href="
 $page = Swap $page "//ADDONS END" ("try{`n" + $offline.Trim() + "`n}catch(e){console.error('offline',e)}`n//ADDONS END")
 $pics = @(Get-ChildItem (Join-Path (Split-Path $PSScriptRoot) 'pics') -File -ErrorAction SilentlyContinue | Sort-Object Name)
 # The 3D games, Track puzzles and Rescue train are files of their own beside the page, and so are the music and the voices.
-$ride = @('ride3d.js', 'puzzles.js', 'rescue.js', 'explorer.js', 'railway.js', 'builder.js', 'garage.js' | ForEach-Object { Get-Item (Join-Path (Split-Path $PSScriptRoot) $_) -ErrorAction SilentlyContinue })
+$ride = @('puzzles.js', 'rescue.js', 'explorer.js', 'railway.js', 'builder.js', 'garage.js' | ForEach-Object { Get-Item (Join-Path (Split-Path $PSScriptRoot) $_) -ErrorAction SilentlyContinue })
 $sounds = @('music', 'voices' | ForEach-Object { $d = $_; Get-ChildItem (Join-Path (Split-Path $PSScriptRoot) $d) -Filter *.mp3 -File -ErrorAction SilentlyContinue | Sort-Object Name | ForEach-Object { [pscustomobject]@{ Dir = $d; Name = $_.Name; FullName = $_.FullName } } })
 $sw = Swap $sw '@@PICS@@' ((@($pics | ForEach-Object { './pics/' + $_.Name }) + @($ride | Where-Object { $_ } | ForEach-Object { './' + $_.Name }) + @($sounds | ForEach-Object { './' + $_.Dir + '/' + $_.Name })) -join ' ')
 # The version is a fingerprint of everything in the folder, so any change is noticed.
