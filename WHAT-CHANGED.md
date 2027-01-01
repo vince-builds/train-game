@@ -59,6 +59,8 @@ On 1 January 2027 the game was made faster and smaller. It looks, sounds and pla
 
 On 1 January 2027 the game on the website learned to get new versions by itself (`addons/96-new-version.js`). On the main menu or the start page it asks the website whether there is a newer game, fetches it quietly, and opens it once nobody has tapped for three seconds. It never does this in a game, and saves are not touched. It is off in the one-file tablet game and inside claude.ai. To undo it, delete that file and build.
 
+On 1 January 2027 Build a track got a second try: if the new track editor does not load, or 3D stops, the game tries once more by itself. If the old flat builder still has to open, a short message says why (`addons/84-opener.js`, `addons/87-track-editor.js`). To undo it, put those two files and `index.html` back from the version before.
+
 ## New things
 
 | Addition | What it does | Files |
