@@ -153,3 +153,5 @@ On the evening of 1 January 2027 the Rocket and Crystal trains swapped places: t
 - **Fixed:** Explore the world did not open for a train that carried the animals on its last car.
 - 11 new recordings in `voice/michael`.
 - **Wooden track that looks real.** The wooden track in the 3D games now looks like real pieces with pegs and holes. To undo only this, put back `explorer.js`, `railway.js` and `builder.js` from before (that also takes the flying away).
+
+Later on 1 January 2027 the track builder stopped crashing on a very short leftover piece of track, or a single dot of river. One of those in a saved railway kept the whole builder from opening ("Cannot read properties of undefined (reading 'x')"). Saved railways are not changed. It is two lines in `builder.js`. To undo it, put `builder.js` back from the version before.
