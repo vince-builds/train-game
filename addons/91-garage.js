@@ -15,7 +15,7 @@
   more:(end,over)=>({
    start:start9,part:part10,
    cols:COL.map(([l,c,k])=>[l,c,k]),star:`<path d="${starPath(11)}" fill="#ffd23f" stroke="${INK}" stroke-width="1.500" stroke-linejoin="round"/>`,starD:starPath(11),cog:COG,
-   mine:()=>mine,pick:i=>{if(i>=0&&i<COL.length)mine=i},look:i=>look[i],parts:parts9,set:(p,v)=>{if(!cost(p,v)){look[mine][p]=v;save()}},
+   mine:()=>mine,pick:i=>{if(i>=0&&i<COL.length)mine=i},look:i=>look[i],parts:parts9,set:(p,v)=>{if(!cost(p,v)){if(p==='outfit')wearAll(look[mine],v,(q,w)=>!cost(q,w));else look[mine][p]=v;save()}},
    name:t=>{look[mine].name=String(t).trimStart().slice(0,12);save()},lucky:()=>{for(const p in MOST){const can=Array.from({length:MOST[p]},(_,v)=>v).filter(v=>!cost(p,v));look[mine][p]=can[Math.random()*can.length|0]}save()},
    sidePic:v=>SIDE9[v]?.[1]||'',puff:(v,i)=>PUFF(v,i),
    gears:()=>gears,stars:()=>earned(),ups:()=>UPS.map(([n,d,pic],i)=>({n,d,pic,v:boosts[mine][i],price:upPrice(boosts[mine][i])})),

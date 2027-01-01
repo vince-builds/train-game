@@ -1,6 +1,6 @@
 /* Special trains to win, and trophies for the biggest things anybody can do in this game, each with a surprise show.
    The 3D pictures of the trains are in kinds.js (inside garage.js, explorer.js, railway.js and builder.js); the flat ones are beside the other trains in index.html.
-   What was won is kept in the save, in `bank.prize`: k10 to k16 are trains, t1 to t12 trophies. Once won, always won.
+   What was won is kept in the save, in `bank.prize`: k10 to k16 are trains, t1 to t13 trophies. Once won, always won.
    Players from before this was here (`bank.old`) keep every train that was free then. New players win three of those back early.
    Needs 90-rewards.js, which hands the prizes over. */
 {
@@ -25,11 +25,12 @@
   {n:'Whistle finder',w:'Find every golden whistle',f:()=>plus.whistles?.count||0,at:plus.whistles?.total||78,show:'fire',a:`<path d="M-9 -4H9V0H3Q3 7 -3 7T-9 1Z" fill="#ffc933" ${g9}/><circle cx="-3" cy="1.500" r="2.200" fill="#a8741a"/>`},
   {n:'Animal friend',w:'Meet all 33 animals',f:()=>cnt3(met),at:zooN,show:'zoo',a:`<g fill="#8a5a33" ${g9}><ellipse cy="4" rx="6" ry="5"/><circle cx="-7" cy="-3" r="2.600"/><circle cx="-2.500" cy="-7" r="2.600"/><circle cx="3" cy="-7" r="2.600"/><circle cx="7.500" cy="-3" r="2.600"/></g>`},
   {n:'Master mechanic',w:'3 stars for all 24 jobs',f:()=>Object.entries(bank.mech).filter(([i,n])=>+i<24&&n>2).length,at:24,show:'parade',a:`<g transform="scale(.82)">${COG}</g>`},
-  {n:'Super train',w:'Buy every upgrade for a train',f:()=>Math.max(...boosts.map(b=>b[0]+b[1]+b[2])),at:9,show:'fire',a:`<path d="M-9 4Q-4 -8 9 -8Q8 4 -4 9L-4 4Z" fill="#ff7a2e" ${g9}/><circle cx="2" cy="-2" r="2.500" fill="#fff"/>`},
+  {n:'Super train',w:'Fill the first three upgrades',f:()=>Math.max(...boosts.map(b=>b[0]+b[1]+b[2])),at:9,show:'fire',a:`<path d="M-9 4Q-4 -8 9 -8Q8 4 -4 9L-4 4Z" fill="#ff7a2e" ${g9}/><circle cx="2" cy="-2" r="2.500" fill="#fff"/>`},
   {n:'Track builder',w:'3 stars in all 11 levels',f:()=>(rugs.lev?.stars||[]).filter(n=>n>2).length,at:11,show:'parade',a:`<path d="M-9 -5Q0 -9 9 -5M-9 4Q0 0 9 4" fill="none" stroke="#a5713a" stroke-width="2.600"/><path d="M-6 -8V4M0 -9V3M6 -8V4" stroke="#6b431d" stroke-width="2"/>`},
   {n:'House driver',w:'Every star on the big railway',f:()=>Math.min(1,bigr.rounds||0),at:1,show:'gold',a:`<path d="M-10 0L0 -9L10 0H7V8H-7V0Z" fill="#ffd966" ${g9}/><path d="M-2 8V3H3V8Z" fill="#8a5a33"/>`},
   {n:'Railway boss',w:'Win 750 stars',f:tot,at:750,show:'fire',a:`<path d="${starPath(10)}" fill="#ffd23f" ${g9}/>`},
-  {n:'Train legend',w:'Win all the other trophies',f:()=>{let n=0;for(let i=1;i<12;i++)if(bank.prize['t'+i])n++;return n},at:11,show:'all',a:`<path d="M-10 7L-11 -6L-4 0L0 -10L4 0L11 -6L10 7Z" fill="#ffc933" ${g9}/><circle cy="3" r="2.200" fill="#d3203a"/>`}];
+  {n:'Train legend',w:'Win all the other trophies',f:()=>{let n=0;for(let i=1;i<14;i++)if(i!==12&&bank.prize['t'+i])n++;return n},at:12,show:'all',a:`<path d="M-10 7L-11 -6L-4 0L0 -10L4 0L11 -6L10 7Z" fill="#ffc933" ${g9}/><circle cy="3" r="2.200" fill="#d3203a"/>`}];
+ TRO.push({n:'Sky train',w:'Fill all six upgrades for one train',f:()=>Math.max(...boosts.map(b=>b.reduce((a,n)=>a+n,0))),at:18,show:'fire',a:`<path d="M0 6Q-3 -9 -11 -7Q-10 0 -6 2Q-6 6 0 7Q6 6 6 2Q10 0 11 -7Q3 -9 0 6Z" fill="#8fd6ff" ${g9}/><circle cy="5" r="3" fill="#ffd23f"/>`});
  const cup=(t,ok)=>`<svg viewBox="-27 -30 54 60" aria-hidden="true" ${ok?'':'style="filter:grayscale(1) brightness(.72);opacity:.5"'}><path d="M-17 -22H-24Q-25 -6 -13 -3M17 -22H24Q25 -6 13 -3" fill="none" stroke="${INK}" stroke-width="6"/><path d="M-17 -22H-24Q-25 -6 -13 -3M17 -22H24Q25 -6 13 -3" fill="none" stroke="#ffc933" stroke-width="3"/><path d="M-18 -26H18Q18 4 4 7V16H-4V7Q-18 4 -18 -26Z" fill="#ffc933" stroke="${INK}" stroke-width="2"/><path d="M-13 -23Q-13 -8 -8 0" fill="none" stroke="#fff3b0" stroke-width="3" stroke-linecap="round"/><path d="M-12 16H12V25H-12Z" fill="#8a5a33" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><g transform="translate(0 -12)scale(.86)"><circle r="12.500" fill="#fffbe9" stroke="${INK}" stroke-width="1"/><g transform="scale(.88)">${t.a}</g></g></svg>`;
 
  /* ---- handing them over: 90-rewards.js asks what is due ---- */

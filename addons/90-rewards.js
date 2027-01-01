@@ -34,9 +34,9 @@
  const total9=()=>GAMES9.reduce((a,g)=>a+(g.free?0:g.s()),0);
  allStars=total9;
  // The roof is won by a sticker, and stays won. The sides are won by a job.
- roofOk=v=>!v||(bank.badge[GAMES9[v-1].id]||0)>0||badgeOf(GAMES9[v-1])>0;sideAt=v=>JOBS9[v]?.[1]||0;
- lockWords=(p,v)=>p==='top'?`Win it in ${GAMES9[v-1].n}`:null;
- TOP9.push(...GAMES9.map(g=>[g.top,g.a]));PARTS.find(p=>p[0]==='top')[2].push(...GAMES9.map(g=>g.top));
+ roofOk=v=>!v||(bank.badge[GAMES9[v-1].id]||0)>0||badgeOf(GAMES9[v-1])>0;sideAt=v=>v<12?JOBS9[v]?.[1]||0:0;
+ lockWords=(p,v)=>p==='top'&&v<13?`Win it in ${GAMES9[v-1].n}`:null;
+ TOP9.push(...GAMES9.map(g=>[g.top,g.a]));TOP9.push(...TOPX);PARTS.find(p=>p[0]==='top')[2].push(...GAMES9.map(g=>g.top),...TOPX.map(t=>t[0]));
 
  /* ---- Handing things over. Looks once a second, and only on the menus, so nothing ever interrupts a game. ---- */
  const quiet9=['nmenu','nmore','nmaps','nland','ndrive','book'];let wait9=1,pop9=null;
