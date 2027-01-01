@@ -45,6 +45,8 @@ On 1 January 2027 two parts came together. In the three 3D games (`explorer.js`,
 
 On 1 January 2027, later that evening, the Train workshop got about 90 new things to dress a train up with, 16 outfits with one tap, and three more upgrades for the 3D games: wings, bubbles and a treasure finder (`garage.js`, `explorer.js`, `railway.js`, `builder.js`, `addons/93-special-trains.js`). To undo it, put the files from `Backups/changed-files-2027-01-01-before-outfits` back.
 
+On 1 January 2027 the Train workshop got a Clear button beside Surprise me (`garage.js`, `addons/91-garage.js`). It makes the train plain again, and Undo brings everything back. To undo the change itself, put the files from `Backups/changed-files-2027-01-01-before-clear-button` back.
+
 ## New things
 
 | Addition | What it does | Files |

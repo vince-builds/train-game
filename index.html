@@ -3973,7 +3973,7 @@ try{
    The flat workshop is still here, untouched, and opens where 3D cannot be shown.
    To go back to it for good: delete this file and garage.js, then build. */
 {
- const flat9=workshop,can9=()=>plus.can3?.();let start9='dress',part10,from9='home',lastSqueak=0;
+ const flat9=workshop,can9=()=>plus.can3?.();let start9='dress',part10,off9,from9='home',lastSqueak=0;
  const snd=f=>(...a)=>{if(sound&&audio)f(...a)},wood=(f,v=.05,l=.35,w=0)=>plus.strike(f,v,l,w,'wood');
  // A picture is only drawn once for each train as it is now.
  const names9=(p,list)=>p==='load'&&SEATS(look[mine].kind)?['Seats',...list.slice(1)]:list;
@@ -3985,6 +3985,7 @@ try{
    start:start9,part:part10,
    cols:COL.map(([l,c,k])=>[l,c,k]),star:`<path d="${starPath(11)}" fill="#ffd23f" stroke="${INK}" stroke-width="1.500" stroke-linejoin="round"/>`,starD:starPath(11),cog:COG,
    mine:()=>mine,pick:i=>{if(i>=0&&i<COL.length)mine=i},look:i=>look[i],parts:parts9,set:(p,v)=>{if(!cost(p,v)){if(p==='outfit')wearAll(look[mine],v,(q,w)=>!cost(q,w));else look[mine][p]=v;save()}},
+   clear:()=>{off9=[look,mine,look[mine]];look[mine]={...PLAIN(mine),name:look[mine].name};save()},unclear:()=>{if(off9?.[0]===look){const n=look[off9[1]].name;look[off9[1]]={...off9[2],name:n};save()}off9=0},
    name:t=>{look[mine].name=String(t).trimStart().slice(0,12);save()},lucky:()=>{for(const p in MOST){const can=Array.from({length:MOST[p]},(_,v)=>v).filter(v=>!cost(p,v));look[mine][p]=can[Math.random()*can.length|0]}save()},
    sidePic:v=>SIDE9[v]?.[1]||'',puff:(v,i)=>PUFF(v,i),
    gears:()=>gears,stars:()=>earned(),ups:()=>UPS.map(([n,d,pic],i)=>({n,d,pic,v:boosts[mine][i],price:upPrice(boosts[mine][i])})),
