@@ -37,6 +37,8 @@ Later that evening Vince's new recordings went in: 72 lines from the script, 10 
 - The recordings are in `voice/vince`, `voice/hidden` and `voices2.js`.
 - `addons/92-own-words.js` plays the 5 extra lines: when the game opens, after a big finish, after a mistake (at most once a minute), at bedtime (once an evening after 7:30 PM, on the main menu) and on the birthday picked in Settings. Delete that file and build to remove them.
 
+On 1 January 2027 quiet music was added to the games: nine tunes made for this game, in `music/`, played by `addons/95-game-music.js`. A button with a note on it, beside the house, turns it off and on. The menu song and the tunes of the train maps are as before. To undo it, put the files from `Backups/changed-files-2027-01-01-before-music` back, or delete the addon and `music/` and build. `netlify/make.ps1` does not know about `music/`, `garage.js` and `voices2.js` yet, so the Netlify folder was made without it.
+
 ## New things
 
 | Addition | What it does | Files |
