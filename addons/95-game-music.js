@@ -38,7 +38,7 @@
   // The whole file first, so that it can also go on from the middle, and play again without the internet.
   busy=1;file(n).then(u=>{if(k!==n||!busy)return;busy=0;el.src=u;el.currentTime=left[n]||0;return el.play().then(()=>{if(k===n)to(gain,level(),left[n]>1?.8:.25)})}).catch(e=>{if(k!==n)return;k='';busy=0;if(e?.name!=='NotAllowedError'){bad++;until=now()+REST}});
  }
- const urls={},file=async n=>{const f='music/'+n+'.mp3';if(urls[n])return urls[n];if(typeof FILE==='function')return urls[n]=FILE(f);const r=await fetch(f);if(!r.ok)throw Error(f);return urls[n]=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'audio/mpeg'}))};
+ const urls={},file=async n=>{const f='music/'+n+'.mp3';if(urls[n])return urls[n];if(typeof FILE==='function')return urls[n]=URL.createObjectURL(await FILE.blob(f));const r=await fetch(f);if(!r.ok)throw Error(f);return urls[n]=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'audio/mpeg'}))};
  function look2(){
   buttons();const p=place();if(!ready())return;
   // While a game with music of its own is open, the menu song is silent even when this is turned off.

@@ -47,6 +47,16 @@ On 1 January 2027, later that evening, the Train workshop got about 90 new thing
 
 On 1 January 2027 the Train workshop got a Clear button beside Surprise me (`garage.js`, `addons/91-garage.js`). It makes the train plain again, and Undo brings everything back. To undo the change itself, put the files from `Backups/changed-files-2027-01-01-before-clear-button` back.
 
+On 1 January 2027 the game was made faster and smaller. It looks, sounds and plays the same, and saves are not touched. To undo it, put the files from `Backups/changed-files-2027-01-01-before-faster` back (`train-game` and `ray-train-netlify` are both in there), and delete the `voices` folder, `voices.ps1`, `addons/66-smooth-maps.js`, `addons/67-tunes-aside.js` and the `tablet` folder.
+
+- **The voices are files of their own**, in `voices/`, beside `index.html`, and the game no longer waits for them. `voices.ps1` makes them from the `voice` folder and is run by `build.ps1`. The sound itself is copied as it is. 235 of Michael's recordings are left out because Vince says those lines. They come back by themselves if Vince's recording is taken out of `voice/vince` before building. `voices2.js` is gone. If a voice cannot be fetched, the device's own voice reads.
+- **The guitar songs are written by a helper thread** (`addons/67-tunes-aside.js`), so the screen no longer freezes when the game or a map opens. All 12 songs were compared and are the same to the last sample.
+- **Scenery past the edge of the screen is not drawn** on the train maps (`addons/66-smooth-maps.js`).
+- **The 3D parts** (`explorer.js`, `railway.js`, `builder.js`, `garage.js`, `ride3d.js`) keep a shape once it is made instead of making it again, and leave out a check meant for programmers. This was done in the finished files.
+- **The lettering** comes from the internet and is no longer waited for.
+- `build.ps1 -NoRules` builds without the Blood compiler, with the rules as they were last built.
+- `netlify/make.ps1` copies `garage.js`, `music/` and `voices/` too. `tablet/make.ps1` makes the one-file version for a tablet without internet. Run `build.ps1` first.
+
 ## New things
 
 | Addition | What it does | Files |

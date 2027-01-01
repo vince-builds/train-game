@@ -43,7 +43,7 @@
   const b=map.getBoundingClientRect(),W=tall?600:1000,H=tall?1000:600,s=Math.min(b.width/W,b.height/H);if(!s)return[];
   const ox=b.left+(b.width-W*s)/2,oy=b.top+(b.height-H*s)/2,r=TAP/2/s,rect=e=>{const q=e.getBoundingClientRect();return{l:(q.left-ox)/s,t:(q.top-oy)/s,r:(q.right-ox)/s,b:(q.bottom-oy)/s,e}},away=(q,x,y)=>Math.hypot(Math.max(q.l-x,0,x-q.r),Math.max(q.t-y,0,y-q.b));
   const x0=-(b.width/s-W)/2,y0=-(b.height/s-H)/2,pad=r+6/s,dots=[],t=theme();for(const e of G.nodes)e.p?.forEach((q,i)=>{if(i%4===0)dots.push(q)});
-  const toys=[...$('land').querySelectorAll('.toy')].map(e=>({...rect(e),n:e.dataset.n})).filter(q=>q.r>x0&&q.l<W-x0&&q.b>y0&&q.t<H-y0),pets=toys.filter(q=>q.n==='critter'),things=toys.filter(q=>q.n!=='critter'),hump=$('hump')&&rect($('hump'));
+  const toys=[...$('land').querySelectorAll(':scope>g:not(.far) .toy')].map(e=>({...rect(e),n:e.dataset.n})).filter(q=>q.r>x0&&q.l<W-x0&&q.b>y0&&q.t<H-y0),pets=toys.filter(q=>q.n==='critter'),things=toys.filter(q=>q.n!=='critter'),hump=$('hump')&&rect($('hump'));
   const free=(x,y)=>{
    if(x<x0+pad||x>W-x0-pad||y<y0+pad||y>H-y0-pad)return false;
    if(y<y0+58/s+r&&Math.abs(x-W/2)<250/s)return false;// where the words come up
