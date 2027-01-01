@@ -32,6 +32,11 @@ On the evening of 31 December 2026 Ray's page got four new things at once. The p
 
 This was made in the finished page first. `build.ps1` has a small change for `voices2.js` and has not been run since. `netlify/make.ps1` could not be changed from here: before it is run again, add `'garage.js', 'voices2.js'` to its list of files, after `'builder.js'`. The Netlify folder itself is up to date. The main script in `index.html` has changes too. `rules/rewards.blood` is a checked copy of the reward sums that has not been compiled yet, and the harder games' rules are only in JavaScript so far.
 
+Later that evening Vince's new recordings went in: 72 lines from the script, 10 more secret messages for the golden whistles, and 5 extra lines of Vince's own. To undo it, put the files from `Backups/changed-files-2026-12-31-before-new-voices` back.
+
+- The recordings are in `voice/vince`, `voice/hidden` and `voices2.js`.
+- `addons/92-own-words.js` plays the 5 extra lines: when the game opens, after a big finish, after a mistake (at most once a minute), at bedtime (once an evening after 7:30 PM, on the main menu) and on the birthday picked in Settings. Delete that file and build to remove them.
+
 ## New things
 
 | Addition | What it does | Files |

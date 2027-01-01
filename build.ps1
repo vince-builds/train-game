@@ -35,7 +35,7 @@ $new = $new.Substring(0, $start) + $parts.ToString() + $new.Substring($end)
 $new = [regex]::Replace($new, '(?s)\r?\n?<script type="text/plain" id="voices">.*?</script>\r?\n?', '')
 # The recordings that are already in voices2.js, beside the page, stay out of the page.
 $beside = @{}; $v2 = Join-Path $PSScriptRoot 'voices2.js'
-if (Test-Path $v2) { [regex]::Matches([IO.File]::ReadAllText($v2), '(?m)^((?:michael|vince)/\S+) ') | ForEach-Object { $beside[$_.Groups[1].Value] = 1 } }
+if (Test-Path $v2) { [regex]::Matches([IO.File]::ReadAllText($v2), '(?m)^((?:michael|vince|hidden)/\S+) ') | ForEach-Object { $beside[$_.Groups[1].Value] = 1 } }
 $known = @{}; $clips = New-Object Text.StringBuilder; $n = 0
 if (Test-Path (Join-Path $PSScriptRoot 'addons\45-narrator.js')) {
     ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'voice\phrases.json')) | ConvertFrom-Json).pieces | ForEach-Object { $known[$_.id] = 1 }
@@ -49,6 +49,7 @@ if (Test-Path (Join-Path $PSScriptRoot 'addons\45-narrator.js')) {
 }
 # Recordings for the hidden whistles, in order of name. Any names will do. An empty folder means no whistles.
 foreach ($c in @(Get-ChildItem (Join-Path $PSScriptRoot 'voice\hidden') -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.mp3', '.m4a', '.ogg', '.wav' } | Sort-Object Name)) {
+    if ($beside["hidden/$($c.BaseName -replace '\s', '-')"]) { continue }
     [void]$clips.Append("hidden/$($c.BaseName -replace '\s', '-') $([Convert]::ToBase64String([IO.File]::ReadAllBytes($c.FullName)))`n"); $n++
 }
 if ($n) { $at = $new.LastIndexOf('</body>'); $new = $new.Substring(0, $at) + "`n<script type=`"text/plain`" id=`"voices`">`n$clips</script>`n" + $new.Substring($at) }

@@ -12815,6 +12815,51 @@
    ],
    "big": false,
    "also": []
+  },
+  {
+   "id": "own-opens",
+   "text": "Own opens.",
+   "where": [
+    "Vince's own words: The game opens"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "own-hard",
+   "text": "Own hard.",
+   "where": [
+    "Vince's own words: After a big finish"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "own-wrong",
+   "text": "Own wrong.",
+   "where": [
+    "Vince's own words: After a mistake, now and then"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "own-bedtime",
+   "text": "Own bedtime.",
+   "where": [
+    "Vince's own words: In the evening, on the main menu"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "own-birthday",
+   "text": "Own birthday.",
+   "where": [
+    "Vince's own words: On the birthday picked in Settings"
+   ],
+   "big": false,
+   "also": []
   }
  ],
  "typed": [
