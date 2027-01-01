@@ -49,6 +49,8 @@ On 1 January 2027 the Train workshop got a Clear button beside Surprise me (`gar
 
 On 1 January 2027 the game was made faster and smaller. It looks, sounds and plays the same, and saves are not touched. To undo it, put the files from `Backups/changed-files-2027-01-01-before-faster` back (`train-game` and `ray-train-netlify` are both in there), and delete the `voices` folder, `voices.ps1`, `addons/66-smooth-maps.js`, `addons/67-tunes-aside.js` and the `tablet` folder.
 
+On 1 January 2027 the game on the website learned to get new versions by itself (`addons/96-new-version.js`). On the main menu or the start page it asks the website whether there is a newer game, fetches it quietly, and opens it once nobody has tapped for three seconds. It never does this in a game, and saves are not touched. It is off in the one-file tablet game and inside claude.ai. To undo it, delete that file and build.
+
 - **The voices are files of their own**, in `voices/`, beside `index.html`, and the game no longer waits for them. `voices.ps1` makes them from the `voice` folder and is run by `build.ps1`. The sound itself is copied as it is. 235 of Michael's recordings are left out because Vince says those lines. They come back by themselves if Vince's recording is taken out of `voice/vince` before building. `voices2.js` is gone. If a voice cannot be fetched, the device's own voice reads.
 - **The guitar songs are written by a helper thread** (`addons/67-tunes-aside.js`), so the screen no longer freezes when the game or a map opens. All 12 songs were compared and are the same to the last sample.
 - **Scenery past the edge of the screen is not drawn** on the train maps (`addons/66-smooth-maps.js`).
