@@ -370,6 +370,7 @@ If any part of a phrase has no recording, the device's voice says the whole phra
 | Expert: the forever stop starts | How many trains can you bring home? |  | 1 |
 | Expert: two stations blink | Look, two stations are swapping! |  | 1 |
 | Expert: a locked arrow is tapped | That arrow is locked for a moment. |  | 1 |
+| The 3D games: the Rocket train flies | {words} | Three, two, one, blast off!, Hold the arrows to fly!, Keep going up!, So many stars!, There is the Moon!, Here we go!, To the Moon!, Win every trophy to fly to the Moon!, Coming down to land!, Back on the track!, It is a secret! | 11 |
 
 ## Always the device's voice, because the name is typed
 

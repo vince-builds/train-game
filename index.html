@@ -2557,7 +2557,7 @@ try{
    To leave out Vince's recordings: move the files out of voice/vince, then build.
    To remove it all for good: delete this file and the voice folder, then build. */
 {
- const device=talk,bad={},ready=new Map,KEEP=40;let clips=null,turn2=0,playing2=[];
+ const device=talk,bad={},ready=new Map,given=new Map,KEEP=40;let clips=null,turn2=0,playing2=[];
  const id=t=>t.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  // Which file each recording is in, and where. The list is at the end of the page: a line for each file, then its recordings in order.
  const parts2=[];
@@ -2596,7 +2596,7 @@ try{
  // Unpack one recording, and find where the voice starts and ends, so that two parts join without a gap.
  function unpack(k){
   let p=ready.get(k);if(p){ready.delete(k);ready.set(k,p);return p}
-  p=(async()=>{const b=await audio.decodeAudioData(await raw2(k)),d=b.getChannelData(0),n=b.sampleRate/200|0;
+  p=(async()=>{const b=await audio.decodeAudioData(given.has(k)?given.get(k).slice().buffer:await raw2(k)),d=b.getChannelData(0),n=b.sampleRate/200|0;
    const loud=i=>{let m=0;for(let q=i;q<Math.min(d.length,i+n);q++)m=Math.max(m,Math.abs(d[q]));return m>.008};let a=0,z=d.length;while(a<z&&!loud(a))a+=n;while(z>a&&!loud(z-n<0?0:z-n))z-=n;
    if(z<=a){a=0;z=d.length}return{b,from:a/b.sampleRate,to:z/b.sampleRate}})().catch(e=>{if(!e?.net)bad[k]=1;ready.delete(k);throw e});
   ready.set(k,p);if(ready.size>KEEP)ready.delete(ready.keys().next().value);return p;
@@ -2622,7 +2622,9 @@ try{
  plus.add({id:'narrator',name:'Recorded narrator',get about(){return list2().size?'Plays the recorded voices. Off: the device’s own voice reads':'No recordings yet, so the device’s own voice reads'},set:quiet2});
  plus.add({id:'family',name:'Family voice',get about(){const n=count('vince/');return n?`Your own recordings for ${n} lines. Off: the narrator says them`:'No family recordings yet'},set:quiet2});
  {const was=roster;roster=function(){was();if(count('michael/')&&!$('kokoro'))$('thanks').insertAdjacentHTML('beforeend','<span id="kokoro"> Narrator voice: Kokoro.</span>')}}
- plus.narrator={say:k=>{quiet2();if(plus.on('narrator')&&list2().has(k))tell2([[k,0]],()=>{})},pieces,id,list:list2,unpack,parts:parts2,get playing(){return playing2.length}};
+ // Some lines come with the part that says them, as bytes, instead of from voices/.
+ const bytes=(u,t)=>{quiet2();const k='+'+t;if(!plus.on('narrator')||!audio)return device(t);if(!ready.has(k)||bad[k])given.set(k,u);tell2([[k,0]],()=>device(t))};
+ plus.narrator={bytes,say:k=>{quiet2();if(plus.on('narrator')&&list2().has(k))tell2([[k,0]],()=>{})},pieces,id,list:list2,unpack,parts:parts2,get playing(){return playing2.length}};
 }
 }catch(e){console.error('45-narrator',e)}
 // ==== 50-tidy-arrow-hint.js ====
@@ -3627,15 +3629,18 @@ try{
     talk:t=>{if(over)return;if(plus.narrator?.pieces(t))talk(t);else plus.narrator?.say('')},
     // The whistle is the one this train has from the workshop.
     toot:()=>hoot(look[mine]),knock:plus.knock,clunk:plus.clunk,hooray:plus.hooray,strike:plus.strike,chuff:b=>roll(b,look[mine]),kind:look[mine].kind,kinds:look.map(s=>s.kind),brakes,
-    calm:calm.matches,color:PAINT6[mine],mine,boosts:JSON.parse(JSON.stringify(boosts)),air:plus.air,locked:KINDN.map((_,i)=>i).filter(i=>!kindOk(i)),done:(why,no)=>why==='no3d'||no==='no3d'?flat6():end(),home:()=>{end();plus.screens2.menu()},...more(end,()=>over)};
+    calm:calm.matches,color:PAINT6[mine],mine,boosts:JSON.parse(JSON.stringify(boosts)),air:plus.air,locked:KINDN.map((_,i)=>i).filter(i=>!kindOk(i)),done:(why,no)=>why==='no3d'||no==='no3d'?flat6():end(),moon:{left:()=>moon6()},space:i=>{end();plus.moon?.go(i)},home:()=>{end();plus.screens2.menu()},...more(end,()=>over)};
    // Let the words be drawn first: making the 3D takes a moment.
    fetch6().then(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60+rest)))).then(()=>{
     if(over)return;document.body.append(host);if(!window[name].open(host,api)){can=false;flat6();return}
     ran=true;const s=document.createElement('style');s.textContent='#nav #home{order:-1}';window[name].now.host.shadowRoot.append(s);wait.remove();
    }).catch(e=>{console.warn(e);if(over)return;try{window[name]?.close()}catch{}end();gone(e)});
   };
-  return()=>open6(0);
+  // warm() fetches the file early.
+  const first6=()=>open6(0);first6.warm=()=>{fetch6().catch(()=>{})};return first6;
  };
+ // How many trophies are still to win before the last surprise. It is fetched early once there are none.
+ const moon6=plus.moonLeft=()=>{const n=plus.moon?plus.moon.left():99;if(!n)plus.moon.warm();return n};
  plus.part6=()=>now6;
 }
 }catch(e){console.error('84-opener',e)}
@@ -3669,7 +3674,7 @@ try{
    whistles:()=>plus.whistles?.far()||[],whistle:i=>plus.whistles?.takeFar(i),
    calm:calm.matches,color:PAINT[mine],
    // This train's upgrades from the workshop, each from 0 to 1. Three levels is the most.
-   ups:boosts[mine].slice(),look:JSON.parse(JSON.stringify(look[mine])),mine,sidePic:v=>SIDE9[v]?.[1]||'',up:{engine:boosts[mine][0]/3,magnet:boosts[mine][1]/3,springs:boosts[mine][2]/3},done:why=>why==='no3d'?old():end(),home:()=>{end();plus.screens2.menu()}};
+   ups:boosts[mine].slice(),look:JSON.parse(JSON.stringify(look[mine])),mine,sidePic:v=>SIDE9[v]?.[1]||'',up:{engine:boosts[mine][0]/3,magnet:boosts[mine][1]/3,springs:boosts[mine][2]/3},done:why=>why==='no3d'?old():end(),moon:{left:()=>plus.moonLeft()},space:()=>{end();plus.moon?.go()},home:()=>{end();plus.screens2.menu()}};
   // Let the words be drawn first: making the world takes a moment.
   fetch5().then(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)))).then(()=>{
    if(over)return;document.body.append(host);if(!window.RayExplorer.open(host,api)){none=true;old();return}
@@ -3957,7 +3962,7 @@ try{
 try{
 /* Special trains to win, and trophies for the biggest things anybody can do in this game, each with a surprise show.
    The 3D pictures of the trains are in kinds.js (inside garage.js, explorer.js, railway.js and builder.js); the flat ones are beside the other trains in index.html.
-   What was won is kept in the save, in `bank.prize`: k10 to k16 are trains, t1 to t13 trophies. Once won, always won.
+   What was won is kept in the save, in `bank.prize`: k10 to k16 are trains, t1 to t13 trophies (t14 is in 94-night.js). Once won, always won.
    Players from before this was here (`bank.old`) keep every train that was free then. New players win three of those back early.
    Needs 90-rewards.js, which hands the prizes over. */
 {
@@ -3966,7 +3971,7 @@ try{
  const rw=plus.rewards,gold9=()=>rw.GAMES.filter(g=>Math.max(rw.badgeOf(g),bank.badge[g.id]||0)>2).length,mech9=()=>Object.values(bank.mech).reduce((a,n)=>a+n,0),tot=()=>rw.total();
  // id: [words, how many now, how many it takes]
  const TAKE={6:['Win 5 stars',tot,5],8:['Win 15 stars',tot,15],9:['Win 30 stars',tot,30],
-  10:['Buy Faster engine 3 times',()=>Math.max(...boosts.map(b=>b[0])),3],13:['Win 50 stars',tot,50],14:['Win 15 Mechanic stars',mech9,15],11:['Win 120 stars',tot,120],15:['Visit all 11 lands',()=>cnt3(expl.lands),11],12:['Win 6 gold stickers',gold9,6],16:['Win 12 gold stickers',gold9,12]};
+  10:['Buy Faster engine 3 times',()=>Math.max(...boosts.map(b=>b[0])),3],13:['Win 50 stars',tot,50],14:['Win 15 Mechanic stars',mech9,15],11:['Win 120 stars',tot,120],16:['Visit all 11 lands',()=>cnt3(expl.lands),11],12:['Win 6 gold stickers',gold9,6],15:['Win 12 gold stickers',gold9,12]};
  const has9=k=>!TAKE[k]||k<10&&bank.old||bank.prize['k'+k];
  kindOk=v=>!!has9(v);
  {const was=lockWords;lockWords=(p,v)=>p==='kind'&&TAKE[v]?TAKE[v][0]:was(p,v)}
@@ -3993,13 +3998,13 @@ try{
  /* ---- handing them over: 90-rewards.js asks what is due ---- */
  const trainPic=k=>crop('-46 -22 92 44',engine(COL[mine],{...look[mine],kind:k,chimney:0,top:0,front:0}));
  plus.rewards.more=()=>{const out=[];for(const k in TAKE)if(!has9(+k)&&TAKE[k][1]()>=TAKE[k][2])out.push({k:'train',v:+k,id:'k'+k,n:KINDN[k],pic:()=>trainPic(+k),g:0});
-  TRO.forEach((t,i)=>{if(!bank.prize['t'+(i+1)]&&t.f()>=t.at)out.push({k:'cup',id:'t'+(i+1),n:t.n,pic:()=>cup(t,1),g:10,show:t.show})});return out};
+  TRO.forEach((t,i)=>{if(!t.secret&&!bank.prize['t'+(i+1)]&&t.f()>=t.at)out.push({k:'cup',id:'t'+(i+1),n:t.n,pic:()=>cup(t,1),g:10,show:t.show})});return out};
 
  /* ---- the third page of the sticker book ---- */
- plus.rewards.page=()=>`<div id="tro9"><h3>Trains to win</h3><div class="row3">${[6,8,9,10,13,14,11,15,12,16].filter(k=>k>9||!bank.old).map(k=>{const ok=has9(k);return`<button data-k9="${k}" class="${ok?'':'no9'}" aria-label="${KINDN[k]}. ${ok?'You have it':TAKE[k][0]}">${trainPic(k)}<b>${KINDN[k]}</b><small>${ok?'You have it!':TAKE[k][0]+'<br>'+far9(TAKE[k])}</small></button>`}).join('')}</div><h3>Trophies</h3><div class="row3">${TRO.map((t,i)=>{const ok=bank.prize['t'+(i+1)];return`<button data-u9="${i}" aria-label="${t.n}. ${ok?'Won. Tap for the show':t.w}">${cup(t,ok)}<b>${t.n}</b><small>${ok?'Tap for a surprise!':t.w+'<br>'+far9(['',t.f,t.at])}</small></button>`}).join('')}</div></div>`;
+ plus.rewards.page=()=>`<div id="tro9"><h3>Trains to win</h3><div class="row3">${[6,8,9,10,13,14,11,16,12,15].filter(k=>k>9||!bank.old).map(k=>{const ok=has9(k);return`<button data-k9="${k}" class="${ok?'':'no9'}" aria-label="${KINDN[k]}. ${ok?'You have it':TAKE[k][0]}">${trainPic(k)}<b>${KINDN[k]}</b><small>${ok?'You have it!':TAKE[k][0]+'<br>'+far9(TAKE[k])}</small></button>`}).join('')}</div><h3>Trophies</h3><div class="row3">${TRO.map((t,i)=>{const ok=bank.prize['t'+(i+1)];if(t.secret&&!ok)return`<button data-u9="${i}" aria-label="A secret trophy">${cup({a:`<text y="6.500" text-anchor="middle" font-size="19" font-weight="900" fill="${INK}">?</text>`})}<b>???</b><small>It is a secret!</small></button>`;return`<button data-u9="${i}" aria-label="${t.n}. ${ok?'Won. Tap for the show':t.w}">${cup(t,ok)}<b>${t.n}</b><small>${ok?'Tap for a surprise!':t.w+'<br>'+far9(['',t.f,t.at])}</small></button>`}).join('')}</div></div>`;
  plus.rewards.tap=e=>{const a=e.target.closest('[data-k9]'),b=e.target.closest('[data-u9]');if(!a&&!b)return false;wake();plus.knock();
   if(a){const k=+a.dataset.k9;if(has9(k)){look[mine].kind=k;save();plus.garage?plus.garage.open('dress','kind'):workshop()}else talk(`${TAKE[k][0]}!`)}
-  else{const i=+b.dataset.u9,t=TRO[i];if(bank.prize['t'+(i+1)])show9(t.show);else talk(`${t.w}!`)}return true};
+  else{const i=+b.dataset.u9,t=TRO[i];if(t.secret)bank.prize['t'+(i+1)]?t.go():talk(t.hint()||'It is a secret!');else if(bank.prize['t'+(i+1)])show9(t.show);else talk(`${t.w}!`)}return true};
 
  /* ---- the shows: a parade of every train, the animals, fireworks, or golden rain. A tap ends them. ---- */
  let show3=null;
@@ -4024,7 +4029,7 @@ try{
   const end=()=>{if(!show3)return;show3=null;cancelAnimationFrame(raf);removeEventListener('resize',fit);host.remove();from?.focus?.({preventScroll:true})};
   show3={host,end,kind};host.onclick=end;host.focus({preventScroll:true});raf=requestAnimationFrame(step)}
  addEventListener('keydown',e=>{if(show3&&(e.key==='Escape')){e.stopImmediatePropagation();show3.end()}},true);
- plus.rewards.show=show9;plus.special={TAKE,TRO,has:has9,show:show9,get on(){return show3}};
+ plus.rewards.show=show9;plus.special={TAKE,TRO,cup,has:has9,show:show9,get on(){return show3}};
  // The star chip wears a crown once every trophy is won.
  {const was=plus.rewards.chip;plus.rewards.crown=()=>!!bank.prize.t12}
  plus.css(`#show9{position:fixed;inset:0;z-index:80;padding:0;border-radius:0;background:radial-gradient(circle at 50% 110%,#3c3f86,#12143a 75%);overflow:hidden;display:block}#show9:hover{background:radial-gradient(circle at 50% 110%,#3c3f86,#12143a 75%)}#show9 canvas{position:absolute;inset:0;width:100%;height:100%}#show9>div{position:absolute;left:0;bottom:12%;width:100%;height:0}#show9 .car9:not(.hop9){bottom:-10px}#show9>div:after{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:repeating-linear-gradient(90deg,#8a5a33 0 16px,transparent 16px 34px),linear-gradient(#c7ced5,#c7ced5) 0 0/100% 5px no-repeat}#show9.sky9>div:after{display:none}.car9{position:absolute;left:0;bottom:0;will-change:transform}.car9 svg{display:block;width:100%;height:auto;overflow:visible;stroke:none;fill:initial}.hop9 svg{animation:hop9 .6s var(--d) ease-in-out infinite}@keyframes hop9{50%{transform:translateY(-22%) rotate(5deg)}}@media(prefers-reduced-motion:reduce){.hop9 svg{animation:none}}
@@ -4032,6 +4037,27 @@ try{
  plus.rewards.chip();plus.add({id:'special',name:'Special trains'});
 }
 }catch(e){console.error('93-special-trains',e)}
+// ==== 94-night.js ====
+try{
+/* The last surprise, for somebody who has won everything. The picture part is in night.js, a file of its own beside index.html,
+   fetched the first time it is wanted. This opens it and keeps its prize in the save, in `bank.prize`, as t14.
+   It is reached from the 3D games. Afterwards it can be seen again from the last trophy on the rewards page.
+   To remove for good: delete this file and night.js, then build. */
+{
+ const INK4=INK;let fresh4=false,ride4=0;
+ const left=()=>{const T=plus.special.TRO;let n=0;for(let i=0;i<13;i++)if(i!==11&&!bank.prize['t'+(i+1)]&&T[i].f()<T[i].at)n++;return n};
+ const T4={n:'Moon trophy',secret:1,w:'',f:()=>0,at:1,go:()=>go(),hint:()=>left()?'':'Keep going up!',a:`<circle r="9.500" fill="#dfe2ec" stroke="${INK4}" stroke-width="1.300"/><g fill="#b3b7c6"><circle cx="-3.500" cy="-3" r="2.600"/><circle cx="4" cy="2.500" r="3"/><circle cx="-3" cy="5" r="1.500"/><circle cx="3.500" cy="-5.500" r="1.400"/></g>`};
+ plus.special.TRO.push(T4);
+ // The train that flew there is the one in the story.
+ const go=i=>{ride4=look[i]?i:mine;open4()},open4=plus.opener({id:'n',file:'night.js',name:'RayNight',words:'Getting the stars ready',old:()=>plus.special.show('all'),gone:()=>plus.special.show('all'),
+  more:(end,over)=>({look:JSON.parse(JSON.stringify(look[ride4])),mine:ride4,toot:()=>hoot(look[ride4]),
+   say:(b,t)=>{if(!over())plus.narrator?.bytes(b,t)},
+   arrived:()=>{if(over()||bank.prize.t14)return;bank.prize.t14=1;fresh4=true;plus.prize(10);plus.rewards.chip()},
+   won:()=>{if(!fresh4)return'';fresh4=false;return plus.special.cup(T4,1)}})});
+ plus.moon={left,go,warm:()=>open4.warm()};
+ plus.add({id:'night',name:'The last surprise'});
+}
+}catch(e){console.error('94-night',e)}
 // ==== 95-game-music.js ====
 try{
 /* Quiet music while a game is being played: building, exploring, puzzles, letters, numbers, freight, rescues and the workshop.
@@ -4048,10 +4074,10 @@ try{
  let on=true;try{on=localStorage.getItem(KEY)!=='off'}catch{}
  let gate=null,gain=null,el=null,list='',want='',since=0,k='',until=0,low=0,bad=0,fade=0,busy=0;const turn={},left={},now=()=>performance.now()/1000;
  // Which game is open, or '' for the menus and maps, which have their own.
- const roots=()=>[window.RayExplorer?.now,window.RayBuilder?.now,window.RayRailway?.now,window.RayGarage?.now,window.RayPuzzles?.now,window.RayRescue?.now].map(w=>w&&(w.root||w.host?.shadowRoot)).filter(Boolean);
+ const roots=()=>[window.RayExplorer?.now,window.RayBuilder?.now,window.RayRailway?.now,window.RayGarage?.now,window.RayNight?.now,window.RayPuzzles?.now,window.RayRescue?.now].map(w=>w&&(w.root||w.host?.shadowRoot)).filter(Boolean);
  const place=()=>{
   if(plus.explorer?.now){const w=window.RayExplorer?.now;return w&&!plus.explorer.now.wait.isConnected?LANDS[w.X?.st?.land]||'sun':''}
-  const p=plus.part6?.();if(p)return p.wait.isConnected?'':{hostb:'rug',hostr:'rail',hostg:'work'}[p.host.id]||'rail';
+  const p=plus.part6?.();if(p)return p.wait.isConnected?'':{hostb:'rug',hostr:'rail',hostg:'work',hostn:'night'}[p.host.id]||'rail';
   const q=plus.parts?.now;if(q)return q.wait.isConnected?'':q.k==='puzzles'?'think':'work';
  
   const s=plus.now?.();return s?GAME[s.id]||'':'';
@@ -4381,7 +4407,7 @@ hidden/own-6 19032
 hidden/own-7 10632
 hidden/own-8 15192
 hidden/own-9 16752
->voices/3-drive.mp3 2003184
+>voices/3-drive.mp3 2094816
 vince/1000-points 9672
 vince/100-points 5712
 vince/200-points 5832
@@ -4439,6 +4465,7 @@ michael/baby-dino-is-getting-on 8880
 michael/baby-dino-is-on-board 9000
 michael/baby-dino-wants-a-ride 11280
 michael/baby-dino-wants-to-go-to-the-snowy-mountain 19056
+michael/back-on-the-track 7536
 michael/blow-the-whistle 5520
 michael/bonk 4512
 michael/bring-the-banana-to-the-monkey 10848
@@ -4495,6 +4522,7 @@ michael/carry-the-egg-to-the-dinosaur 11856
 michael/carry-the-lamb-to-its-mom 10704
 michael/cat-is-getting-on 6480
 michael/cat-is-on-board 6600
+michael/coming-down-to-land 8832
 michael/cow-is-getting-on 6600
 michael/cow-is-on-board 6480
 michael/crab-is-getting-on 6480
@@ -4517,7 +4545,10 @@ michael/go-fast 6240
 michael/good-job 6384
 michael/gummy-bear-is-getting-on 8280
 michael/gummy-bear-is-on-board 8400
+michael/here-we-go 6816
+michael/hold-the-arrows-to-fly 10416
 michael/it-ran-away 6816
+michael/keep-going-up 7104
 michael/lets-go-for-a-walk 8832
 michael/lizard-is-getting-on 7560
 michael/lizard-is-on-board 7680
@@ -4576,6 +4607,7 @@ michael/seal-wants-a-ride 8544
 michael/seal-wants-to-go-to-the-coral-garden 14736
 michael/sheep-is-getting-on 6720
 michael/sheep-is-on-board 6600
+michael/so-many-stars 7824
 michael/somebody-needs-help-get-out 13008
 michael/something-is-on-the-track-get-out-and-push-it-away 19488
 michael/space-dog-is-getting-on 8760
@@ -4597,11 +4629,14 @@ michael/the-black-track-goes-round-the-whole-room 13728
 michael/the-bridge-is-broken 7320
 michael/the-kitchen 5808
 michael/the-living-room 6960
+michael/there-is-the-moon 7248
 michael/the-track-is-clear 7968
 michael/the-track-is-missing-find-the-golden-parts 18192
 michael/the-track-is-ready-off-we-go 13152
+michael/three-two-one-blast-off 14304
 michael/tiger-is-getting-on 7320
 michael/tiger-is-on-board 7080
+michael/to-the-moon 6096
 michael/trees-on-the-track 6240
 michael/t-rex-is-getting-on 7440
 michael/t-rex-is-on-board 7320
@@ -4631,6 +4666,7 @@ michael/wheee 3240
 michael/which-way 4440
 michael/who-gets-off-here 7104
 michael/who-wants-a-ride 7824
+michael/win-every-trophy-to-fly-to-the-moon 15456
 michael/you-did-every-job 9552
 michael/you-found-a-gold-bar 9264
 michael/you-found-a-golden-part 9840
@@ -5063,7 +5099,7 @@ michael/wild-west 6384
 michael/windy-farm 6816
 michael/wow-60-cars 7080
 michael/you-built-the-whole-world 9840
->voices/5-workshop.mp3 2670863
+>voices/5-workshop.mp3 2678255
 vince/all-fixed 7731
 vince/a-new-sticker 5352
 vince/a-present-for-you 5592
@@ -5146,6 +5182,7 @@ michael/it-cannot-see-in-the-dark 10560
 michael/it-drove-into-a-tree 9264
 michael/it-goes-bump-bump-bump 10704
 michael/it-is-all-in-pieces 9696
+michael/it-is-a-secret 7392
 michael/it-is-brown-and-sticky-all-over 12720
 michael/it-is-empty-already 9264
 michael/it-is-huffing-but-it-has-no-puff 12864

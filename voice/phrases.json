@@ -13832,6 +13832,105 @@
    ],
    "big": false,
    "also": []
+  },
+  {
+   "id": "three-two-one-blast-off",
+   "text": "Three, two, one, blast off!",
+   "where": [
+    "Explore the world: the Rocket train flies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "hold-the-arrows-to-fly",
+   "text": "Hold the arrows to fly!",
+   "where": [
+    "Explore the world: the Rocket train flies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "keep-going-up",
+   "text": "Keep going up!",
+   "where": [
+    "Explore the world: the Rocket train flies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "so-many-stars",
+   "text": "So many stars!",
+   "where": [
+    "Explore the world: the Rocket train flies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "there-is-the-moon",
+   "text": "There is the Moon!",
+   "where": [
+    "Explore the world: the Rocket train flies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "here-we-go",
+   "text": "Here we go!",
+   "where": [
+    "Explore the world: the Rocket train flies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "to-the-moon",
+   "text": "To the Moon!",
+   "where": [
+    "Explore the world: the Rocket train flies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "win-every-trophy-to-fly-to-the-moon",
+   "text": "Win every trophy to fly to the Moon!",
+   "where": [
+    "Explore the world: the Rocket train flies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "coming-down-to-land",
+   "text": "Coming down to land!",
+   "where": [
+    "Explore the world: the Rocket train flies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "back-on-the-track",
+   "text": "Back on the track!",
+   "where": [
+    "Explore the world: the Rocket train flies"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "it-is-a-secret",
+   "text": "It is a secret!",
+   "where": [
+    "Rewards: trophies"
+   ],
+   "big": false,
+   "also": []
   }
  ],
  "typed": [

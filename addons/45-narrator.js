@@ -6,7 +6,7 @@
    To leave out Vince's recordings: move the files out of voice/vince, then build.
    To remove it all for good: delete this file and the voice folder, then build. */
 {
- const device=talk,bad={},ready=new Map,KEEP=40;let clips=null,turn2=0,playing2=[];
+ const device=talk,bad={},ready=new Map,given=new Map,KEEP=40;let clips=null,turn2=0,playing2=[];
  const id=t=>t.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  // Which file each recording is in, and where. The list is at the end of the page: a line for each file, then its recordings in order.
  const parts2=[];
@@ -45,7 +45,7 @@
  // Unpack one recording, and find where the voice starts and ends, so that two parts join without a gap.
  function unpack(k){
   let p=ready.get(k);if(p){ready.delete(k);ready.set(k,p);return p}
-  p=(async()=>{const b=await audio.decodeAudioData(await raw2(k)),d=b.getChannelData(0),n=b.sampleRate/200|0;
+  p=(async()=>{const b=await audio.decodeAudioData(given.has(k)?given.get(k).slice().buffer:await raw2(k)),d=b.getChannelData(0),n=b.sampleRate/200|0;
    const loud=i=>{let m=0;for(let q=i;q<Math.min(d.length,i+n);q++)m=Math.max(m,Math.abs(d[q]));return m>.008};let a=0,z=d.length;while(a<z&&!loud(a))a+=n;while(z>a&&!loud(z-n<0?0:z-n))z-=n;
    if(z<=a){a=0;z=d.length}return{b,from:a/b.sampleRate,to:z/b.sampleRate}})().catch(e=>{if(!e?.net)bad[k]=1;ready.delete(k);throw e});
   ready.set(k,p);if(ready.size>KEEP)ready.delete(ready.keys().next().value);return p;
@@ -71,5 +71,7 @@
  plus.add({id:'narrator',name:'Recorded narrator',get about(){return list2().size?'Plays the recorded voices. Off: the device’s own voice reads':'No recordings yet, so the device’s own voice reads'},set:quiet2});
  plus.add({id:'family',name:'Family voice',get about(){const n=count('vince/');return n?`Your own recordings for ${n} lines. Off: the narrator says them`:'No family recordings yet'},set:quiet2});
  {const was=roster;roster=function(){was();if(count('michael/')&&!$('kokoro'))$('thanks').insertAdjacentHTML('beforeend','<span id="kokoro"> Narrator voice: Kokoro.</span>')}}
- plus.narrator={say:k=>{quiet2();if(plus.on('narrator')&&list2().has(k))tell2([[k,0]],()=>{})},pieces,id,list:list2,unpack,parts:parts2,get playing(){return playing2.length}};
+ // Some lines come with the part that says them, as bytes, instead of from voices/.
+ const bytes=(u,t)=>{quiet2();const k='+'+t;if(!plus.on('narrator')||!audio)return device(t);if(!ready.has(k)||bad[k])given.set(k,u);tell2([[k,0]],()=>device(t))};
+ plus.narrator={bytes,say:k=>{quiet2();if(plus.on('narrator')&&list2().has(k))tell2([[k,0]],()=>{})},pieces,id,list:list2,unpack,parts:parts2,get playing(){return playing2.length}};
 }
