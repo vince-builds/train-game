@@ -39,6 +39,8 @@ Later that evening Vince's new recordings went in: 72 lines from the script, 10 
 
 On 1 January 2027 quiet music was added to the games: nine tunes made for this game, in `music/`, played by `addons/95-game-music.js`. A button with a note on it, beside the house, turns it off and on. The menu song and the tunes of the train maps are as before. To undo it, put the files from `Backups/changed-files-2027-01-01-before-music` back, or delete the addon and `music/` and build. `netlify/make.ps1` does not know about `music/`, `garage.js` and `voices2.js` yet, so the Netlify folder was made without it.
 
+On 1 January 2027 Ray's big railway grew through the house (`railway.js`, opened by `addons/86-big-railway.js`): golden parts close the gaps in the track, and the way goes from the rug to the living room, the kitchen, the basement and the garden. The Trains button has the workshop's trains, the trains from Build a track, and the black express for the black track. In Build a track (`builder.js`) the track is made of separate wooden pieces again, with pegs and holes. To undo it, put the files from `Backups/changed-files-2027-01-01-before-house` back.
+
 ## New things
 
 | Addition | What it does | Files |

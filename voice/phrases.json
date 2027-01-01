@@ -12860,6 +12860,105 @@
    ],
    "big": false,
    "also": []
+  },
+  {
+   "id": "the-living-room",
+   "text": "The living room!",
+   "where": [
+    "Ray's big railway: the house"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "the-kitchen",
+   "text": "The kitchen!",
+   "where": [
+    "Ray's big railway: the house"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "the-basement",
+   "text": "The basement!",
+   "where": [
+    "Ray's big railway: the house"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "you-made-it-all-the-way-outside",
+   "text": "You made it all the way outside!",
+   "where": [
+    "Ray's big railway: the house"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "the-track-is-missing-find-the-golden-parts",
+   "text": "The track is missing! Find the golden parts!",
+   "where": [
+    "Ray's big railway: the house"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "one-more-golden-part",
+   "text": "One more golden part!",
+   "where": [
+    "Ray's big railway: the house"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "you-found-a-golden-part",
+   "text": "You found a golden part!",
+   "where": [
+    "Ray's big railway: the house"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "look-for-the-golden-light",
+   "text": "Look for the golden light!",
+   "where": [
+    "Ray's big railway: the house"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "the-track-is-ready-off-we-go",
+   "text": "The track is ready. Off we go!",
+   "where": [
+    "Ray's big railway: the house"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "the-black-track-goes-round-the-whole-room",
+   "text": "The black track goes round the whole room!",
+   "where": [
+    "Ray's big railway: the house"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "pick-a-train",
+   "text": "Pick a train!",
+   "where": [
+    "Ray's big railway: the house"
+   ],
+   "big": false,
+   "also": []
   }
  ],
  "typed": [

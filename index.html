@@ -261,7 +261,9 @@ const lev7=(q,rug)=>{const n=(v,b)=>Number.isInteger(v)&&v>=0&&v<=b?v:0,list=(v,
 let bank={job:0,badge:{},paid:0,freight:0,mech:{}};
 const readBank=k=>{const n=(v,m)=>v>0?Math.min(m,v|0):0,o={job:n(k?.job,11),badge:{},paid:n(k?.paid,1e6),freight:n(k?.freight,1e5),mech:{}};for(const i in k?.badge||{})if(/^[a-z]{2,10}$/.test(i)&&!(i in{})&&[1,2,3].includes(k.badge[i]))o.badge[i]=k.badge[i];for(const i in k?.mech||{})if(/^\d{1,2}$/.test(i)&&[1,2,3].includes(k.mech[i]))o.mech[i]=k.mech[i];return o};
 let bigr={rounds:0,got:{}};
-const readRailway=k=>{const o={rounds:k?.rounds>0?Math.min(1e5,k.rounds|0):0,got:{}};for(const i in k?.got||{})if(/^\d{1,3}$/.test(i)&&+i<400&&k.got[i])o.got[+i]=1;return o};
+const readRailway=k=>{const o={rounds:k?.rounds>0?Math.min(1e5,k.rounds|0):0,got:{}};for(const i in k?.got||{})if(/^\d{1,3}$/.test(i)&&+i<400&&k.got[i])o.got[+i]=1;
+ // The house: golden parts that were found, which gaps in the track are closed, and the train that was picked.
+ o.parts={};for(let i=0;i<15;i++)if(k?.parts?.['p'+i])o.parts['p'+i]=1;o.open=k?.open>0?(k.open|0)&31:0;o.pick=typeof k?.pick==='string'&&/^(l[0-6]|black|b\d\/\d{1,2}\/[\d,]{1,40})$/.test(k.pick)?k.pick:'';return o};
 let players=[],who=0,best=0,gears=0,boosts=[]; // gears are won by mending; boosts are each train's upgrades: speed, magnet, springs
 // // best: most points in one drive
 function take(k){
@@ -2451,7 +2453,7 @@ plus.css(`#carry h4{margin:18px 0 2px;font-size:20px}#carry p{margin:0 0 8px}#ca
   const o=JSON.parse(JSON.stringify(a)),top=(x={},y={})=>{const r={...x};for(const k in y)r[k]=Math.max(+r[k]||0,+y[k]||0);return r};let left=0;
   o.won=[0,1,2,3].map(i=>top(a.won?.[i],b.won?.[i]));o.met=top(a.met,b.met);o.scores={};for(const[g,m]of[['abc',36],['num',36],['two',6],['freight',24]])o.scores[g]=Array.from({length:m},(_,i)=>Math.max(a.scores?.[g]?.[i]||0,b.scores?.[g]?.[i]||0));
   o.best=Math.max(a.best||0,b.best||0);o.gears=Math.max(a.gears||0,b.gears||0);o.boosts=COL.map((_,i)=>[0,1,2].map(j=>Math.max(a.boosts?.[i]?.[j]||0,b.boosts?.[i]?.[j]||0)));
-  o.puzzles={stars:top(a.puzzles?.stars,b.puzzles?.stars)};o.rescue=top(a.rescue,b.rescue);o.explorer={bonus:Math.max(a.explorer?.bonus||0,b.explorer?.bonus||0)};for(const g of['places','friends','happy','lands','seen','edges','stars'])o.explorer[g]=top(a.explorer?.[g],b.explorer?.[g]);o.explorer.off={...a.explorer?.off};for(const i in b.explorer?.off||{})if(!a.explorer?.friends?.[i])o.explorer.off[i]=b.explorer.off[i];o.railway={rounds:Math.max(a.railway?.rounds||0,b.railway?.rounds||0),got:top(a.railway?.got,b.railway?.got)};
+  o.puzzles={stars:top(a.puzzles?.stars,b.puzzles?.stars)};o.rescue=top(a.rescue,b.rescue);o.explorer={bonus:Math.max(a.explorer?.bonus||0,b.explorer?.bonus||0)};for(const g of['places','friends','happy','lands','seen','edges','stars'])o.explorer[g]=top(a.explorer?.[g],b.explorer?.[g]);o.explorer.off={...a.explorer?.off};for(const i in b.explorer?.off||{})if(!a.explorer?.friends?.[i])o.explorer.off[i]=b.explorer.off[i];o.railway={rounds:Math.max(a.railway?.rounds||0,b.railway?.rounds||0),got:top(a.railway?.got,b.railway?.got),parts:top(a.railway?.parts,b.railway?.parts),open:(a.railway?.open|0)|(b.railway?.open|0),pick:a.railway?.pick||b.railway?.pick||''};
   {const p=a.bank||{},q=b.bank||{},m=k=>Math.max(p[k]||0,q[k]||0);o.bank={job:m('job'),badge:top(p.badge,q.badge),paid:m('paid'),freight:m('freight'),mech:top(p.mech,q.mech)}}
   o.look=COL.map((_,i)=>{const full=l=>({...PLAIN(i),...(l&&l.kind===undefined&&dressed(l,i)?{kind:0}:{}),...l}),mine2=full(a.look?.[i]),new2=full(b.look?.[i]),plain=Object.keys(MOST).every(k=>new2[k]===PLAIN(i)[k]);return{...(plain?mine2:new2),name:new2.name||mine2.name||''}});
   const have=tracks(a).map(built),list=Array.from({length:SHEDS},(_,i)=>a.lands?.[i]||null);
@@ -3665,7 +3667,10 @@ try{
 @media(max-aspect-ratio:1/1){#ndrive .nbig{grid-template-columns:1fr;grid-template-rows:1fr 1fr}#ndrive .nbig span{font-size:clamp(22px,5.6vw,38px)}#ndrive .full{background:url(pics/start-P.webp) 50% 47%/cover}}`);
  S6.add('ndrive','Drive the train',`<div class="nmenu"><div class="nbig"><button data-go="world" style="--c:#ffd23f;--s:1.12"><img src="pics/g-drive.webp" alt="" draggable="false"><span>Explore the world</span></button><button data-go="rail" style="--c:#26272f"><i class="full"></i><span>Ray\u2019s big railway</span></button></div></div>`);
  const big=plus.opener({id:'r',file:'railway.js',name:'RayRailway',words:'Getting the train ready',old:()=>X6.flat(),
-  more:(end,over)=>({load:()=>JSON.parse(JSON.stringify(bigr)),save:o=>{if(over())return;bigr=readRailway(o);save()}}),
+  more:(end,over)=>({chuff,diesel,electric,horn:(k,c)=>hoot({...look[c]||look[mine],kind:k}),mine,looks:JSON.parse(JSON.stringify(look)),boosts:JSON.parse(JSON.stringify(boosts)),sidePic:v=>SIDE9[v]?.[1]||'',
+   // Trains that were made in Build a track: color, cars, kind.
+   built:[...(rugs.slots||[]),...(rugs.lev?.rugs||[])].flatMap(g=>g?.trains||[]).map(t=>[t[0],[...(t[4]||[])],t[5]??look[t[0]]?.kind??0]),
+   load:()=>JSON.parse(JSON.stringify(bigr)),save:o=>{if(over())return;bigr=readRailway(o);save()}}),
   gone(){$('note').textContent='Ray\u2019s big railway is not here just now. Try again soon!';$('note').classList.add('on');clearTimeout(noteT);noteT=setTimeout(()=>$('note').classList.remove('on'),4200)}}); $('ndrive').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wake();plus.knock();if(b.dataset.go==='world'){X6.open();talk('Explore the world!')}else{big();talk("Ray's big railway!")}});
  ride=function(){can3()?S6.show('ndrive','Where shall we go?'):X6.flat()};
  // A test drive goes straight to where the workshop's upgrades count, and comes back to the workshop.
