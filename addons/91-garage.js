@@ -20,7 +20,7 @@
    name:t=>{look[mine].name=String(t).trimStart().slice(0,12);save()},lucky:()=>{for(const p in MOST){const can=Array.from({length:MOST[p]},(_,v)=>v).filter(v=>!cost(p,v));look[mine][p]=can[Math.random()*can.length|0]}save()},
    sidePic:v=>SIDE9[v]?.[1]||'',puff:(v,i)=>PUFF(v,i),
    gears:()=>gears,stars:()=>earned(),ups:()=>UPS.map(([n,d,pic],i)=>({n,d,pic,v:boosts[mine][i],price:upPrice(boosts[mine][i])})),
-   buy:i=>{const v=boosts[mine][i];if(v>2||gears<upPrice(v))return false;gears-=upPrice(v);boosts[mine][i]++;save();return true},
+   buy:i=>{const v=boosts[mine][i];if(v>2||gears<upPrice(v))return false;pay(upPrice(v));boosts[mine][i]++;save();return true},
    prize:n=>{gears=Math.min(999,gears+n);save()},mech:()=>({...bank.mech}),win:(i,n)=>{bank.mech[i]=Math.max(bank.mech[i]||0,n);save()},
    done:()=>{end();leave9()},home:()=>{end();plus.screens2.menu()},
    // A drive goes out of the garage into the world, and comes back to the garage.
