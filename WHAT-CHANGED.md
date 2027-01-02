@@ -167,3 +167,12 @@ On 2 January 2027 the Sticker book got story books (`addons/97-story-books.js`).
 
 - What is stuck where is in `junction-save`, as `tales` for each player, and goes along with a code for another device. An older version drops it the next time it saves.
 - 151 new recordings in `voice/michael`, in a file of their own, `voices/7-stories.mp3` (one more line in `voices.ps1`).
+
+Later on 2 January 2027 the secret words were hidden in the 3D worlds. They are in 36 pieces on small wooden boards: 24 in Explore the world and 12 in Ray's big railway. The boards stand behind things, with their plain backs to the track, so they are found by getting out of the train and walking. "Look" picks a piece up.
+
+- What was found shows under the letters on the Secret words page, with a button for a clue. A clue names the land or the room, never the spot.
+- Two words are on one board each: one is back to front, one is upside down. The others are in two to nine pieces.
+- Pieces give no stars, gears or trophies. They are in the save as `bank.free.n` and go along with a code for another device. An older version drops them the next time it saves.
+- The words, pieces and clues are in `BITS` in `addons/97-secret-words.js`. Where the boards stand is in the finished files `explorer.js` and `railway.js`.
+- 22 new recordings in `voice/michael`, in a file of their own, `voices/8-secret-words.mp3` (one more line in `voices.ps1`).
+- To undo it: take `notes` out of `plus.words` in `addons/97-secret-words.js` and build. The boards, and the `notes` lines in 85 and 86, then do nothing.
