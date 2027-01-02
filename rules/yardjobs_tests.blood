@@ -1,0 +1,82 @@
+namespace yard
+
+fn clue_train(cars: u64) -> ClueTrain {
+    let t = ClueTrain { cars: 0, count: 0, clues: [Clue { kind: 0, a: 0, b: 0, c: 0 }; 6], place: [0; 6] }
+    new_clue_train(mut t, cars)
+    t
+}
+
+fn says(t: ClueTrain, kind: u64, a: u64, b: u64, c: u64) -> bool { clue_is_true(t, Clue { kind: kind, a: a, b: b, c: c }) }
+
+test "yard jobs: each kind of clue is true only when it should be" {
+    // The cars stand as 0 1 2 3, with 0 right behind the engine.
+    let t = clue_train(4)
+    assert says(t, FIRST, 0, 0, 0) && !says(t, FIRST, 1, 0, 0)
+    assert says(t, LAST, 3, 0, 0) && !says(t, LAST, 2, 0, 0)
+    assert says(t, NEXT, 2, 1, 0) && !says(t, NEXT, 1, 2, 0) && !says(t, NEXT, 3, 1, 0)
+    assert says(t, AHEAD, 0, 3, 0) && !says(t, AHEAD, 3, 0, 0)
+    assert says(t, APART, 0, 2, 0) && says(t, APART, 3, 1, 0) && !says(t, APART, 1, 2, 0) && !says(t, APART, 2, 1, 0)
+    assert says(t, NOT_FIRST, 2, 0, 0) && !says(t, NOT_FIRST, 0, 0, 0)
+    assert says(t, NOT_LAST, 2, 0, 0) && !says(t, NOT_LAST, 3, 0, 0)
+    assert says(t, BETWEEN, 1, 0, 3) && says(t, BETWEEN, 1, 3, 0) && !says(t, BETWEEN, 0, 1, 3) && !says(t, BETWEEN, 3, 1, 0)
+    assert !says(t, FIRST, 5, 0, 0) && !says(t, NEXT, 1, 5, 0)
+}
+
+test "yard jobs: orders are all counted, once each" {
+    let t = clue_train(6)
+    assert orders_that_fit(t) == 720
+    let u = clue_train(3)
+    assert orders_that_fit(u) == 6
+    add_clue(mut u, FIRST, 1, 0, 0)
+    assert orders_that_fit(u) == 2
+    add_clue(mut u, NEXT, 0, 2, 0)
+    assert orders_that_fit(u) == 1 && !clues_are_true(u)
+    u.place = [1, 2, 0, 3, 4, 5]
+    assert clues_are_true(u)
+}
+
+fn no_loads() -> Loads {
+    let l = Loads { cars: 0, crates: 0, full: [0; 3], weight: [0; 9], where_is: [0; 9] }
+    new_loads(mut l)
+    l
+}
+
+test "yard jobs: a car is full only at exactly its number" {
+    let l = no_loads()
+    assert !is_packed(l)
+    add_load_car(mut l, 10)
+    add_crate(mut l, 6)
+    add_crate(mut l, 5)
+    add_crate(mut l, 4)
+    assert put_crate(mut l, 1, 0) && !is_packed(l)
+    // 5 and 6 are too heavy together. Nothing changes.
+    assert !put_crate(mut l, 0, 0) && carried(l, 0) == 5
+    take_crate(mut l, 1)
+    assert put_crate(mut l, 0, 0) && put_crate(mut l, 2, 0) && is_packed(l)
+    assert !put_crate(mut l, 2, 0) && !put_crate(mut l, 9, 0) && !put_crate(mut l, 1, 4)
+}
+
+fn no_shunt() -> Shunt {
+    let s = Shunt { cars: 0, count: [0; 3], car: [0; 18] }
+    new_shunt(mut s)
+    s
+}
+
+test "yard jobs: cars move from open end to open end, until the train is right" {
+    let s = no_shunt()
+    assert !is_shunted(s) && !move_car(mut s, 1, 0)
+    add_shunt_car(mut s, 1, 0)
+    add_shunt_car(mut s, 1, 1)
+    add_shunt_car(mut s, 2, 2)
+    assert move_car(mut s, 2, 0) && move_car(mut s, 1, 2) && move_car(mut s, 1, 0) && !is_shunted(s)
+    assert s.car[0] == 1 && s.car[1] == 2 && s.car[12] == 0
+    assert move_car(mut s, 2, 0) && is_shunted(s)
+    assert !move_car(mut s, 0, 0) && !move_car(mut s, 0, 7) && is_shunted(s)
+}
+
+test "yard jobs: there is always a star" {
+    assert yard_job_stars(0) == 3 && yard_job_stars(1) == 2 && yard_job_stars(2) == 2 && yard_job_stars(3) == 1 && yard_job_stars(99) == 1
+    assert shunt_stars(5, 4, 0, 0) == 3 && shunt_stars(6, 4, 0, 0) == 2 && shunt_stars(6, 4, 3, 0) == 3
+    assert shunt_stars(4, 4, 0, 1) == 2 && shunt_stars(4, 4, 0, 3) == 1 && shunt_stars(99, 4, 5, 0) == 1
+    assert yard_job_gears(2) == 1 && yard_job_gears(3) == 2
+}

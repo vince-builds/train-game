@@ -1,0 +1,127 @@
+/// Letters and Numbers: what each train asks, and which station is right.
+/// 75-learning.js makes the questions and does the same sums itself. This is the checked reference: thousands of its
+/// questions have been answered by both, and agree. Trains, tracks and stars are in rules.blood.
+/// The lists of words, their pictures and which words rhyme are only in 75-learning.js.
+/// Delete this file, learning_tests.blood and addons/75-learning.js to remove it.
+namespace yard
+
+pub const GROUP_STOPS: u64 = 6
+pub const LONGEST_WORD: u64 = 12
+/// No sum here comes near this. `NONE` is 99, which a real answer could be.
+pub const NO_ANSWER: u64 = 9999
+
+/// What a question shows. Letters count as numbers, from 0 for A to 25 for Z.
+/// `TENS`: a boxes of ten and b more. `PLUS`, `MINUS` and `BAGS`: a and b. `MISSING`: a plus what makes b.
+/// `MORE` and `LESS`: one more or one less than a. `ROW`: places at and at + 1 show a and b, and place c is the gap.
+pub const TENS: u64 = 1
+pub const PLUS: u64 = 2
+pub const MINUS: u64 = 3
+pub const MISSING: u64 = 4
+pub const MORE: u64 = 5
+pub const LESS: u64 = 6
+pub const BAGS: u64 = 7
+pub const ROW: u64 = 8
+
+/// `NO_ANSWER` when there is no answer that is 0 or more.
+pub fn answer_to(kind: u64, a: u64, b: u64, c: u64, at: u64) -> u64 {
+    match kind {
+        1 => a * 10 + b,
+        2 => a + b,
+        3 => if b > a { NO_ANSWER } else { a - b },
+        4 => if a > b { NO_ANSWER } else { b - a },
+        5 => a + 1,
+        6 => if a == 0 { NO_ANSWER } else { a - 1 },
+        7 => a * b,
+        8 => gap_in_row(a, b, c, at),
+        _ => NO_ANSWER,
+    }
+}
+
+/// A row goes up or down by the same amount each time.
+fn gap_in_row(a: u64, b: u64, c: u64, at: u64) -> u64 {
+    let rising = b >= a
+    let by = if rising { b - a } else { a - b }
+    let far = if c > at { (c - at) * by } else { (at - c) * by }
+    if rising == (c > at) { return a + far }
+    if far > a { NO_ANSWER } else { a - far }
+}
+
+/// Stops get harder along a group, and Hard and Expert play each one as the next one up.
+pub fn harder_stop(stop: u64, difficulty: u64) -> u64 {
+    std.num.min(GROUP_STOPS - 1, stop + (if difficulty > 1 { 1 } else { 0 }))
+}
+
+/// Time to think: how fast trains go beside the map games at the same difficulty.
+pub fn thinking_pace(difficulty: u64) -> f64 {
+    match difficulty { 0 => 0.75, 1 => 0.7, 2 => 0.75, _ => 0.85 }
+}
+
+/// A word, what the train shows of it, and what one station says. Letters are 1 for a to 26 for z; 0 is a gap.
+@repr(C)
+pub struct Spelling {
+    long: u64
+    shown_long: u64
+    said_long: u64
+    word: [u64; 12]
+    shown: [u64; 12]
+    said: [u64; 12]
+}
+
+pub fn new_spelling(mut s: Spelling) {
+    s.long = 0
+    s.shown_long = 0
+    s.said_long = 0
+    for i in 0..LONGEST_WORD { s.word[i] = 0; s.shown[i] = 0; s.said[i] = 0 }
+}
+
+/// Add a letter: to the word (0), to what the train shows (1) or to the station (2).
+pub fn add_letter(mut s: Spelling, part: u64, letter: u64) {
+    if part == 0 && s.long < LONGEST_WORD { s.word[s.long] = letter; s.long += 1 }
+    if part == 1 && s.shown_long < LONGEST_WORD { s.shown[s.shown_long] = letter; s.shown_long += 1 }
+    if part == 2 && s.said_long < LONGEST_WORD { s.said[s.said_long] = letter; s.said_long += 1 }
+}
+
+/// The station's letters, put in the gaps from left to right, make the word. None are left over.
+pub fn fills_gaps(s: Spelling) -> bool {
+    if s.long == 0 || s.shown_long != s.long { return false }
+    let used: u64 = 0
+    for i in 0..s.long {
+        let letter = s.shown[i]
+        if letter == 0 {
+            if used >= s.said_long { return false }
+            letter = s.said[used]
+            used += 1
+        }
+        if letter != s.word[i] { return false }
+    }
+    used == s.said_long && used > 0
+}
+
+/// The train shows the letters of the word, every one of them, but not in the right order.
+pub fn is_mixed_up(s: Spelling) -> bool {
+    if s.long == 0 || s.shown_long != s.long { return false }
+    let same = true
+    for i in 0..s.long {
+        if s.shown[i] != s.word[i] { same = false }
+        let here: u64 = 0
+        let there: u64 = 0
+        for j in 0..s.long {
+            if s.word[j] == s.word[i] { here += 1 }
+            if s.shown[j] == s.word[i] { there += 1 }
+        }
+        if here != there { return false }
+    }
+    !same
+}
+
+// ---- What the page may call ----
+@export("yard_learn_answer")
+pub fn x_learn_answer(kind: u32, a: u32, b: u32, c: u32, at: u32) -> u32 {
+    answer_to(kind.to_u64(), a.to_u64(), b.to_u64(), c.to_u64(), at.to_u64()).to_u32()
+}
+@export("yard_learn_stop") pub fn x_learn_stop(stop: u32, difficulty: u32) -> u32 { harder_stop(stop.to_u64(), difficulty.to_u64()).to_u32() }
+@export("yard_learn_pace") pub fn x_learn_pace(difficulty: u32) -> f64 { thinking_pace(difficulty.to_u64()) }
+@export("yard_spell_new") pub fn x_spell_new(mut s: Spelling) { new_spelling(mut s) }
+@export("yard_spell_add") pub fn x_spell_add(mut s: Spelling, part: u32, letter: u32) { add_letter(mut s, part.to_u64(), letter.to_u64()) }
+@export("yard_spell_fills") pub fn x_spell_fills(s: Spelling) -> u32 { if fills_gaps(s) { 1 } else { 0 } }
+@export("yard_spell_mixed") pub fn x_spell_mixed(s: Spelling) -> u32 { if is_mixed_up(s) { 1 } else { 0 } }

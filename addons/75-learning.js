@@ -1,8 +1,8 @@
 /* More Letters and Numbers: each has six groups of six stops. Group 1 is the game from before, with its stars where they were.
    The trains, tracks and stars are the old ones (rules.blood). What a train asks, and what the stations answer, is worked out in
-   `maker` below. It is still to be written down in Blood as a checked copy, like puzzles.js and rescue.js.
+   `maker` below. The same rules are in rules/learning.blood as a checked copy, like puzzles.js and rescue.js.
    Stars: scores.abc and scores.num grow from 6 entries to 36 (group * 6 + stop). Freight yard uses scores.freight (see 30-freight.js).
-   To remove for good: delete this file and 76-yard-jobs.js, and put 30-freight.js back, then build. Old stars stay. */
+   To remove for good: delete this file, 76-yard-jobs.js, and learning, yardjobs and compare-learning in rules/, and put 30-freight.js back, then build. Old stars stay. */
 {
  const PER=6,MOST3={abc:36,num:36,two:6,freight:24};
  /* ---- Pictures, about 30 across, middle at 0 0 ---- */
