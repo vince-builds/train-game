@@ -16,6 +16,14 @@ plus.css(`#carry h4{margin:18px 0 2px;font-size:20px}#carry p{margin:0 0 8px}#ca
   if(window.CompressionStream)try{b=await through(raw,new CompressionStream('deflate-raw'));kind='z'}catch{b=raw}
   return`${MARK}${kind}.${b64(b)}.${crc(b)}`;
  }
+ // A short word instead of a code: a save that a grown-up had put on the website, in saves/WORD.txt. Anyone can read those, so nothing private goes in.
+ const wordOf=t=>/RAY\d/i.test(t)||t.trim().length>24?'':t.toLowerCase().replace(/[^a-z0-9]/g,'');
+ async function waiting(w){
+  if(!/^http/.test(location.protocol))throw Error('A short word only works in the game on the website. Paste the whole code here instead.');
+  let r;try{r=await fetch(`saves/${w}.txt`,{cache:'no-store',signal:AbortSignal.timeout(3e4)})}catch{throw Error('The website could not be reached. Check the internet and try again.')}
+  if(r.status===404)throw Error('No save is waiting under that word. Check the spelling.');if(!r.ok)throw Error('The website could not be reached. Check the internet and try again.');
+  return r.text();
+ }
  async function read(text){
   const t=text.replace(/[\s\u200b\u00ad]+/g,''),m=/RAY(\d+)([zp])\.([\w-]+)\.([0-9a-f]{8})/i.exec(t);
   if(!m)throw Error(/RAY\d/i.test(t)?'Part of the code is missing. Go back and copy all of it.':'That is not a code from this game.');
@@ -66,7 +74,7 @@ plus.css(`#carry h4{margin:18px 0 2px;font-size:20px}#carry p{margin:0 0 8px}#ca
   const k=before(),when=k&&new Date(k.when).toLocaleString([],{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
   box2.innerHTML=plus.on('carry')?`<h4>Move to another device</h4>${at==='idle'?`<p>Make a code here, send it to yourself, and use it on the other device.</p><div class="row"><button data-c="make">Make a code</button><button data-c="use">Use a code</button>${k?`<button data-c="undo">Put back how it was before ${when}</button>`:''}</div>`
    :at==='made'?`<p>This is everything: ${plural(players.length,'player')}, with stars, stickers, trains, gears and railways. It is ${code.length.toLocaleString()} letters long, so copy it into a message or an email to yourself. Nothing changes on this device.</p><textarea id="cout" readonly aria-label="The code"></textarea><div class="row"><button class="yes" data-c="copy">Copy the code</button><button data-c="stop">Done</button></div>`
-   :at==='paste'?`<p>Paste the whole code here. Nothing changes until you have seen what is in it.</p><textarea id="cin" aria-label="Paste the code" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="row"><button class="yes" data-c="check">Look inside</button><button data-c="stop">Cancel</button></div>`
+   :at==='paste'?`<p>Paste the whole code here, or type the short word for a save that is waiting on the website. Nothing changes until you have seen what is in it.</p><textarea id="cin" aria-label="Paste the code, or type the short word" autocorrect="off" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="row"><button class="yes" data-c="check">Look inside</button><button data-c="stop">Cancel</button></div>`
    :`<p><b>In this code</b></p><ul>${plan.d.players.map(about).join('')}</ul><p><b>On this device now</b></p><ul>${players.map(about).join('')}</ul><p><b>If you add it:</b> ${plan.room?esc(plan.notes.join(' ')):'there is no room, because a device can have six players. Remove a player first, or replace everything.'}</p><p><b>If you replace everything:</b> the players on this device now are swapped for the ones in the code.</p><p>Either way, you can put it back afterwards.</p><label for="csum">Grown-up check: what is ${sum2[0]} × ${sum2[1]}?</label><div class="row"><input id="csum" inputmode="numeric" maxlength="3" autocomplete="off"><button class="yes" data-c="add" ${plan.room?'':'disabled'}>Add to this device</button><button data-c="swap">Replace everything</button><button data-c="stop">Cancel</button></div>`}<p role="status"></p>`:'';
   const s=box2.querySelector('[role=status]');if(s)s.textContent=said;if($('cout'))$('cout').value=code;
  }
@@ -89,7 +97,7 @@ plus.css(`#carry h4{margin:18px 0 2px;font-size:20px}#carry p{margin:0 0 8px}#ca
   else if(c==='use')go('paste'),$('cin').focus();
   else if(c==='stop'){plan=null;go('idle')}
   else if(c==='copy'){let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch{const t=$('cout');t.focus();t.select();try{ok=document.execCommand('copy')}catch{}}tell(ok?'Copied! Now paste it into a message to yourself.':'Press and hold the code, choose Select all, then Copy.')}
-  else if(c==='check'){try{const d=await read($('cin').value);plan=think(d);sum2=[6+(Math.random()*4|0),4+(Math.random()*6|0)];go('look')}catch(e){tell(e instanceof SyntaxError||!/^[A-Z]/.test(e.message||'')||/^(TypeError|Failed)/.test(e.message)?'That code could not be read. Go back and copy all of it.':e.message)}}
+  else if(c==='check'){try{const t=$('cin').value,w=wordOf(t);if(w)tell('Looking…');const d=await read(w?await waiting(w):t);plan=think(d);sum2=[6+(Math.random()*4|0),4+(Math.random()*6|0)];go('look')}catch(e){tell(e instanceof SyntaxError||!/^[A-Z]/.test(e.message||'')||/^(TypeError|Failed)/.test(e.message)?'That code could not be read. Go back and copy all of it.':e.message)}}
   else if(c==='add'||c==='swap'){
    if(+$('csum').value!==sum2[0]*sum2[1]){tell('Not quite. Try the sum again.');$('csum').focus();return}
    // Things may have changed since the code was read.
