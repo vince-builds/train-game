@@ -1,0 +1,216 @@
+/// Freight yard, the three newer games: Clue train, Heavy loads and Shunting. Load the train is in freight.blood.
+/// 76-yard-jobs.js makes the puzzles and does the same sums itself. This is the checked reference: thousands of its
+/// puzzles have been played through both, and agree. Which way is shortest in Shunting is only worked out there.
+/// Delete this file, yardjobs_tests.blood and addons/76-yard-jobs.js to remove it.
+namespace yard
+
+pub const JOB_CARS: u64 = 6
+pub const JOB_CLUES: u64 = 6
+pub const JOB_CRATES: u64 = 9
+
+// ---- Clue train ----
+/// What a clue says about car a. NEXT, AHEAD and APART are about b too, and BETWEEN about b and c.
+/// The first place is the one right behind the engine.
+pub const FIRST: u64 = 0
+pub const LAST: u64 = 1
+pub const NEXT: u64 = 2
+pub const AHEAD: u64 = 3
+pub const APART: u64 = 4
+pub const NOT_FIRST: u64 = 5
+pub const NOT_LAST: u64 = 6
+pub const BETWEEN: u64 = 7
+
+@derive(Copy)
+@repr(C)
+pub struct Clue { kind: u64, a: u64, b: u64, c: u64 }
+
+/// `place[k]` is the car standing in place k.
+@repr(C)
+pub struct ClueTrain {
+    cars: u64
+    count: u64
+    clues: [Clue; 6]
+    place: [u64; 6]
+}
+
+pub fn new_clue_train(mut t: ClueTrain, cars: u64) {
+    t.cars = std.num.max(1, std.num.min(cars, JOB_CARS))
+    t.count = 0
+    for i in 0..JOB_CARS { t.place[i] = i }
+}
+
+pub fn add_clue(mut t: ClueTrain, kind: u64, a: u64, b: u64, c: u64) {
+    if t.count >= JOB_CLUES { return }
+    t.clues[t.count] = Clue { kind: kind, a: a, b: b, c: c }
+    t.count += 1
+}
+
+fn place_of(t: ClueTrain, car: u64) -> u64 {
+    for i in 0..t.cars { if t.place[i] == car { return i } }
+    NONE
+}
+
+pub fn clue_is_true(t: ClueTrain, q: Clue) -> bool {
+    let a = place_of(t, q.a)
+    if a == NONE { return false }
+    if q.kind == FIRST { return a == 0 }
+    if q.kind == LAST { return a + 1 == t.cars }
+    if q.kind == NOT_FIRST { return a != 0 }
+    if q.kind == NOT_LAST { return a + 1 != t.cars }
+    let b = place_of(t, q.b)
+    if b == NONE { return false }
+    if q.kind == NEXT { return a == b + 1 }
+    if q.kind == AHEAD { return a < b }
+    if q.kind == APART { return a > b + 1 || b > a + 1 }
+    let c = place_of(t, q.c)
+    c != NONE && q.kind == BETWEEN && ((a > b && a < c) || (a < b && a > c))
+}
+
+pub fn clues_are_true(t: ClueTrain) -> bool {
+    for i in 0..t.count { if !clue_is_true(t, t.clues[i]) { return false } }
+    true
+}
+
+/// How many orders of the cars make every clue true. A fair puzzle has exactly one.
+pub fn orders_that_fit(t: ClueTrain) -> u64 {
+    let total: u64 = 1
+    for i in 0..t.cars { total = total * (i + 1) }
+    let found: u64 = 0
+    let try_it = ClueTrain { cars: t.cars, count: t.count, clues: t.clues, place: [0; 6] }
+    for n in 0..total {
+        // The nth order: each digit of n picks one of the cars that are left.
+        let left: [u64; 6] = [0, 1, 2, 3, 4, 5]
+        let rest = n
+        for i in 0..t.cars {
+            let many = t.cars - i
+            let k = rest % many
+            rest = rest / many
+            try_it.place[i] = left[k]
+            left[k] = left[many - 1]
+        }
+        if clues_are_true(try_it) { found += 1 }
+    }
+    found
+}
+
+// ---- Heavy loads ----
+/// `full` is what each car must carry. `where_is` is the car each crate is in, or `NONE` on the ground.
+@repr(C)
+pub struct Loads {
+    cars: u64
+    crates: u64
+    full: [u64; 3]
+    weight: [u64; 9]
+    where_is: [u64; 9]
+}
+
+pub fn new_loads(mut l: Loads) {
+    l.cars = 0
+    l.crates = 0
+    for i in 0..3u64 { l.full[i] = 0 }
+    for i in 0..JOB_CRATES { l.weight[i] = 0; l.where_is[i] = NONE }
+}
+
+pub fn add_load_car(mut l: Loads, full: u64) { if l.cars < 3 { l.full[l.cars] = full; l.cars += 1 } }
+pub fn add_crate(mut l: Loads, weight: u64) { if l.crates < JOB_CRATES { l.weight[l.crates] = weight; l.crates += 1 } }
+
+pub fn carried(l: Loads, car: u64) -> u64 {
+    let sum: u64 = 0
+    for i in 0..l.crates { if l.where_is[i] == car { sum += l.weight[i] } }
+    sum
+}
+
+/// Put a crate that is on the ground into a car. It stays where it is if that is too heavy.
+pub fn put_crate(mut l: Loads, crate_no: u64, car: u64) -> bool {
+    if crate_no >= l.crates || car >= l.cars || l.where_is[crate_no] != NONE { return false }
+    if carried(l, car) + l.weight[crate_no] > l.full[car] { return false }
+    l.where_is[crate_no] = car
+    true
+}
+
+/// Taking a crate out again is always allowed, and costs nothing.
+pub fn take_crate(mut l: Loads, crate_no: u64) { if crate_no < l.crates { l.where_is[crate_no] = NONE } }
+
+pub fn is_packed(l: Loads) -> bool {
+    for c in 0..l.cars { if carried(l, c) != l.full[c] { return false } }
+    l.cars > 0
+}
+
+// ---- Shunting ----
+/// Three tracks, each open at the left. `car[t * 6]` is the car at the open end of track t. The train is made on track 0.
+@repr(C)
+pub struct Shunt {
+    cars: u64
+    count: [u64; 3]
+    car: [u64; 18]
+}
+
+pub fn new_shunt(mut s: Shunt) {
+    s.cars = 0
+    for i in 0..3u64 { s.count[i] = 0 }
+    for i in 0..18u64 { s.car[i] = NONE }
+}
+
+/// Stand one more car at the closed end of a track.
+pub fn add_shunt_car(mut s: Shunt, track: u64, car: u64) {
+    if track >= 3 || s.cars >= JOB_CARS { return }
+    s.car[track * 6 + s.count[track]] = car
+    s.count[track] += 1
+    s.cars += 1
+}
+
+/// Move the car at the open end of one track to the open end of another.
+pub fn move_car(mut s: Shunt, from: u64, to: u64) -> bool {
+    if from >= 3 || to >= 3 || from == to || s.count[from] == 0 { return false }
+    let it = s.car[from * 6]
+    for i in 1..s.count[from] { s.car[from * 6 + i - 1] = s.car[from * 6 + i] }
+    s.count[from] -= 1
+    s.car[from * 6 + s.count[from]] = NONE
+    for k in 0..s.count[to] {
+        let i = s.count[to] - k
+        s.car[to * 6 + i] = s.car[to * 6 + i - 1]
+    }
+    s.car[to * 6] = it
+    s.count[to] += 1
+    true
+}
+
+/// Every car is on the first track, in the order of the picture: 0, 1, 2 and so on.
+pub fn is_shunted(s: Shunt) -> bool {
+    if s.cars == 0 || s.count[0] != s.cars { return false }
+    for i in 0..s.cars { if s.car[i] != i { return false } }
+    true
+}
+
+// ---- Stars: always at least one ----
+pub fn yard_job_stars(misses: u64) -> u64 { if misses == 0 { 3 } else if misses < 3 { 2 } else { 1 } }
+
+/// `fewest` is the shortest way there is. Stops 4 to 6 allow two extra moves for three stars, the others one.
+pub fn shunt_stars(moves: u64, fewest: u64, stop: u64, helped: u64) -> u64 {
+    let spare: u64 = if stop > 2 { 2 } else { 1 }
+    if helped == 0 && moves <= fewest + spare { 3 } else if helped < 3 && moves <= fewest + 8 { 2 } else { 1 }
+}
+
+/// The later stops win two gears.
+pub fn yard_job_gears(stop: u64) -> u64 { if stop > 2 { 2 } else { 1 } }
+
+// ---- What the page may call ----
+@export("yard_clue_new") pub fn x_clue_new(mut t: ClueTrain, cars: u32) { new_clue_train(mut t, cars.to_u64()) }
+@export("yard_clue_add") pub fn x_clue_add(mut t: ClueTrain, kind: u32, a: u32, b: u32, c: u32) { add_clue(mut t, kind.to_u64(), a.to_u64(), b.to_u64(), c.to_u64()) }
+@export("yard_clue_place") pub fn x_clue_place(mut t: ClueTrain, place: u32, car: u32) { t.place[std.num.min(place.to_u64(), JOB_CARS - 1)] = car.to_u64() }
+@export("yard_clue_true") pub fn x_clue_true(t: ClueTrain, i: u32) -> u32 { if clue_is_true(t, t.clues[std.num.min(i.to_u64(), JOB_CLUES - 1)]) { 1 } else { 0 } }
+@export("yard_clue_orders") pub fn x_clue_orders(t: ClueTrain) -> u32 { orders_that_fit(t).to_u32() }
+@export("yard_loads_new") pub fn x_loads_new(mut l: Loads) { new_loads(mut l) }
+@export("yard_loads_car") pub fn x_loads_car(mut l: Loads, full: u32) { add_load_car(mut l, full.to_u64()) }
+@export("yard_loads_crate") pub fn x_loads_crate(mut l: Loads, weight: u32) { add_crate(mut l, weight.to_u64()) }
+@export("yard_loads_put") pub fn x_loads_put(mut l: Loads, i: u32, car: u32) -> u32 { if put_crate(mut l, i.to_u64(), car.to_u64()) { 1 } else { 0 } }
+@export("yard_loads_take") pub fn x_loads_take(mut l: Loads, i: u32) { take_crate(mut l, i.to_u64()) }
+@export("yard_loads_done") pub fn x_loads_done(l: Loads) -> u32 { if is_packed(l) { 1 } else { 0 } }
+@export("yard_shunt_new") pub fn x_shunt_new(mut s: Shunt) { new_shunt(mut s) }
+@export("yard_shunt_add") pub fn x_shunt_add(mut s: Shunt, track: u32, car: u32) { add_shunt_car(mut s, track.to_u64(), car.to_u64()) }
+@export("yard_shunt_move") pub fn x_shunt_move(mut s: Shunt, from: u32, to: u32) -> u32 { if move_car(mut s, from.to_u64(), to.to_u64()) { 1 } else { 0 } }
+@export("yard_shunt_car") pub fn x_shunt_car(s: Shunt, track: u32, i: u32) -> u32 { s.car[std.num.min(track.to_u64() * 6 + i.to_u64(), 17)].to_u32() }
+@export("yard_shunt_done") pub fn x_shunt_done(s: Shunt) -> u32 { if is_shunted(s) { 1 } else { 0 } }
+@export("yard_job_stars") pub fn x_job_stars(misses: u32) -> u32 { yard_job_stars(misses.to_u64()).to_u32() }
+@export("yard_shunt_stars") pub fn x_shunt_stars(moves: u32, fewest: u32, stop: u32, helped: u32) -> u32 { shunt_stars(moves.to_u64(), fewest.to_u64(), stop.to_u64(), helped.to_u64()).to_u32() }
+@export("yard_job_gears") pub fn x_job_gears(stop: u32) -> u32 { yard_job_gears(stop.to_u64()).to_u32() }
