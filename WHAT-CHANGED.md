@@ -155,3 +155,8 @@ On the evening of 1 January 2027 the Rocket and Crystal trains swapped places: t
 - **Wooden track that looks real.** The wooden track in the 3D games now looks like real pieces with pegs and holes. To undo only this, put back `explorer.js`, `railway.js` and `builder.js` from before (that also takes the flying away).
 
 Later on 1 January 2027 the track builder stopped crashing on a very short leftover piece of track, or a single dot of river. One of those in a saved railway kept the whole builder from opening ("Cannot read properties of undefined (reading 'x')"). Saved railways are not changed. It is two lines in `builder.js`. To undo it, put `builder.js` back from the version before.
+
+On 2 January 2027 the Sticker book got story books (`addons/97-story-books.js`). Its first page is now a shelf of six short stories to read, or to have read aloud, and stickers can be stuck on every page. Sticking one never uses it up. Animals, Games and Trophies are the pages after it, as before. To undo it, delete that file, take `tales` out of `index.html` and `addons/40-carry.js`, and build.
+
+- What is stuck where is in `junction-save`, as `tales` for each player, and goes along with a code for another device. An older version drops it the next time it saves.
+- 151 new recordings in `voice/michael`, in a file of their own, `voices/7-stories.mp3` (one more line in `voices.ps1`).

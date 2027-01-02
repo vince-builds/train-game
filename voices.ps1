@@ -11,6 +11,7 @@ $groups = @(
     @('3-drive', '^(Drive the train|Explore the world|Jobs on foot|Ray.s big railway)'),
     @('4-build', '^(Build a track|Railway jobs)'),
     @('5-workshop', '^(Garage|Workshop|Rewards|Special trains|Outfits)'),
+    @('7-stories', '^Story books'),
     @('6-games', '')
 )
 $where = @{}

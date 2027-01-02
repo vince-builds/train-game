@@ -382,3 +382,159 @@ If any part of a phrase has no recording, the device's voice says the whole phra
 | Settings: For grown-ups | {player name}'s stars are reset. |
 | Settings: For grown-ups | {player name} is removed. |
 | Settings: For grown-ups | {player name} is back as before. |
+
+## Story books
+
+The words are in `addons/97-story-books.js`. Each sentence is one recording, named after its words.
+
+- The Train Who Could Not Sleep.
+- It was bedtime in the train shed.
+- All the trains were asleep.
+- All but one!
+- Who else is awake? Stick them on!
+- The little train tried to count sheep.
+- One sheep. Two sheep. Three sheep.
+- But the sheep were much too silly.
+- What else can the train count?
+- So the little train went for a slow, quiet ride.
+- Chuff, chuff, chuff.
+- "Too-whoo," said the owl. "It is very late!"
+- Who is sitting by the track?
+- The windmill was sleepy.
+- The barn was sleepy.
+- Even the flowers were sleepy. Shhh!
+- Put some sleepy friends by the barn.
+- Then the train saw a tiny mouse.
+- "I can't sleep," said the mouse.
+- "Me too," said the train. "Hop on!"
+- Who else wants a ride?
+- The little train took the mouse home.
+- Now they were both very, very sleepy.
+- Good night, mouse. Good night, little train.
+- Say good night with your best stickers.
+- Too Many Sheep.
+- A sheep sat down on the track.
+- "Toot toot!" said the little train.
+- "Baa," said the sheep.
+- Who can help move the sheep?
+- Along came another sheep.
+- And another. And another!
+- Now there were ten sheep on the track.
+- Who else is in the way?
+- The little train had a good idea.
+- All ten sheep jumped on.
+- Who else is going for a ride?
+- They went up the hill.
+- They went down the hill.
+- They went baa, baa, baa all the way.
+- What do they see on the hill?
+- At the farm, the cow counted the sheep.
+- Seven. Eight. Nine.
+- One sheep was missing!
+- Stick on some friends to help look.
+- Where was the last sheep?
+- It was driving the train!
+- "Baa baa!" said the sheep. That means toot toot.
+- Make a big crowd to wave at the sheep.
+- The Dinosaur's Birthday.
+- It was a big day in Dino Valley.
+- The baby dinosaur had a birthday.
+- It was one hundred years old!
+- Who is coming to the party?
+- The little train had to bring the cake.
+- It was the biggest cake in the world.
+- It went wobble, wobble, wobble.
+- Put something yummy on the cake.
+- Uh-oh! Here came a bumpy bridge.
+- Bump! Bump! Bump!
+- The cake did not fall.
+- Who is waving from below?
+- Uh-oh! Here came a rumbly volcano.
+- Rumble! Rumble! Rumble!
+- The cake still did not fall.
+- Who is watching the volcano?
+- "Surprise!" shouted all the dinosaurs.
+- The baby dinosaur opened its mouth.
+- Gulp! The whole cake was gone.
+- Stick on some party guests.
+- "Yum," said the baby dinosaur.
+- "More cake, please!"
+- So the little train went to get another one.
+- Fill the sky with party things.
+- Snow on the Line.
+- It snowed all night long.
+- In the morning, the whole world was white.
+- The little train said, "Brrr!"
+- Who likes the snow?
+- A big pile of snow was on the track.
+- The little train pushed and pushed.
+- The snow did not move.
+- Who is stuck behind the snow?
+- "I can help," said the penguin.
+- The penguin had a spoon.
+- It was a very small spoon.
+- Who else can dig?
+- "I can help too," said the polar bear.
+- The polar bear sat down on the snow.
+- Flump! Now the snow was flat.
+- Stick on some friends to cheer.
+- The track was clear!
+- "Thank you!" said the little train.
+- Off it went, over the flat white snow.
+- Who is riding along?
+- They used the snow to make a snowman.
+- Then they all had hot chocolate.
+- The snowman had some too. Oops!
+- Give the snowman some friends.
+- The Train Under the Sea.
+- The little train came to the sea.
+- But the track did not stop.
+- It went down, down, down. Splash!
+- Who is playing on the beach?
+- A fish swam up to the train.
+- "Hello, fish," said the train.
+- "Blub," said the fish.
+- Who else lives in the sea?
+- The little train saw a treasure chest.
+- It was old, and it was shut.
+- What could be inside?
+- Who wants to look inside?
+- An octopus had eight strong arms.
+- It pulled with one. It pulled with two.
+- It pulled with all eight. Pop!
+- Who is helping the octopus?
+- Was it gold? No.
+- Was it jewels? No.
+- The chest was full of socks!
+- What else was in the chest?
+- "My socks!" said the octopus.
+- It put on all eight of them.
+- Now its toes were nice and warm.
+- Who wants socks too?
+- The Great Big Mix-Up.
+- It was delivery day.
+- The little train had a box for everyone.
+- Off it went, as fast as it could go.
+- What is in the boxes? Stick it on!
+- The king wanted a new hat.
+- He opened his box.
+- It was a fish!
+- Who lives in the castle?
+- The lighthouse wanted a new light.
+- Out came a giant lollipop.
+- It did not shine at all.
+- What can you see by the sea?
+- The farm wanted a new cow.
+- Out came a robot.
+- "Moo," said the robot.
+- Who lives on the farm?
+- "Oh no!" said the little train.
+- "I mixed up all the boxes!"
+- But nobody was cross. They were laughing.
+- Who is laughing?
+- The king wore the fish as a hat.
+- The lighthouse ate the lollipop.
+- And the robot was a very good cow.
+- Stick on one more surprise!
+- The end!
+- This page is full of stickers!

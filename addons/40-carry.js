@@ -36,7 +36,7 @@ plus.css(`#carry h4{margin:18px 0 2px;font-size:20px}#carry p{margin:0 0 8px}#ca
  }
  // Every player goes through the same checks as a saved game, so a code can hold nothing that a save could not.
  function clean(list){
-  save();try{return list.map(p=>{take(p);const name=typeof p.name==='string'?p.name.slice(0,12):'';return JSON.parse(JSON.stringify({name,pal:p.pal>=0&&p.pal<33?p.pal|0:1,won,diff,look,hour,met,scores,lands:lands.map(b=>{const k=keepLand(b);return bare(k)?null:k}),landAt,best,gears,boosts,puzzles:puzz,rescue:resq,explorer:expl,railway:bigr,rugs,bank}))})}
+  save();try{return list.map(p=>{take(p);const name=typeof p.name==='string'?p.name.slice(0,12):'';return JSON.parse(JSON.stringify({name,pal:p.pal>=0&&p.pal<33?p.pal|0:1,won,diff,look,hour,met,scores,lands:lands.map(b=>{const k=keepLand(b);return bare(k)?null:k}),landAt,best,gears,boosts,puzzles:puzz,rescue:resq,explorer:expl,railway:bigr,rugs,bank,tales}))})}
   finally{take(players[who])}
  }
  const tracks=p=>(p.lands||[]).filter(b=>!bare(b)),built=b=>{const k=keepLand(b);const f=o=>JSON.stringify(Object.entries(o).sort((a,b)=>a[0]<b[0]?-1:1));return k&&[k.map,f(k.cells),f(k.things),f(k.water)].join()};
@@ -47,6 +47,8 @@ plus.css(`#carry h4{margin:18px 0 2px;font-size:20px}#carry p{margin:0 0 8px}#ca
   o.best=Math.max(a.best||0,b.best||0);o.gears=Math.max(a.gears||0,b.gears||0);o.boosts=COL.map((_,i)=>[0,1,2,3,4,5].map(j=>Math.max(a.boosts?.[i]?.[j]||0,b.boosts?.[i]?.[j]||0)));
   o.puzzles={stars:top(a.puzzles?.stars,b.puzzles?.stars)};o.rescue=top(a.rescue,b.rescue);o.explorer={bonus:Math.max(a.explorer?.bonus||0,b.explorer?.bonus||0)};for(const g of['places','friends','happy','lands','seen','edges','stars','gold','jobs'])o.explorer[g]=top(a.explorer?.[g],b.explorer?.[g]);o.explorer.off={...a.explorer?.off};for(const i in b.explorer?.off||{})if(!a.explorer?.friends?.[i])o.explorer.off[i]=b.explorer.off[i];o.railway={rounds:Math.max(a.railway?.rounds||0,b.railway?.rounds||0),got:top(a.railway?.got,b.railway?.got),parts:top(a.railway?.parts,b.railway?.parts),open:(a.railway?.open|0)|(b.railway?.open|0),pick:a.railway?.pick||b.railway?.pick||'',gold:top(a.railway?.gold,b.railway?.gold),jobs:top(a.railway?.jobs,b.railway?.jobs)};
   {const p=a.bank||{},q=b.bank||{},m=k=>Math.max(p[k]||0,q[k]||0);o.bank={job:m('job'),badge:top(p.badge,q.badge),paid:m('paid'),freight:m('freight'),mech:top(p.mech,q.mech),prize:top(p.prize,q.prize),v:2,old:p.old||q.old||!p.v&&a.won||!q.v&&b.won?1:0}}
+  // Story books: each page as it is on the device where it has the most stickers.
+  {const p=a.tales||{},q=b.tales||{};o.tales={p:{...q.p,...p.p},read:top(p.read,q.read)};for(const i in q.p||{})if(q.p[i].length>(p.p?.[i]?.length||0))o.tales.p[i]=q.p[i]}
   o.look=COL.map((_,i)=>{const full=l=>({...PLAIN(i),...(l&&l.kind===undefined&&dressed(l,i)?{kind:0}:{}),...l}),mine2=full(a.look?.[i]),new2=full(b.look?.[i]),plain=Object.keys(MOST).every(k=>new2[k]===PLAIN(i)[k]);return{...(plain?mine2:new2),name:new2.name||mine2.name||''}});
   const have=tracks(a).map(built),list=Array.from({length:SHEDS},(_,i)=>a.lands?.[i]||null);
   for(const t of tracks(b)){if(have.includes(built(t)))continue;const i=list.findIndex(bare);if(i<0)left++;else list[i]=t}
@@ -61,7 +63,7 @@ plus.css(`#carry h4{margin:18px 0 2px;font-size:20px}#carry p{margin:0 0 8px}#ca
  function think(d){
   save();const list=JSON.parse(JSON.stringify(players)),notes=[];let left=0,fresh=0;
   // A brand-new device has one player who has not done anything: they make room.
-  const idle=p=>!tally(p.won)&&!Object.keys(p.met||{}).length&&!p.gears&&!p.best&&!pstars(p)&&!p.rescue?.points&&!p.explorer?.lands&&!rstars(p)&&!drawn(p).length&&!p.bank?.freight&&!Object.keys(p.bank?.mech||{}).length;
+  const idle=p=>!tally(p.won)&&!Object.keys(p.met||{}).length&&!p.gears&&!p.best&&!pstars(p)&&!p.rescue?.points&&!p.explorer?.lands&&!rstars(p)&&!drawn(p).length&&!p.bank?.freight&&!Object.keys(p.bank?.mech||{}).length&&!Object.keys(p.tales?.p||{}).length;
   for(const p of d.players){const i=list.findIndex(q=>same(q.name,p.name));if(i>=0){const r=together(list[i],p);list[i]=r.o;left+=r.left;notes.push(`${p.name||'Player'} is on both devices. The best of each is kept, and train outfits come from the code.`)}else{list.push(p);fresh++;notes.push(`${p.name||'Player'} is added as a new player.`)}}
   if(left)notes.push(`${plural(left,'railway')} will not fit, because all the places are full.`);
   return{d,list,notes,room:list.length<=MOST2,idle:players.length===1&&idle(players[0])};
