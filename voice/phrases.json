@@ -15290,6 +15290,60 @@
    ],
    "big": false,
    "also": []
+  },
+  {
+   "id": "you-found-a-secret-word-can-you-read-it",
+   "text": "You found a secret word! Can you read it?",
+   "where": [
+    "Secret words"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "get-out-of-the-train-and-look-behind-things",
+   "text": "Get out of the train and look behind things!",
+   "where": [
+    "Secret words"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "you-found-a-secret-word",
+   "text": "You found a secret word!",
+   "where": [
+    "Secret words"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "you-found-every-secret-word",
+   "text": "You found every secret word!",
+   "where": [
+    "Secret words"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "here-are-all-the-secret-words",
+   "text": "Here are all the secret words!",
+   "where": [
+    "Secret words"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "look-on-the-islands",
+   "text": "Look on the islands!",
+   "where": [
+    "Secret words"
+   ],
+   "big": false,
+   "also": []
   }
  ],
  "typed": [

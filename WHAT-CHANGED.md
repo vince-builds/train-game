@@ -167,3 +167,13 @@ On 2 January 2027 the Sticker book got story books (`addons/97-story-books.js`).
 
 - What is stuck where is in `junction-save`, as `tales` for each player, and goes along with a code for another device. An older version drops it the next time it saves.
 - 151 new recordings in `voice/michael`, in a file of their own, `voices/7-stories.mp3` (one more line in `voices.ps1`).
+
+Later on 2 January 2027 the secret words were hidden in Explore the world, one to an island. Each of the nine words is on a small board inside a heap of rocks, and each of those islands has two empty heaps as well. They are found by getting out of the train and walking round the rocks. "Look" picks a word up. Nothing is hidden in the Meadow or on the Moon island.
+
+- When the whole game is beaten, all nine words come up on the real Moon at the end, and "Secret words" there shows them as a list. Tapping the Moon trophy shows it again.
+- Words that were found show under the letters on the Secret words page.
+- "gold" is written back to front and "gears" is upside down.
+- Words give no stars, gears or trophies until they are typed in. The ones found are in the save as `bank.free.n` and go along with a code for another device. An older version drops them the next time it saves.
+- The list is `BITS` in `addons/97-secret-words.js`. Where the heaps stand is in the finished file `explorer.js`. The end is in `night.js`; its pictures did not change.
+- 6 new recordings in `voice/michael`, in a file of their own, `voices/8-secret-words.mp3` (one more line in `voices.ps1`).
+- To undo it: take `notes` and `all` out of `plus.words` in `addons/97-secret-words.js`, and `words` out of `addons/94-night.js`, and build. The heaps, boards and the list on the Moon are then gone.

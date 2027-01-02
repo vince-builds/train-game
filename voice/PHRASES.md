@@ -538,3 +538,14 @@ The words are in `addons/97-story-books.js`. Each sentence is one recording, nam
 - Stick on one more surprise!
 - The end!
 - This page is full of stickers!
+
+## Secret words
+
+For the hunt for the secret words in the 3D worlds (`addons/97-secret-words.js`).
+
+- You found a secret word!
+- You found a secret word! Can you read it?
+- You found every secret word!
+- Get out of the train and look behind things!
+- Here are all the secret words!
+- Look on the islands!

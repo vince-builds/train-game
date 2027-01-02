@@ -261,12 +261,12 @@ const lev7=(q,rug)=>{const n=(v,b)=>Number.isInteger(v)&&v>=0&&v<=b?v:0,list=(v,
 // Ray's big railway in 3D: which stars are picked up this time round, and how many times all of them were.
 // The rewards that belong to every game together (addons/90-rewards.js): railway jobs and stickers already handed over, gears
 // already paid for stars, freight trains sent off, and the mechanic's best stars for each job.
-let bank={job:0,badge:{},paid:0,freight:0,mech:{},free:{w:{},u:{},g:0}};
+let bank={job:0,badge:{},paid:0,freight:0,mech:{},free:{w:{},u:{},g:0,n:{}}};
 const readBank=(k,was)=>{const n=(v,m)=>v>0?Math.min(m,v|0):0,o={job:n(k?.job,11),badge:{},paid:n(k?.paid,1e6),freight:n(k?.freight,1e5),mech:{}};for(const i in k?.badge||{})if(/^[a-z]{2,10}$/.test(i)&&!(i in{})&&[1,2,3].includes(k.badge[i]))o.badge[i]=k.badge[i];for(const i in k?.mech||{})if(/^\d{1,2}$/.test(i)&&[1,2,3].includes(k.mech[i]))o.mech[i]=k.mech[i];
  // Trains and trophies that were won. old: this player is from before some trains had to be won, and keeps them all.
  o.prize={};for(const i in k?.prize||{})if(/^[kt]\d{1,2}$/.test(i)&&k.prize[i])o.prize[i]=1;o.v=2;
  // What came from secret words (97-secret-words.js), kept apart from what was won. w: words used, 2 on and 1 turned off. u: upgrade levels, by train and upgrade. g: gears not spent yet.
- o.free={w:{},u:{},g:n(k?.free?.g,999)};for(const i in k?.free?.w||{})if(/^[a-z]{2,12}$/.test(i)&&!(i in{})&&[1,2].includes(k.free.w[i]))o.free.w[i]=k.free.w[i];for(const i in k?.free?.u||{})if(/^[0-6]-[0-5]$/.test(i)&&[1,2,3].includes(k.free.u[i]))o.free.u[i]=k.free.u[i];
+ o.free={w:{},u:{},g:n(k?.free?.g,999),n:{}};for(const i in k?.free?.n||{})if(/^[a-z]{2,12}$/.test(i)&&!(i in{})&&k.free.n[i])o.free.n[i]=1;for(const i in k?.free?.w||{})if(/^[a-z]{2,12}$/.test(i)&&!(i in{})&&[1,2].includes(k.free.w[i]))o.free.w[i]=k.free.w[i];for(const i in k?.free?.u||{})if(/^[0-6]-[0-5]$/.test(i)&&[1,2,3].includes(k.free.u[i]))o.free.u[i]=k.free.u[i];
  o.old=k?.v?k.old?1:0:k||was?1:0;return o};
 // The story books (addons/97-story-books.js). p: the stickers on each page, each with its place, size and turn. read: how often each story was read to the end.
 let tales={p:{},read:{}};
@@ -2498,7 +2498,7 @@ plus.css(`#carry h4{margin:18px 0 2px;font-size:20px}#carry p{margin:0 0 8px}#ca
   o.won=[0,1,2,3].map(i=>top(a.won?.[i],b.won?.[i]));o.met=top(a.met,b.met);o.scores={};for(const[g,m]of[['abc',36],['num',36],['two',6],['freight',24]])o.scores[g]=Array.from({length:m},(_,i)=>Math.max(a.scores?.[g]?.[i]||0,b.scores?.[g]?.[i]||0));
   o.best=Math.max(a.best||0,b.best||0);o.gears=Math.max(a.gears||0,b.gears||0);o.boosts=COL.map((_,i)=>[0,1,2,3,4,5].map(j=>Math.max(a.boosts?.[i]?.[j]||0,b.boosts?.[i]?.[j]||0)));
   o.puzzles={stars:top(a.puzzles?.stars,b.puzzles?.stars)};o.rescue=top(a.rescue,b.rescue);o.explorer={bonus:Math.max(a.explorer?.bonus||0,b.explorer?.bonus||0)};for(const g of['places','friends','happy','lands','seen','edges','stars','gold','jobs'])o.explorer[g]=top(a.explorer?.[g],b.explorer?.[g]);o.explorer.off={...a.explorer?.off};for(const i in b.explorer?.off||{})if(!a.explorer?.friends?.[i])o.explorer.off[i]=b.explorer.off[i];o.railway={rounds:Math.max(a.railway?.rounds||0,b.railway?.rounds||0),got:top(a.railway?.got,b.railway?.got),parts:top(a.railway?.parts,b.railway?.parts),open:(a.railway?.open|0)|(b.railway?.open|0),pick:a.railway?.pick||b.railway?.pick||'',gold:top(a.railway?.gold,b.railway?.gold),jobs:top(a.railway?.jobs,b.railway?.jobs)};
-  {const p=a.bank||{},q=b.bank||{},m=k=>Math.max(p[k]||0,q[k]||0);o.bank={job:m('job'),badge:top(p.badge,q.badge),paid:m('paid'),freight:m('freight'),mech:top(p.mech,q.mech),prize:top(p.prize,q.prize),free:{w:top(p.free?.w,q.free?.w),u:{},g:Math.max(0,o.gears-Math.max((a.gears||0)-(p.free?.g||0),(b.gears||0)-(q.free?.g||0)))},v:2,old:p.old||q.old||!p.v&&a.won||!q.v&&b.won?1:0};
+  {const p=a.bank||{},q=b.bank||{},m=k=>Math.max(p[k]||0,q[k]||0);o.bank={job:m('job'),badge:top(p.badge,q.badge),paid:m('paid'),freight:m('freight'),mech:top(p.mech,q.mech),prize:top(p.prize,q.prize),free:{w:top(p.free?.w,q.free?.w),n:top(p.free?.n,q.free?.n),u:{},g:Math.max(0,o.gears-Math.max((a.gears||0)-(p.free?.g||0),(b.gears||0)-(q.free?.g||0)))},v:2,old:p.old||q.old||!p.v&&a.won||!q.v&&b.won?1:0};
    // An upgrade level counts as given by a secret word only if neither device had bought it.
    COL.forEach((_,i)=>{for(let j=0;j<6;j++){const own=(s,k)=>Math.max(0,(s.boosts?.[i]?.[j]||0)-(k.free?.u?.[i+'-'+j]||0)),n=o.boosts[i][j]-Math.max(own(a,p),own(b,q));if(n>0)o.bank.free.u[i+'-'+j]=n}})}
   // Story books: each page as it is on the device where it has the most stickers.
@@ -3696,7 +3696,7 @@ try{
    whistles:()=>plus.whistles?.far()||[],whistle:i=>plus.whistles?.takeFar(i),
    calm:calm.matches,color:PAINT[mine],
    // This train's upgrades from the workshop, each from 0 to 1. Three levels is the most.
-   ups:boosts[mine].slice(),look:JSON.parse(JSON.stringify(look[mine])),mine,sidePic:v=>SIDE9[v]?.[1]||'',up:{engine:boosts[mine][0]/3,magnet:boosts[mine][1]/3,springs:boosts[mine][2]/3},done:why=>why==='no3d'?old():end(),moon:{left:()=>plus.moonLeft()},space:()=>{end();plus.moon?.go()},home:()=>{end();plus.screens2.menu()}};
+   ups:boosts[mine].slice(),look:JSON.parse(JSON.stringify(look[mine])),mine,sidePic:v=>SIDE9[v]?.[1]||'',up:{engine:boosts[mine][0]/3,magnet:boosts[mine][1]/3,springs:boosts[mine][2]/3},done:why=>why==='no3d'?old():end(),notes:plus.words?.notes,moon:{left:()=>plus.moonLeft()},space:()=>{end();plus.moon?.go()},home:()=>{end();plus.screens2.menu()}};
   // Let the words be drawn first: making the world takes a moment.
   fetch5().then(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)))).then(()=>{
    if(over)return;document.body.append(host);if(!window.RayExplorer.open(host,api)){none=true;old();return}
@@ -4075,7 +4075,7 @@ try{
  plus.special.TRO.push(T4);
  // The train that flew there is the one in the story.
  const go=i=>{ride4=look[i]?i:mine;open4()},open4=plus.opener({id:'n',file:'night.js',name:'RayNight',words:'Getting the stars ready',old:()=>plus.special.show('all'),gone:()=>plus.special.show('all'),
-  more:(end,over)=>({look:JSON.parse(JSON.stringify(look[ride4])),mine:ride4,toot:()=>hoot(look[ride4]),
+  more:(end,over)=>({look:JSON.parse(JSON.stringify(look[ride4])),mine:ride4,toot:()=>hoot(look[ride4]),words:plus.words?.all()||[],
    say:(b,t)=>{if(!over())plus.narrator?.bytes(b,t)},
    arrived:()=>{if(over()||bank.prize.t14)return;bank.prize.t14=1;fresh4=true;plus.prize(10);plus.rewards.chip()},
    won:()=>{if(!fresh4)return'';fresh4=false;return plus.special.cup(T4,1)}})});
@@ -4212,6 +4212,8 @@ try{
    Gears from a word are spent first. Turning it off takes back those not spent yet; what they bought stays, and counts as bought.
    One train is always left for the player to upgrade with gears, or the two upgrade trophies could never be won.
    A word that a save is waiting under (saves/WORD.txt, see 40-carry.js) is for a grown-up in Settings, and this page says so.
+   The hunt: every word is on a small board in Explore the world, one to an island, inside a heap of rocks, found on foot. Each of those
+   islands has an empty heap or two as well. Where they stand is in explorer.js, as SPOT. The end of the game on the real Moon (night.js) shows all the words. Found words are in the save as `bank.free.n`. They give no stars and no trophies.
    To remove for good: turn the words off first, delete this file, then build. */
 {
  const WORDS={
@@ -4225,8 +4227,13 @@ try{
   alltrains:{all:1,also:['alltrain']},
   workshop:{parts:1}
  };
+ // The words that are hidden, and the color of each. flip: written back to front, or upside down.
+ const BITS={gold:{c:'#a86400',flip:'back'},monster:{c:'#2f7d32'},lightning:{c:'#6d28d9'},upgrade:{c:'#c2410c'},crystal:{c:'#0e7490'},rocket:{c:'#c81e1e'},gears:{c:'#4a5568',flip:'over'},workshop:{c:'#1d4ed8'},alltrains:{c:'#be185d'}};
+ const hid1=Object.keys(BITS),has1=w=>!!bank.free.n[w],found1=()=>hid1.filter(has1).length;
+ const row1=w=>`<span class="bits1 ${BITS[w].flip||''}" style="--c:${BITS[w].c}">${[...w].map(c=>`<i class="y">${c.toUpperCase()}</i>`).join('')}</span>`;
+ const notes={list:()=>hid1.map(w=>({id:w,t:w,got:has1(w),...BITS[w]})),take(w){bank.free.n[w]=1;save();return{...BITS[w],t:w,say:found1()===hid1.length?'You found every secret word!':BITS[w].flip?'You found a secret word! Can you read it?':'You found a secret word!'}}};
  // Words give gears only up to this many, so there is always room for the ones that are won (999 is the most).
- const PLENTY=500,MOSTL=12,KEY1=`<svg viewBox="0 0 48 24" aria-hidden="true"><path d="M17 9H45V15H41V20H35V15H17Z" fill="#ffc933" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><circle cx="11" cy="12" r="9" fill="#ffc933" stroke="${INK}" stroke-width="2"/><circle cx="9" cy="12" r="3" fill="#fff" stroke="${INK}" stroke-width="2"/></svg>`;
+ const PLENTY=500,MOSTL=12,EYE1=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12C5 7 8.500 5 12 5S19 7 22 12C19 17 15.500 19 12 19S5 17 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>`,KEY1=`<svg viewBox="0 0 48 24" aria-hidden="true"><path d="M17 9H45V15H41V20H35V15H17Z" fill="#ffc933" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><circle cx="11" cy="12" r="9" fill="#ffc933" stroke="${INK}" stroke-width="2"/><circle cx="9" cy="12" r="3" fill="#fff" stroke="${INK}" stroke-width="2"/></svg>`;
  const find1=t=>Object.keys(WORDS).find(w=>w===t||WORDS[w].also?.includes(t)),sp=plus.special,cog1=`<svg viewBox="-13 -13 26 26" aria-hidden="true">${COG}</svg>`;
  let host1=null,typed='',turn1=0;
  // What is on now. Trains and parts are worked out from the words that are on, so nothing is left behind by one that is off.
@@ -4258,8 +4265,12 @@ try{
  const slots=()=>{const b=host1.querySelector('#typ1');b.innerHTML=typed?[...typed].map(c=>`<i>${c.toUpperCase()}</i>`).join(''):'<span>Type a secret word</span>';b.style.setProperty('--n',Math.max(7,typed.length));b.setAttribute('aria-label',typed||'Nothing typed yet');host1.querySelector('#go1').setAttribute('aria-disabled',typed.length<2)},tell1=t=>{host1.querySelector('[role=status]').textContent=t};
  function pad(){
   const got=Object.keys(WORDS).filter(w=>bank.free.w[w]);typed='';
-  host1.innerHTML=`<div class="pad1"><div class="top1"><button data-x1="shut" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5L7 12L14 19"/></svg></button><div id="typ1" role="img"></div><button id="go1" data-x1="go">Go!</button></div><p role="status"></p><div class="keys1">${[...'abcdefghijklmnopqrstuvwxyz'].map(c=>`<button data-l1="${c}">${c.toUpperCase()}</button>`).join('')}<button data-x1="rub" class="rub1" aria-label="Erase a letter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H21V19H8L2 12ZM11 9L17 15M17 9L11 15"/></svg></button></div>${got.length?`<div class="got1"><b>Your words</b>${got.map(w=>`<button data-w1="${w}" class="${isOn(w)?'':'off1'}" aria-label="${w}, ${isOn(w)?'on':'off'}">${isOn(w)?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13L10 19L20 6"/></svg>':''}${w}</button>`).join('')}</div>`:''}</div>`;
+  host1.innerHTML=`<div class="pad1"><div class="top1"><button data-x1="shut" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5L7 12L14 19"/></svg></button><div id="typ1" role="img"></div><button id="go1" data-x1="go">Go!</button></div><p role="status"></p><div class="keys1">${[...'abcdefghijklmnopqrstuvwxyz'].map(c=>`<button data-l1="${c}">${c.toUpperCase()}</button>`).join('')}<button data-x1="rub" class="rub1" aria-label="Erase a letter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H21V19H8L2 12ZM11 9L17 15M17 9L11 15"/></svg></button></div><div class="clue1"><button data-x1="book">${EYE1}<b>Words found</b> ${found1()} of ${hid1.length}</button>${hid1.filter(w=>has1(w)&&!bank.free.w[w]).map(row1).join('')}</div>${got.length?`<div class="got1"><b>Your words</b>${got.map(w=>`<button data-w1="${w}" class="${isOn(w)?'':'off1'}" aria-label="${w}, ${isOn(w)?'on':'off'}">${isOn(w)?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13L10 19L20 6"/></svg>':''}${w}</button>`).join('')}</div>`:''}</div>`;
   slots();
+ }
+ // The words found so far, and how to look, but never where.
+ function pages1(){
+  host1.innerHTML=`<div class="pad1 bk1"><div class="top1"><button data-x1="more" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5L7 12L14 19"/></svg></button><h2>Secret words: ${found1()} of ${hid1.length}</h2></div><p role="status">${found1()<hid1.length?'Look on the islands! Get out of the train and look behind things!':'You found every secret word!'}</p><div class="all1">${hid1.map(w=>`<div class="${has1(w)?'':'no1'}" role="img" aria-label="${has1(w)?w:'A secret word'}">${has1(w)?row1(w):'<span class="bits1"><i>?</i></span>'}${bank.free.w[w]?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13L10 19L20 6"/></svg>':''}</div>`).join('')}</div></div>`;
  }
  function show1(w){
   const r=use(w),many=r.p.length>6;turn1++;
@@ -4282,12 +4293,12 @@ try{
  function shut1(){if(!host1)return;turn1++;host1.remove();host1=null;still1(false);if(!$('book').hidden){book();document.querySelector('#words1')?.focus({preventScroll:true})}}
  function open1(){if(host1)return;host1=document.createElement('div');host1.id='word1';host1.setAttribute('role','dialog');host1.setAttribute('aria-label','Secret words');document.body.append(host1);still1(true);pad();host1.querySelector('[data-l1]').focus({preventScroll:true});talk('It is a secret!');
   host1.onclick=e=>{const b=e.target.closest('button');if(!b)return;wake();const d=b.dataset;
-   if(d.l1)letter(d.l1);else if(d.w1){plus.knock();show1(d.w1)}else if(d.x1==='off')off1(host1.dataset.w);else if(d.x1==='again')show1(host1.dataset.w);else if(d.x1==='rub')rub();else if(d.x1==='go')go1();else if(d.x1==='shut'){plus.knock();shut1()}else if(d.x1==='more'){plus.knock();pad();host1.querySelector('[data-l1]').focus({preventScroll:true})}
+   if(d.l1)letter(d.l1);else if(d.w1){plus.knock();show1(d.w1)}else if(d.x1==='off')off1(host1.dataset.w);else if(d.x1==='again')show1(host1.dataset.w);else if(d.x1==='book'){plus.knock();pages1();talk(host1.querySelector('[role=status]').textContent);host1.querySelector('[data-x1=more]').focus({preventScroll:true})}else if(d.x1==='rub')rub();else if(d.x1==='go')go1();else if(d.x1==='shut'){plus.knock();shut1()}else if(d.x1==='more'){plus.knock();pad();host1.querySelector('[data-l1]').focus({preventScroll:true})}
    else if(d.x1==='ride'){plus.knock();const k=+host1.dataset.k;if(k){look[mine].kind=k;save()}shut1();part=PARTS.findIndex(x=>x[0]==='kind');plus.garage?plus.garage.open('dress','kind'):workshop()}}}
  // A real keyboard works too. The game's own keys rest while this is open.
  addEventListener('keydown',e=>{if(!host1)return;const on=!!host1.querySelector('.pad1');if(e.key==='Escape'){e.preventDefault();shut1()}else if(on&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(/^[a-z]$/i.test(e.key)){e.preventDefault();letter(e.key.toLowerCase())}else if(e.key==='Backspace'){e.preventDefault();rub()}else if(e.key==='Enter'&&typed&&!document.activeElement?.closest?.('[data-x1=shut],[data-x1=rub],[data-w1]')){e.preventDefault();go1()}}e.stopImmediatePropagation()},true);
  /* ---- the way in: the top of the Trophies page ---- */
- {const was=plus.rewards.page;plus.rewards.page=()=>`<button id="words1">${KEY1}<b>Secret words</b></button>`+was()}
+ {const was=plus.rewards.page;plus.rewards.page=()=>`<button id="words1">${KEY1}<b>Secret words</b><small>${found1()} of ${hid1.length} found</small></button>`+was()}
  {const was=plus.rewards.tap;plus.rewards.tap=e=>{if(!e.target.closest('#words1'))return was(e);wake();plus.knock();open1();return true}}
  plus.css(`#words1{display:flex;justify-content:center;gap:14px;width:min(560px,100%);min-height:68px;margin:0 auto 6px;border-radius:22px;background:#fff;color:var(--ink);font-size:clamp(22px,4vmin,28px)}#words1:hover{background:#fff3c4}#words1 svg{width:58px;height:30px;stroke:none;fill:initial}
 #word1 button{-webkit-tap-highlight-color:transparent}#word1{position:fixed;inset:0;z-index:68;display:grid;place-items:safe center;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));background:#d9a35a url(pics/floor.webp) center/cover;overflow:auto;color:var(--ink);touch-action:manipulation}#word1 .card9{box-shadow:0 8px 0 #0003}
@@ -4296,8 +4307,11 @@ try{
 #word1 [role=status]{margin:0;min-height:1.25em;text-align:center;font-size:clamp(18px,3.2vmin,25px);font-weight:800;line-height:1.2;text-shadow:0 0 6px #ffe9c4,0 0 6px #ffe9c4,0 0 3px #ffe9c4}
 .keys1{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:clamp(6px,1.3vmin,12px)}.keys1 button{min-height:clamp(54px,13.5vmin,98px);padding:0;border-radius:18px;background:#fff;color:var(--ink);font-size:clamp(28px,6vmin,48px);font-weight:800;box-shadow:0 4px 0 #0003}.keys1 button:hover{background:#fff3c4}.keys1 button:active{background:var(--signal)}.keys1 .rub1{background:#f6cfc8}.keys1 svg{width:42px;height:42px}
 .got1{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}.got1 b{font-size:20px;text-shadow:0 0 6px #ffe9c4,0 0 3px #ffe9c4}.got1 button{min-height:52px;padding:0 16px;border-radius:16px;background:var(--signal);color:var(--ink);font-size:20px;box-shadow:0 3px 0 #0003}.got1 button:hover{background:#ffdc66}.got1 svg{width:22px;height:22px}.got1 .off1{background:#eee3d3;color:#5d4a48}
-@media(max-aspect-ratio:1/1){.keys1{grid-template-columns:repeat(6,minmax(0,1fr))}.keys1 .rub1{grid-column:span 4}}@media(max-height:460px){#word1 [role=status]{font-size:17px}.got1{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;padding-bottom:4px}.got1>*{flex:none}}`);
- plus.words={list:WORDS,open:open1,gives,use,off,get on(){return!!host1}};
+.clue1{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px}.clue1 button{min-height:52px;padding:0 16px;border-radius:16px;background:#fff;color:var(--ink);font-size:20px;box-shadow:0 3px 0 #0003}.clue1 button:hover{background:#fff3c4}.clue1 svg{width:28px;height:28px}
+.bits1{display:inline-flex;gap:3px;padding:5px;border-radius:12px;background:#fff8e6}.bits1 i{display:grid;place-items:center;width:30px;height:38px;border-radius:7px;background:#e3d5ba;color:var(--ink);font-style:normal;font-weight:800;font-size:25px;line-height:1}.bits1 .y{background:var(--c);color:#fff}.bits1.back{scale:-1 1}.bits1.over{rotate:180deg}
+.bk1 [role=status]{font-size:clamp(23px,4.4vmin,34px)!important}.bk1 h2{flex:1;align-self:center;margin:0;text-align:center;font-size:clamp(25px,5vmin,42px);line-height:1.1;text-shadow:0 0 6px #ffe9c4,0 0 3px #ffe9c4}.all1{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,1.8vmin,16px)}.all1>div{display:flex;align-items:center;gap:8px;padding:6px;border-radius:18px;background:#fff8e6}.all1 .no1{opacity:.75}.all1 svg{width:30px;height:30px}.all1 .bits1 i{width:clamp(30px,min(6vmin,8vw),52px);height:clamp(40px,min(7.5vmin,10vw),64px);font-size:clamp(26px,min(5.2vmin,7vw),44px)}#words1 small{font-size:18px;font-weight:700}
+@media(max-aspect-ratio:1/1){.keys1{grid-template-columns:repeat(6,minmax(0,1fr))}.keys1 .rub1{grid-column:span 4}}@media(max-height:460px){.clue1{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;padding-bottom:4px}.clue1>*{flex:none}#word1 [role=status]{font-size:17px}.got1{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;padding-bottom:4px}.got1>*{flex:none}}`);
+ plus.words={list:WORDS,notes,all:()=>hid1.map(w=>({t:w,c:BITS[w].c})),open:open1,gives,use,off,get on(){return!!host1}};
  plus.add({id:'words',name:'Secret words'});
 }
 }catch(e){console.error('97-secret-words',e)}
@@ -6322,5 +6336,12 @@ michael/who-lives-on-the-farm 10368
 michael/who-wants-socks-too 10512
 michael/who-wants-to-look-inside 11376
 michael/yum-said-the-baby-dinosaur 14112
+>voices/8-secret-words.mp3 83808
+michael/get-out-of-the-train-and-look-behind-things 16992
+michael/here-are-all-the-secret-words 14112
+michael/look-on-the-islands 8784
+michael/you-found-a-secret-word 11808
+michael/you-found-a-secret-word-can-you-read-it 18000
+michael/you-found-every-secret-word 14112
 </script>
 </body></html>
