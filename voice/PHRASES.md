@@ -543,25 +543,8 @@ The words are in `addons/97-story-books.js`. Each sentence is one recording, nam
 
 For the hunt for the secret words in the 3D worlds (`addons/97-secret-words.js`).
 
-- You found a secret letter!
-- You found a piece of a secret word!
+- You found a secret word!
 - You found a secret word! Can you read it?
-- You found the whole secret word!
-- You found every secret letter!
+- You found every secret word!
 - Get out of the train and look behind things!
-- Look in the Meadow!
-- Look at the Seaside!
-- Look in the Desert!
-- Look in the Snow!
-- Look in Night town!
 - Look on the Moon!
-- Look in the Jungle!
-- Look in Dino valley!
-- Look in Candy land!
-- Look under the sea!
-- Look in the Big city!
-- Look by the big rug!
-- Look in the living room!
-- Look in the kitchen!
-- Look in the basement!
-- Look in the backyard!

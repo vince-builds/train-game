@@ -15292,44 +15292,8 @@
    "also": []
   },
   {
-   "id": "you-found-a-secret-letter",
-   "text": "You found a secret letter!",
-   "where": [
-    "Secret words"
-   ],
-   "big": false,
-   "also": []
-  },
-  {
-   "id": "you-found-a-piece-of-a-secret-word",
-   "text": "You found a piece of a secret word!",
-   "where": [
-    "Secret words"
-   ],
-   "big": false,
-   "also": []
-  },
-  {
    "id": "you-found-a-secret-word-can-you-read-it",
    "text": "You found a secret word! Can you read it?",
-   "where": [
-    "Secret words"
-   ],
-   "big": false,
-   "also": []
-  },
-  {
-   "id": "you-found-the-whole-secret-word",
-   "text": "You found the whole secret word!",
-   "where": [
-    "Secret words"
-   ],
-   "big": false,
-   "also": []
-  },
-  {
-   "id": "you-found-every-secret-letter",
-   "text": "You found every secret letter!",
    "where": [
     "Secret words"
    ],
@@ -15346,51 +15310,6 @@
    "also": []
   },
   {
-   "id": "look-in-the-meadow",
-   "text": "Look in the Meadow!",
-   "where": [
-    "Secret words"
-   ],
-   "big": false,
-   "also": []
-  },
-  {
-   "id": "look-at-the-seaside",
-   "text": "Look at the Seaside!",
-   "where": [
-    "Secret words"
-   ],
-   "big": false,
-   "also": []
-  },
-  {
-   "id": "look-in-the-desert",
-   "text": "Look in the Desert!",
-   "where": [
-    "Secret words"
-   ],
-   "big": false,
-   "also": []
-  },
-  {
-   "id": "look-in-the-snow",
-   "text": "Look in the Snow!",
-   "where": [
-    "Secret words"
-   ],
-   "big": false,
-   "also": []
-  },
-  {
-   "id": "look-in-night-town",
-   "text": "Look in Night town!",
-   "where": [
-    "Secret words"
-   ],
-   "big": false,
-   "also": []
-  },
-  {
    "id": "look-on-the-moon",
    "text": "Look on the Moon!",
    "where": [
@@ -15400,8 +15319,8 @@
    "also": []
   },
   {
-   "id": "look-in-the-jungle",
-   "text": "Look in the Jungle!",
+   "id": "you-found-a-secret-word",
+   "text": "You found a secret word!",
    "where": [
     "Secret words"
    ],
@@ -15409,80 +15328,8 @@
    "also": []
   },
   {
-   "id": "look-in-dino-valley",
-   "text": "Look in Dino valley!",
-   "where": [
-    "Secret words"
-   ],
-   "big": false,
-   "also": []
-  },
-  {
-   "id": "look-in-candy-land",
-   "text": "Look in Candy land!",
-   "where": [
-    "Secret words"
-   ],
-   "big": false,
-   "also": []
-  },
-  {
-   "id": "look-under-the-sea",
-   "text": "Look under the sea!",
-   "where": [
-    "Secret words"
-   ],
-   "big": false,
-   "also": []
-  },
-  {
-   "id": "look-in-the-big-city",
-   "text": "Look in the Big city!",
-   "where": [
-    "Secret words"
-   ],
-   "big": false,
-   "also": []
-  },
-  {
-   "id": "look-by-the-big-rug",
-   "text": "Look by the big rug!",
-   "where": [
-    "Secret words"
-   ],
-   "big": false,
-   "also": []
-  },
-  {
-   "id": "look-in-the-living-room",
-   "text": "Look in the living room!",
-   "where": [
-    "Secret words"
-   ],
-   "big": false,
-   "also": []
-  },
-  {
-   "id": "look-in-the-kitchen",
-   "text": "Look in the kitchen!",
-   "where": [
-    "Secret words"
-   ],
-   "big": false,
-   "also": []
-  },
-  {
-   "id": "look-in-the-basement",
-   "text": "Look in the basement!",
-   "where": [
-    "Secret words"
-   ],
-   "big": false,
-   "also": []
-  },
-  {
-   "id": "look-in-the-backyard",
-   "text": "Look in the backyard!",
+   "id": "you-found-every-secret-word",
+   "text": "You found every secret word!",
    "where": [
     "Secret words"
    ],
