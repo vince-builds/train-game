@@ -177,3 +177,5 @@ Later on 2 January 2027 the secret words were hidden in Explore the world, one t
 - The list is `BITS` in `addons/97-secret-words.js`. Where the heaps stand is in the finished file `explorer.js`. The end is in `night.js`; its pictures did not change.
 - 6 new recordings in `voice/michael`, in a file of their own, `voices/8-secret-words.mp3` (one more line in `voices.ps1`).
 - To undo it: take `notes` and `all` out of `plus.words` in `addons/97-secret-words.js`, and `words` out of `addons/94-night.js`, and build. The heaps, boards and the list on the Moon are then gone.
+
+Later on 2 January 2027 Vince's own readings of all six stories went in, with "The end!", "This page is full of stickers!" and 13 big moments, such as "You won a trophy!" That is 165 recordings in `voice/vince`. Michael's stay in `voice/michael` and come back by themselves if Vince's are taken out before building.
