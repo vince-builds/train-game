@@ -155,3 +155,10 @@ On the evening of 1 January 2027 the Rocket and Crystal trains swapped places: t
 - **Wooden track that looks real.** The wooden track in the 3D games now looks like real pieces with pegs and holes. To undo only this, put back `explorer.js`, `railway.js` and `builder.js` from before (that also takes the flying away).
 
 Later on 1 January 2027 the track builder stopped crashing on a very short leftover piece of track, or a single dot of river. One of those in a saved railway kept the whole builder from opening ("Cannot read properties of undefined (reading 'x')"). Saved railways are not changed. It is two lines in `builder.js`. To undo it, put `builder.js` back from the version before.
+
+On 2 January 2027 **secret words** were added: a page with big letters, opened from Trophies in the sticker book. The words and what they give are a short list at the top of `addons/97-secret-words.js`: gears, monster, lightning, crystal, gold, rocket, upgrade, alltrains and workshop.
+
+- A word can be used as often as wanted, and turned off again under "Your words". What was won stays either way.
+- What a word gives is kept apart in the save (`bank.free`), so it wins no trophies and does not open the last surprise. Gears from a word are spent first, and what they bought stays and counts as bought.
+- One train is always left to upgrade with gears.
+- To undo it: turn the words off, delete `addons/97-secret-words.js` and build. Small changes that can stay are in `index.html` and `addons/40-carry.js`, `90-rewards.js`, `91-garage.js` and `93-special-trains.js`.

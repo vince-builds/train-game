@@ -86,7 +86,7 @@
   };
  }
  addEventListener('keydown',e=>{if(pop9&&e.key!=='Tab'&&e.key!=='Enter'&&e.key!==' ')e.stopImmediatePropagation()},true);
- plus.after.push(dt=>{if((wait9-=dt)<=0){wait9=1;if(free9()&&!plus.special?.on)try{check9()}catch(e){console.error('rewards',e)}}});
+ plus.after.push(dt=>{if((wait9-=dt)<=0){wait9=1;if(free9()&&!plus.special?.on&&!plus.words?.on)try{check9()}catch(e){console.error('rewards',e)}}});
 
  /* ---- Counting the freight trains, which were not kept before ---- */
  {const was=plus.prize;plus.prize=n=>{if(plus.freight?.Y?.phase==='done'&&plus.freight.Y!==last9){last9=plus.freight.Y;bank.freight=Math.min(1e5,bank.freight+1)}was(n)}}
