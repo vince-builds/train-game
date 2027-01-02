@@ -7,8 +7,8 @@
    Gears from a word are spent first. Turning it off takes back those not spent yet; what they bought stays, and counts as bought.
    One train is always left for the player to upgrade with gears, or the two upgrade trophies could never be won.
    A word that a save is waiting under (saves/WORD.txt, see 40-carry.js) is for a grown-up in Settings, and this page says so.
-   The hunt: every word is on a small board on the Moon in Explore the world, inside a heap of rocks, found on foot. Some heaps are
-   empty. Where they stand is in explorer.js, as SPOT. Found words are in the save as `bank.free.n`. They give no stars and no trophies.
+   The hunt: every word is on a small board in Explore the world, one to an island, inside a heap of rocks, found on foot. Each of those
+   islands has an empty heap or two as well. Where they stand is in explorer.js, as SPOT. The end of the game on the real Moon (night.js) shows all the words. Found words are in the save as `bank.free.n`. They give no stars and no trophies.
    To remove for good: turn the words off first, delete this file, then build. */
 {
  const WORDS={
@@ -63,9 +63,9 @@
   host1.innerHTML=`<div class="pad1"><div class="top1"><button data-x1="shut" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5L7 12L14 19"/></svg></button><div id="typ1" role="img"></div><button id="go1" data-x1="go">Go!</button></div><p role="status"></p><div class="keys1">${[...'abcdefghijklmnopqrstuvwxyz'].map(c=>`<button data-l1="${c}">${c.toUpperCase()}</button>`).join('')}<button data-x1="rub" class="rub1" aria-label="Erase a letter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H21V19H8L2 12ZM11 9L17 15M17 9L11 15"/></svg></button></div><div class="clue1"><button data-x1="book">${EYE1}<b>Words found</b> ${found1()} of ${hid1.length}</button>${hid1.filter(w=>has1(w)&&!bank.free.w[w]).map(row1).join('')}</div>${got.length?`<div class="got1"><b>Your words</b>${got.map(w=>`<button data-w1="${w}" class="${isOn(w)?'':'off1'}" aria-label="${w}, ${isOn(w)?'on':'off'}">${isOn(w)?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13L10 19L20 6"/></svg>':''}${w}</button>`).join('')}</div>`:''}</div>`;
   slots();
  }
- // The words found so far, and where to look: the Moon, but never the spot.
+ // The words found so far, and how to look, but never where.
  function pages1(){
-  host1.innerHTML=`<div class="pad1 bk1"><div class="top1"><button data-x1="more" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5L7 12L14 19"/></svg></button><h2>Secret words: ${found1()} of ${hid1.length}</h2></div><p role="status">${found1()<hid1.length?'Look on the Moon! Get out of the train and look behind things!':'You found every secret word!'}</p><div class="all1">${hid1.map(w=>`<div class="${has1(w)?'':'no1'}" role="img" aria-label="${has1(w)?w:'A secret word'}">${has1(w)?row1(w):'<span class="bits1"><i>?</i></span>'}${bank.free.w[w]?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13L10 19L20 6"/></svg>':''}</div>`).join('')}</div></div>`;
+  host1.innerHTML=`<div class="pad1 bk1"><div class="top1"><button data-x1="more" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5L7 12L14 19"/></svg></button><h2>Secret words: ${found1()} of ${hid1.length}</h2></div><p role="status">${found1()<hid1.length?'Look on the islands! Get out of the train and look behind things!':'You found every secret word!'}</p><div class="all1">${hid1.map(w=>`<div class="${has1(w)?'':'no1'}" role="img" aria-label="${has1(w)?w:'A secret word'}">${has1(w)?row1(w):'<span class="bits1"><i>?</i></span>'}${bank.free.w[w]?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13L10 19L20 6"/></svg>':''}</div>`).join('')}</div></div>`;
  }
  function show1(w){
   const r=use(w),many=r.p.length>6;turn1++;
@@ -106,6 +106,6 @@
 .bits1{display:inline-flex;gap:3px;padding:5px;border-radius:12px;background:#fff8e6}.bits1 i{display:grid;place-items:center;width:30px;height:38px;border-radius:7px;background:#e3d5ba;color:var(--ink);font-style:normal;font-weight:800;font-size:25px;line-height:1}.bits1 .y{background:var(--c);color:#fff}.bits1.back{scale:-1 1}.bits1.over{rotate:180deg}
 .bk1 [role=status]{font-size:clamp(23px,4.4vmin,34px)!important}.bk1 h2{flex:1;align-self:center;margin:0;text-align:center;font-size:clamp(25px,5vmin,42px);line-height:1.1;text-shadow:0 0 6px #ffe9c4,0 0 3px #ffe9c4}.all1{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,1.8vmin,16px)}.all1>div{display:flex;align-items:center;gap:8px;padding:6px;border-radius:18px;background:#fff8e6}.all1 .no1{opacity:.75}.all1 svg{width:30px;height:30px}.all1 .bits1 i{width:clamp(30px,min(6vmin,8vw),52px);height:clamp(40px,min(7.5vmin,10vw),64px);font-size:clamp(26px,min(5.2vmin,7vw),44px)}#words1 small{font-size:18px;font-weight:700}
 @media(max-aspect-ratio:1/1){.keys1{grid-template-columns:repeat(6,minmax(0,1fr))}.keys1 .rub1{grid-column:span 4}}@media(max-height:460px){.clue1{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;padding-bottom:4px}.clue1>*{flex:none}#word1 [role=status]{font-size:17px}.got1{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;padding-bottom:4px}.got1>*{flex:none}}`);
- plus.words={list:WORDS,notes,open:open1,gives,use,off,get on(){return!!host1}};
+ plus.words={list:WORDS,notes,all:()=>hid1.map(w=>({t:w,c:BITS[w].c})),open:open1,gives,use,off,get on(){return!!host1}};
  plus.add({id:'words',name:'Secret words'});
 }

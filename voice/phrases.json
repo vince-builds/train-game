@@ -15310,15 +15310,6 @@
    "also": []
   },
   {
-   "id": "look-on-the-moon",
-   "text": "Look on the Moon!",
-   "where": [
-    "Secret words"
-   ],
-   "big": false,
-   "also": []
-  },
-  {
    "id": "you-found-a-secret-word",
    "text": "You found a secret word!",
    "where": [
@@ -15330,6 +15321,24 @@
   {
    "id": "you-found-every-secret-word",
    "text": "You found every secret word!",
+   "where": [
+    "Secret words"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "here-are-all-the-secret-words",
+   "text": "Here are all the secret words!",
+   "where": [
+    "Secret words"
+   ],
+   "big": false,
+   "also": []
+  },
+  {
+   "id": "look-on-the-islands",
+   "text": "Look on the islands!",
    "where": [
     "Secret words"
    ],

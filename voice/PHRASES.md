@@ -547,4 +547,5 @@ For the hunt for the secret words in the 3D worlds (`addons/97-secret-words.js`)
 - You found a secret word! Can you read it?
 - You found every secret word!
 - Get out of the train and look behind things!
-- Look on the Moon!
+- Here are all the secret words!
+- Look on the islands!

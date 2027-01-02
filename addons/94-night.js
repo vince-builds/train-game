@@ -9,7 +9,7 @@
  plus.special.TRO.push(T4);
  // The train that flew there is the one in the story.
  const go=i=>{ride4=look[i]?i:mine;open4()},open4=plus.opener({id:'n',file:'night.js',name:'RayNight',words:'Getting the stars ready',old:()=>plus.special.show('all'),gone:()=>plus.special.show('all'),
-  more:(end,over)=>({look:JSON.parse(JSON.stringify(look[ride4])),mine:ride4,toot:()=>hoot(look[ride4]),
+  more:(end,over)=>({look:JSON.parse(JSON.stringify(look[ride4])),mine:ride4,toot:()=>hoot(look[ride4]),words:plus.words?.all()||[],
    say:(b,t)=>{if(!over())plus.narrator?.bytes(b,t)},
    arrived:()=>{if(over()||bank.prize.t14)return;bank.prize.t14=1;fresh4=true;plus.prize(10);plus.rewards.chip()},
    won:()=>{if(!fresh4)return'';fresh4=false;return plus.special.cup(T4,1)}})});
