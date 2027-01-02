@@ -1,8 +1,8 @@
 /* More Freight yard: three new games beside the one with the crane, each with six stops that get harder.
    Clue train: put the cars in order from clues. Heavy loads: fill each car to exactly its number. Shunting: sort the cars on three tracks.
-   The rules are in `rules4` below, still to be written down in Blood as a checked copy. Every puzzle made here can be solved, and nobody can lose:
+   The rules are in `rules4` below, and in rules/yardjobs.blood as a checked copy. Every puzzle made here can be solved, and nobody can lose:
    Help always shows the next step, for a star at most.
-   To remove for good: delete this file and put 30-freight.js back, then build. */
+   To remove for good: delete this file and its rules (yardjobs and compare-learning in rules/), and put 30-freight.js back, then build. */
 {
  const L=plus.learn;
  L.GROUPS.freight=[['Load the train','','Load the cars, then hook them up like the picture'],['Clue train','','Read the clues. Put the cars in the right order!'],['Heavy loads','','Fill each car to exactly its number'],['Shunting','','Move the cars from track to track to make the train']];

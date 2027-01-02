@@ -140,7 +140,7 @@ The game page needs the `pics` folder and the files `ride3d.js`, `explorer.js`, 
 ## Where things are saved in the browser
 
 - `junction-save`: the game, in the same shape as before, so the older version can still read it. Each player now also has `puzzles` (stars for each puzzle) and `rescue` (stars won and calls answered) and `explorer` (what has been found in 3D). An older version drops those three, and Expert stars, the next time it saves.
-- `puzzles.js`, `rescue.js` and `explorer.js` do their own sums while they draw. The same rules are in Blood as a checked reference, and the two were compared.
+- `puzzles.js`, `rescue.js` and `explorer.js` do their own sums while they draw. The same rules are in Blood as a checked reference, and the two were compared. The same goes for the newer Letters, Numbers and Freight yard games (`addons/75-learning.js` and `76-yard-jobs.js`, with `rules/learning.blood` and `rules/yardjobs.blood`): on 2 January 2027 both gave the same answer all 120,182 times. To compare them again after a change, run `node rules/compare-learning.js` with a newly built `yard.wasm`. `yard.wasm` and the page do not have these two rule files in them until `build.ps1` next runs, and the game plays the same either way.
 - `junction-extras`: left over from the old switches. Nothing reads it now.
 - `junction-rays`: which of Ray's railways have been opened before.
 - `junction-whistles`: which hidden whistles have been found on this device.
