@@ -162,3 +162,8 @@ On 2 January 2027 **secret words** were added: a page with big letters, opened f
 - What a word gives is kept apart in the save (`bank.free`), so it wins no trophies and does not open the last surprise. Gears from a word are spent first, and what they bought stays and counts as bought.
 - One train is always left to upgrade with gears.
 - To undo it: turn the words off, delete `addons/97-secret-words.js` and build. Small changes that can stay are in `index.html` and `addons/40-carry.js`, `90-rewards.js`, `91-garage.js` and `93-special-trains.js`.
+
+On 2 January 2027 the Sticker book got story books (`addons/97-story-books.js`). Its first page is now a shelf of six short stories to read, or to have read aloud, and stickers can be stuck on every page. Sticking one never uses it up. Animals, Games and Trophies are the pages after it, as before. To undo it, delete that file, take `tales` out of `index.html` and `addons/40-carry.js`, and build.
+
+- What is stuck where is in `junction-save`, as `tales` for each player, and goes along with a code for another device. An older version drops it the next time it saves.
+- 151 new recordings in `voice/michael`, in a file of their own, `voices/7-stories.mp3` (one more line in `voices.ps1`).

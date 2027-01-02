@@ -36,7 +36,7 @@ plus.css(`#carry h4{margin:18px 0 2px;font-size:20px}#carry p{margin:0 0 8px}#ca
  }
  // Every player goes through the same checks as a saved game, so a code can hold nothing that a save could not.
  function clean(list){
-  save();try{return list.map(p=>{take(p);const name=typeof p.name==='string'?p.name.slice(0,12):'';return JSON.parse(JSON.stringify({name,pal:p.pal>=0&&p.pal<33?p.pal|0:1,won,diff,look,hour,met,scores,lands:lands.map(b=>{const k=keepLand(b);return bare(k)?null:k}),landAt,best,gears,boosts,puzzles:puzz,rescue:resq,explorer:expl,railway:bigr,rugs,bank}))})}
+  save();try{return list.map(p=>{take(p);const name=typeof p.name==='string'?p.name.slice(0,12):'';return JSON.parse(JSON.stringify({name,pal:p.pal>=0&&p.pal<33?p.pal|0:1,won,diff,look,hour,met,scores,lands:lands.map(b=>{const k=keepLand(b);return bare(k)?null:k}),landAt,best,gears,boosts,puzzles:puzz,rescue:resq,explorer:expl,railway:bigr,rugs,bank,tales}))})}
   finally{take(players[who])}
  }
  const tracks=p=>(p.lands||[]).filter(b=>!bare(b)),built=b=>{const k=keepLand(b);const f=o=>JSON.stringify(Object.entries(o).sort((a,b)=>a[0]<b[0]?-1:1));return k&&[k.map,f(k.cells),f(k.things),f(k.water)].join()};
@@ -49,6 +49,8 @@ plus.css(`#carry h4{margin:18px 0 2px;font-size:20px}#carry p{margin:0 0 8px}#ca
   {const p=a.bank||{},q=b.bank||{},m=k=>Math.max(p[k]||0,q[k]||0);o.bank={job:m('job'),badge:top(p.badge,q.badge),paid:m('paid'),freight:m('freight'),mech:top(p.mech,q.mech),prize:top(p.prize,q.prize),free:{w:top(p.free?.w,q.free?.w),u:{},g:Math.max(0,o.gears-Math.max((a.gears||0)-(p.free?.g||0),(b.gears||0)-(q.free?.g||0)))},v:2,old:p.old||q.old||!p.v&&a.won||!q.v&&b.won?1:0};
    // An upgrade level counts as given by a secret word only if neither device had bought it.
    COL.forEach((_,i)=>{for(let j=0;j<6;j++){const own=(s,k)=>Math.max(0,(s.boosts?.[i]?.[j]||0)-(k.free?.u?.[i+'-'+j]||0)),n=o.boosts[i][j]-Math.max(own(a,p),own(b,q));if(n>0)o.bank.free.u[i+'-'+j]=n}})}
+  // Story books: each page as it is on the device where it has the most stickers.
+  {const p=a.tales||{},q=b.tales||{};o.tales={p:{...q.p,...p.p},read:top(p.read,q.read)};for(const i in q.p||{})if(q.p[i].length>(p.p?.[i]?.length||0))o.tales.p[i]=q.p[i]}
   o.look=COL.map((_,i)=>{const full=l=>({...PLAIN(i),...(l&&l.kind===undefined&&dressed(l,i)?{kind:0}:{}),...l}),mine2=full(a.look?.[i]),new2=full(b.look?.[i]),plain=Object.keys(MOST).every(k=>new2[k]===PLAIN(i)[k]);return{...(plain?mine2:new2),name:new2.name||mine2.name||''}});
   const have=tracks(a).map(built),list=Array.from({length:SHEDS},(_,i)=>a.lands?.[i]||null);
   for(const t of tracks(b)){if(have.includes(built(t)))continue;const i=list.findIndex(bare);if(i<0)left++;else list[i]=t}
@@ -63,7 +65,7 @@ plus.css(`#carry h4{margin:18px 0 2px;font-size:20px}#carry p{margin:0 0 8px}#ca
  function think(d){
   save();const list=JSON.parse(JSON.stringify(players)),notes=[];let left=0,fresh=0;
   // A brand-new device has one player who has not done anything: they make room.
-  const idle=p=>!tally(p.won)&&!Object.keys(p.met||{}).length&&!p.gears&&!p.best&&!pstars(p)&&!p.rescue?.points&&!p.explorer?.lands&&!rstars(p)&&!drawn(p).length&&!p.bank?.freight&&!Object.keys(p.bank?.mech||{}).length;
+  const idle=p=>!tally(p.won)&&!Object.keys(p.met||{}).length&&!p.gears&&!p.best&&!pstars(p)&&!p.rescue?.points&&!p.explorer?.lands&&!rstars(p)&&!drawn(p).length&&!p.bank?.freight&&!Object.keys(p.bank?.mech||{}).length&&!Object.keys(p.tales?.p||{}).length;
   for(const p of d.players){const i=list.findIndex(q=>same(q.name,p.name));if(i>=0){const r=together(list[i],p);list[i]=r.o;left+=r.left;notes.push(`${p.name||'Player'} is on both devices. The best of each is kept, and train outfits come from the code.`)}else{list.push(p);fresh++;notes.push(`${p.name||'Player'} is added as a new player.`)}}
   if(left)notes.push(`${plural(left,'railway')} will not fit, because all the places are full.`);
   return{d,list,notes,room:list.length<=MOST2,idle:players.length===1&&idle(players[0])};
